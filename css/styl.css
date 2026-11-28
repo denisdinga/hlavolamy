@@ -313,3 +313,60 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .odpoved.ok { animation: potvrd .35s ease-out; }
   @keyframes potvrd { 50% { transform: scale(1.08); } }
 }
+
+/* ---------- v1.6: výber z možností (príslovia) ---------- */
+.vyber { display: grid; gap: 20px; }
+.list-vyber { display: flex; flex-direction: column; }
+.zadanie-text { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.25; text-align: center; flex: 0; margin: 10px 0 4px; }
+.vyber-moznosti { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.moznost-text {
+  min-height: 72px; padding: 12px 18px; font-size: 28px; line-height: 1.25;
+  background: var(--list); border: 3px solid var(--okraj); border-radius: 14px; text-align: center;
+}
+.moznost-text.zvolena { border-color: var(--modra); border-width: 4px; }
+.moznost-text.ok { border-color: var(--zelena); background: var(--zelena-svetla); color: var(--zelena); border-width: 4px; font-weight: 700; }
+.moznost-text.ukazana { border-color: var(--jantar); background: var(--jantar-svetly); color: var(--jantar); border-width: 4px; font-weight: 700; }
+.moznost-text.vyradena { opacity: .3; }
+.moznost-text:disabled { cursor: default; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .vyber-moznosti { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- v1.6: hodiny a váhy (obrázok v zadaní) ---------- */
+.cifernik { width: min(300px, 42vw); height: auto; flex: 0 0 auto; }
+.hodiny .popis, .vahy .popis { text-align: center; }
+.vahy-rad { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; width: 100%; }
+.vaha { width: min(260px, 40vw); height: auto; }
+.vahy .zadanie { gap: 6px 18px; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .vaha { width: min(250px, 19vw); }
+}
+
+/* ---------- v1.6: pexeso ---------- */
+.list-pexeso { display: flex; flex-direction: column; align-items: center; padding: 18px 16px; }
+.pex-mriezka { display: grid; grid-template-columns: repeat(var(--stlpce), 1fr); gap: 12px; width: min(100%, 640px); }
+.karta {
+  aspect-ratio: 1 / 1; min-width: 64px; min-height: 64px; padding: 0;
+  background: var(--modra); border: 3px solid var(--modra); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: clamp(34px, 6vw, 56px); line-height: 1;
+}
+.karta.otocena { background: var(--list); border-color: var(--okraj); }
+.karta.par { background: var(--zelena-svetla); border-color: var(--zelena); }
+.karta:disabled { cursor: default; color: inherit; }
+.list-pexeso .spatna-vazba { min-height: 1.6em; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .pex-mriezka { width: min(100%, 72vh); }
+}
+
+@media (max-width: 600px) {
+  .zadanie-text { font-size: clamp(24px, 7vw, 32px); }
+  .vyber { gap: 10px; }
+  .vyber-moznosti { gap: 10px; }
+  .moznost-text { min-height: 64px; font-size: 20px; padding: 8px 12px; border-width: 2px; }
+  .cifernik { width: min(170px, 46vw); }
+  .vaha { width: min(150px, 42vw); }
+  .vahy .zadanie { font-size: clamp(26px, 8vw, 36px); }
+  .list-pexeso { padding: 10px 8px; }
+  .pex-mriezka { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .karta { font-size: 30px; border-radius: 10px; }
+}

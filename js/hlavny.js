@@ -1,5 +1,5 @@
-// Priebeh dňa: úvod → 7 úloh → záver (+ voliteľne „Ešte jedna úloha“).
-import { DAVKA, ulohaDna, extraUloha } from './davka.js';
+// Priebeh dňa: úvod → úlohy dávky → záver (+ voliteľne „Ešte jedna úloha“).
+import { davkaDna, ulohaDna, extraUloha } from './davka.js';
 import { dnes, nacitajZOdkazu, stavDna, ulozStavDna, pridajDoFronty, odosli } from './ulozisko.js';
 import { formatuj } from './rng.js';
 
@@ -10,6 +10,7 @@ const datumEl = document.getElementById('datum');
 const datum = dnes();
 const { hrac, urovne } = nacitajZOdkazu();
 let stav = stavDna(datum);
+const DAVKA = davkaDna(datum);
 
 const velke = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // oslovenie prichádza z odkazu → nikdy ho nevkladať ako HTML
@@ -38,7 +39,7 @@ function uvod() {
       <h1>Ahoj, ${hrac.o}!</h1>
       <p class="veta">${rozrobene
         ? `Dnes už máš hotové ${stav.hotove.length} z ${DAVKA.length} úloh. Poďme dokončiť zvyšok.`
-        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, číselné rady, pamäť, tvary, znamienka, nákup a čas, pyramída a bludisko. Je to asi na 10 minút.`}</p>
+        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, číselné rady, pamäť, tvary a ďalšie. Každý deň je to trochu iné.`}</p>
       <button type="button" class="tl tl-hlavne" id="zacat">${rozrobene ? 'Pokračovať' : 'Začať'}</button>
     </section>`;
   document.getElementById('zacat').addEventListener('click', () => dalsia());
@@ -77,7 +78,10 @@ function hrajUlohu({ typId, typ, uroven, uloha }, { extra, poradie }) {
   const zaciatok = Date.now();
   let pokus = 1;
 
+  let ukoncena = false;
   const ukonci = (vysledok) => {
+    if (ukoncena) return; // úloha sa zapíše najviac raz (ochrana pred dvojitým ťuknutím)
+    ukoncena = true;
     const zaznam = {
       id: `${hrac.h}|${datum}|${poradie}`, hrac: hrac.h, datum, typ: typId, uroven,
       vysledok, sekundy: Math.min(1800, Math.round((Date.now() - zaciatok) / 1000)), poradie, extra,
@@ -97,9 +101,9 @@ function hrajUlohu({ typId, typ, uroven, uloha }, { extra, poradie }) {
   dalej.addEventListener('click', () => (extra ? zaver() : dalsia()));
 
   const ovladanie = typ.zobraz(plocha, uloha, (vstup) => {
-    if (typ.vysledok) { // bludisko
-      const v = typ.vysledok(vstup);
-      if (v !== 'ukazane') ovladanie.spravne(v === 'prvy' ? 'Výborne!' : 'Správne.');
+    if (typ.vysledok) { // bludisko, pexeso
+      const v = typ.vysledok(vstup, uloha);
+      if (v !== 'ukazane') ovladanie.spravne(v === 'prvy' ? 'Výborne!' : (typ.vetaHotovo || 'Správne.'));
       return ukonci(v);
     }
     if (typ.over(uloha, vstup)) {

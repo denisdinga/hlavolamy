@@ -262,6 +262,7 @@ export default {
       pomoci++;
       if (pomoci >= 2) {
         cesta = spravnaCesta.slice();
+        hotovo = true; tlPomoc.disabled = true; // druhé ťuknutie počas 0,7 s už nič nezapíše
         hlaska('Toto je celá cesta do cieľa.', 'ukazana');
         if (lupa) nastavLupu(false); else prekresli();
         setTimeout(dokonci, 700);

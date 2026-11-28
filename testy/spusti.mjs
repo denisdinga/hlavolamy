@@ -4,7 +4,12 @@ import { vytvorRng, formatuj, naCislo } from '../js/rng.js';
 import priklady from '../js/typy/priklady.js';
 import postupnosti from '../js/typy/postupnosti.js';
 import bludisko, { najdiCestu, susedia } from '../js/typy/bludisko.js';
-import { DAVKA, TYPY, ulohaDna, ZACIATOCNE_UROVNE } from '../js/davka.js';
+import { davkaDna, TYPY, ulohaDna, ZACIATOCNE_UROVNE, ZACIATOK_V16, PEVNE, STRIEDANE, DLHE, POCET_V16 } from '../js/davka.js';
+import hodiny, { casText } from '../js/typy/hodiny.js';
+import vahy from '../js/typy/vahy.js';
+import pexeso from '../js/typy/pexeso.js';
+import prislovia from '../js/typy/prislovia.js';
+import { PRISLOVIA } from '../js/data/prislovia.js';
 import pamat from '../js/typy/pamat.js';
 import znamienka, { vsetkyKombinacie } from '../js/typy/znamienka.js';
 import pyramida, { postavPyramidu } from '../js/typy/pyramida.js';
@@ -271,16 +276,145 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('tv', u)) {
 }
 over(tDruhy.otocenie > 1000 && tDruhy.doplnenie > 1000, `tvary: oba druhy sa striedajú (${tDruhy.otocenie}/${tDruhy.doplnenie})`);
 
-// ---------- Dávka a pomocné ----------
-over(DAVKA.length === 14, 'dávka má 14 úloh');
-over(DAVKA.every(t => t in TYPY), 'dávka obsahuje iba známe typy');
-for (let i = 0; i < 60; i++) {
-  const d = `2026-12-${String((i % 28) + 1).padStart(2, '0')}`;
-  const a = JSON.stringify(DAVKA.map((_, j) => ulohaDna(d, j, ZACIATOCNE_UROVNE).uloha));
-  const b = JSON.stringify(DAVKA.map((_, j) => ulohaDna(d, j, ZACIATOCNE_UROVNE).uloha));
-  over(a === b, `dávka ${d}: rovnaký deň = rovnaké úlohy`);
+// ---------- Hodiny ----------
+// Nezávisle: posun vyčítaný z textu zadania, čas z ručičiek (data.cas), počítané v minútach mod 12 h.
+const KROK_H = [60, 30, 15, 5, 5, 5, 5, 5, 5, 5];
+function posunZTextu(t) {
+  const h = (t.match(/(\d+) hodin/) || [0, 0])[1], m = (t.match(/(\d+) minút/) || [0, 0])[1];
+  return Number(h) * 60 + Number(m);
 }
+const mod720 = (x) => ((x % 720) + 720) % 720;
+for (let u = 1; u <= 10; u++) for (const sd of seedy('ho', u)) {
+  const ul = hodiny.vytvor(vytvorRng(sd), u); const p = `hodiny u${u} ${sd} „${ul.zadanie}“`;
+  const { cas, druh } = ul.data;
+  over(Number.isInteger(cas) && cas >= 0 && cas < 720 && cas % KROK_H[u - 1] === 0, `${p}: čas na ciferníku ${cas}`);
+  over(!/NaN|undefined/.test(ul.zadanie + ul.napoveda + ul.vysvetlenie + ul.odpovedText), `${p}: texty`);
+  let ocak;
+  if (u <= 4) { over(druh === 'citaj', `${p}: druh`); ocak = cas; }
+  else if (druh === 'zostava') {
+    const [hh, mm] = ul.zadanie.match(/do (\d+):(\d\d)/).slice(1).map(Number);
+    ocak = mod720((hh % 12) * 60 + mm - cas);
+    over(ocak >= 5 && ocak <= 120, `${p}: zostáva rozumne veľa minút`);
+  } else if (/bude o /.test(ul.zadanie)) ocak = mod720(cas + posunZTextu(ul.zadanie));
+  else if (/bolo pred /.test(ul.zadanie)) ocak = mod720(cas - posunZTextu(ul.zadanie));
+  else over(false, `${p}: neznáma otázka`);
+  if (druh === 'zostava') {
+    over(ul.odpoved === ocak && hodiny.over(ul, String(ocak)) && !hodiny.over(ul, String(ocak + 5)), `${p}: minúty ${ul.odpoved} ≠ ${ocak}`);
+  } else {
+    over(ul.odpoved === ocak, `${p}: odpoveď ${ul.odpoved} ≠ ${ocak}`);
+    const h = Math.floor(ocak / 60), m = ocak % 60;
+    over(hodiny.over(ul, ul.odpovedText) && hodiny.over(ul, `${h + 12}:${String(m).padStart(2, '0')}`) && hodiny.over(ul, `${h || 12}${String(m).padStart(2, '0')}`),
+      `${p}: uzná ${ul.odpovedText} aj 24-hodinový zápis`);
+    over(!hodiny.over(ul, casText(ocak + 5)) && !hodiny.over(ul, casText(ocak + 60)), `${p}: neuzná zlý čas`);
+  }
+}
+over(casText(0) === '12:00' && casText(65) === '1:05' && casText(-5) === '11:55', 'hodiny: zápis času');
+
+// ---------- Váhy ----------
+// Nezávislé riešenie: opakovane dosadzuje známe váhy, kým nie sú všetky.
+function riesVahy(vahyData) {
+  const w = { 0: 1 }; let zmena = true;
+  while (zmena) {
+    zmena = false;
+    for (const [l, p] of vahyData) {
+      const vsetky = [...l, ...p]; const nez = [...new Set(vsetky.filter(i => w[i] === undefined))];
+      if (nez.length !== 1) continue;
+      const x = nez[0];
+      const sum = (st) => st.reduce((s, i) => s + (i === x ? 0 : w[i]), 0);
+      const koef = l.filter(i => i === x).length - p.filter(i => i === x).length;
+      w[x] = (sum(p) - sum(l)) / koef; zmena = true;
+    }
+  }
+  return w;
+}
+for (let u = 1; u <= 10; u++) for (const sd of seedy('va', u)) {
+  const ul = vahy.vytvor(vytvorRng(sd), u); const p = `vahy u${u} ${sd}`;
+  const { vahy: vv, ciel, znaky } = ul.data;
+  const w = riesVahy(vv);
+  const pouzite = new Set([...vv.flat(2), ...ciel]);
+  over([...pouzite].every(i => Number.isInteger(w[i]) && w[i] >= 1), `${p}: všetky váhy jednoznačne celé`);
+  over([...pouzite].filter(i => i !== 0).every(i => w[i] >= 2), `${p}: ovocie váži aspoň 2 jablká`);
+  over(new Set([...pouzite].map(i => w[i])).size === pouzite.size, `${p}: rôzne ovocie má rôznu váhu`);
+  over(vv.every(([l, r]) => l.reduce((s, i) => s + w[i], 0) === r.reduce((s, i) => s + w[i], 0)), `${p}: váhy sú v rovnováhe`);
+  over(vv.every(([l, r]) => l.length <= 4 && r.length <= 4) && ciel.length <= 4, `${p}: najviac 4 kusy na miske`);
+  const ocak = ciel.reduce((s, i) => s + w[i], 0);
+  over(ul.odpoved === ocak && vahy.over(ul, String(ocak)) && !vahy.over(ul, String(ocak + 1)), `${p}: odpoveď ${ul.odpoved} ≠ ${ocak}`);
+  over(znaky[0] === '🍎' && new Set(znaky).size === znaky.length, `${p}: jablko je jednotka, ovocie sa neopakuje`);
+  over(vv.length === (u <= 3 ? 1 : u <= 6 || u === 9 ? 2 : 3), `${p}: počet váh`);
+  over(!/NaN|undefined/.test(ul.zadanie + ul.napoveda + ul.vysvetlenie), `${p}: texty`);
+}
+
+// ---------- Pexeso ----------
+const PEX_KARTY = [6, 8, 8, 10, 12, 12, 14, 16, 18, 20];
+for (let u = 1; u <= 10; u++) for (const sd of seedy('pe', u)) {
+  const ul = pexeso.vytvor(vytvorRng(sd), u); const p = `pexeso u${u} ${sd}`;
+  const { karty, dvojic } = ul.data;
+  over(karty.length === PEX_KARTY[u - 1] && dvojic * 2 === karty.length, `${p}: počet kartičiek`);
+  const poc = {}; karty.forEach(k => { poc[k] = (poc[k] || 0) + 1; });
+  over(Object.values(poc).every(n => n === 2) && Object.keys(poc).length === dvojic, `${p}: každý obrázok práve 2×`);
+  over(pexeso.vysledok(dvojic, ul) === 'prvy' && pexeso.vysledok(2 * dvojic, ul) === 'prvy' && pexeso.vysledok(2 * dvojic + 1, ul) === 'druhy', `${p}: hodnotenie`);
+}
+
+// ---------- Príslovia ----------
+const zaciatky = new Set(), konce = new Set();
+for (const [z, k, zle, zn] of PRISLOVIA) {
+  const p = `príslovie „${z} ${k}“`;
+  over(typeof z === 'string' && typeof k === 'string' && z.length > 1 && k.length > 1, `${p}: texty`);
+  over(Array.isArray(zle) && zle.length === 3 && new Set([k, ...zle]).size === 4, `${p}: 3 rôzne nesprávne konce`);
+  over([1, 2, 3].includes(zn), `${p}: známosť`);
+  over(!zaciatky.has(z.toLowerCase()) && !konce.has(k.toLowerCase()), `${p}: duplicitný začiatok alebo koniec`);
+  over(zle.every(x => !konce.has(x.toLowerCase())), `${p}: nesprávny koniec je koniec iného príslovia`);
+  zaciatky.add(z.toLowerCase()); konce.add(k.toLowerCase());
+}
+for (const [, , zle] of PRISLOVIA) over(zle.every(x => !konce.has(x.toLowerCase())), `nesprávny koniec „${zle}“ je koniec iného príslovia`);
+over(PRISLOVIA.length >= 120, `prísloví aspoň 120 (${PRISLOVIA.length})`);
+over(PRISLOVIA.filter(x => x[3] === 1).length >= 50, 'veľmi známych prísloví aspoň 50');
+for (let u = 1; u <= 10; u++) for (const sd of seedy('ps', u)) {
+  const ul = prislovia.vytvor(vytvorRng(sd), u); const p = `prislovia u${u} ${sd}`;
+  const { moznosti, index, opacne } = ul.data; const pr = PRISLOVIA[index];
+  over(moznosti.length === (u <= 3 ? 3 : 4) && new Set(moznosti).size === moznosti.length, `${p}: počet a rôznosť možností`);
+  over(moznosti[ul.odpoved] === (opacne ? pr[0].replace(/,$/, '') : pr[1]), `${p}: správna možnosť`);
+  over(opacne === (u >= 8), `${p}: smer`);
+  over(pr[3] <= (u <= 2 ? 1 : u <= 5 || u === 8 ? 2 : 3), `${p}: známosť podľa úrovne`);
+  if (!opacne) over(moznosti.every(m => m === pr[1] || pr[2].includes(m)), `${p}: nesprávne konce z ručného zoznamu`);
+  over(prislovia.over(ul, ul.odpoved) && !prislovia.over(ul, (ul.odpoved + 1) % moznosti.length), `${p}: over`);
+}
+for (let u = 1; u <= 10; u++) {
+  const dni = Array.from({ length: 40 }, (_, d) => prislovia.vytvor(vytvorRng(`x|${d}`), u, { den: 20000 + d, k: 0 }).data.index);
+  over(new Set(dni).size === dni.length, `príslovia u${u}: 40 dní za sebou bez opakovania`);
+  const a = prislovia.vytvor(vytvorRng('y'), u, { den: 20000, k: 0 }).data.index, b = prislovia.vytvor(vytvorRng('y'), u, { den: 20000, k: 1 }).data.index;
+  over(a !== b, `príslovia u${u}: dve v ten istý deň sú rôzne`);
+}
+
+// ---------- Dávka ----------
+const STARA = ['priklady', 'pamat', 'tvary', 'postupnosti', 'znamienka', 'kazdodenne', 'pyramida', 'priklady', 'pamat', 'tvary', 'postupnosti', 'kazdodenne', 'priklady', 'bludisko'];
+for (const d of ['2026-11-26', '2026-11-28']) over(JSON.stringify(davkaDna(d)) === JSON.stringify(STARA), `dávka ${d}: pôvodná pevná (pred v1.6)`);
+over(ZACIATOK_V16 >= '2026-11-29', 'v1.6 nezačína spätne (dávka 28. 11. ostáva pôvodná)');
+const posun = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const vyskyt = {}; const DNI = 730;
+for (let n = 0; n < DNI; n++) {
+  const d = posun(ZACIATOK_V16, n); const dv = davkaDna(d); const p = `dávka ${d}`;
+  over(dv.length === POCET_V16 && dv.every(t => t in TYPY), `${p}: ${POCET_V16} známych úloh`);
+  const poc = {}; dv.forEach(t => { poc[t] = (poc[t] || 0) + 1; });
+  const pevnePoc = {}; PEVNE.forEach(t => { pevnePoc[t] = (pevnePoc[t] || 0) + 1; });
+  over(Object.entries(pevnePoc).every(([t, k]) => poc[t] >= k), `${p}: obsahuje pevné úlohy`);
+  over(dv.filter(t => DLHE.includes(t)).length <= 2, `${p}: najviac 2 dlhé`);
+  over(Object.entries(poc).every(([t, k]) => k <= (t === 'priklady' ? 3 : 2)), `${p}: rovnaký typ najviac 2× (príklady 3×)`);
+  over(dv.every((t, i) => i === 0 || (t !== dv[i - 1] && !(DLHE.includes(t) && DLHE.includes(dv[i - 1])))), `${p}: nič rovnaké ani dve dlhé za sebou`);
+  for (const t of STRIEDANE) vyskyt[t] = (vyskyt[t] || 0) + (poc[t] || 0) - (pevnePoc[t] || 0);
+  if (n < 60) {
+    const a = JSON.stringify(dv.map((_, j) => ulohaDna(d, j, ZACIATOCNE_UROVNE).uloha));
+    const b = JSON.stringify(dv.map((_, j) => ulohaDna(d, j, ZACIATOCNE_UROVNE).uloha));
+    over(a === b, `${p}: rovnaký deň = rovnaké úlohy`);
+  }
+}
+for (const t of STRIEDANE) {
+  const tyzden = vyskyt[t] / DNI * 7;
+  over(tyzden >= 3 && tyzden <= 6, `striedaný typ ${t}: ${tyzden.toFixed(1)}× za týždeň`);
+}
+over(JSON.stringify(davkaDna(posun(ZACIATOK_V16, 0))) !== JSON.stringify(davkaDna(posun(ZACIATOK_V16, 1))), 'dávka sa mení zo dňa na deň');
 over(JSON.stringify(ulohaDna('2026-12-01', 0, ZACIATOCNE_UROVNE).uloha) !== JSON.stringify(ulohaDna('2026-12-02', 0, ZACIATOCNE_UROVNE).uloha), 'rôzne dni = rôzne úlohy');
+over(Object.keys(ZACIATOCNE_UROVNE).sort().join() === Object.keys(TYPY).sort().join(), 'začiatočné úrovne pre všetky typy');
 over(formatuj(1250) === '1 250' && formatuj(999) === '999', 'formátovanie tisícok');
 over(naCislo(' 012 ') === 12 && Number.isNaN(naCislo('1a')) && Number.isNaN(naCislo('')), 'naCislo');
 
