@@ -4,8 +4,7 @@
 // Úrovne:
 //  peniaze: najskôr málo vecí, potom pribúdajú (spätná väzba 19. 12.). Presne v tabuľke NAKUP nižšie:
 //           1–5 jedna až dve položky · 6 centy · 7 tri položky · 8 kusy („3 rožky po 0,15 €“) · 10 všetko spolu
-//  čas:     1–2 celé hodiny / polhodiny · 3–5 päťminútové kroky cez celú hodinu · 6–8 ľubovoľné minúty
-//           · 9–10 aj dozadu („prišiel o…, cesta trvala…, kedy odišiel?“)
+//  čas:     každá úroveň iná, presne v tabuľke CAS nižšie (krok, dĺžka, cez celú hodinu, podiel „dozadu“)
 
 // názov v akuzatíve („kúpiš chlieb, kávu, šunku…“)
 import { zobrazCiselnuUlohu } from '../klavesnica.js';
@@ -88,13 +87,24 @@ function peniaze(r, u) {
   };
 }
 
+// [krok v minútach, trvanie od, trvanie do, prechod cez celú hodinu, ako často sa počíta dozadu]
+const CAS = [
+  [60, 60, 240, false, 0], [30, 30, 180, false, 0], [15, 45, 210, false, 0], [5, 35, 180, true, 0], [5, 90, 300, true, 0],
+  [1, 25, 120, true, 0], [1, 100, 290, true, 0], [1, 120, 360, true, 0.3], [1, 150, 480, true, 0.6], [1, 240, 600, true, 1],
+];
 function casUloha(r, u) {
-  const krok = u <= 2 ? 30 : u <= 5 ? 5 : 1;
-  const zaciatok = Math.round(r.cislo(6 * 60, 18 * 60) / krok) * krok;
-  let dlzka = u <= 2 ? r.cislo(1, 6) * 30 : u <= 5 ? r.cislo(7, 40) * 5 : r.cislo(25, 290);
-  if (u >= 3 && u <= 5 && (zaciatok % 60) + (dlzka % 60) < 60) dlzka += 60 - (zaciatok % 60); // prechod cez celú hodinu
+  const [krok, od, po, cezHodinu, podielDozadu] = CAS[u - 1];
+  let dlzka = r.cislo(od / krok, po / krok) * krok;
+  // Koniec ostáva v ten istý deň.
+  const zaciatok = r.cislo(Math.ceil(6 * 60 / krok), Math.floor(Math.min(18 * 60, 23 * 60 - dlzka) / krok)) * krok;
+  if (cezHodinu && (zaciatok % 60) + (dlzka % 60) < 60) {
+    const doplnok = 60 - (zaciatok % 60);
+    dlzka = Math.floor(dlzka / 60) * 60 + Math.ceil(doplnok / krok) * krok;
+    if (dlzka < od) dlzka += 60;
+    if (dlzka > po) dlzka -= 60;
+  }
   const udalost = r.vyber(UDALOSTI.filter(x => x.max >= dlzka));
-  const dozadu = u >= 9 && r.dalsie() < 0.5;
+  const dozadu = podielDozadu > 0 && r.dalsie() < podielDozadu;
   if (dozadu) {
     const prichod = zaciatok + dlzka;
     return {

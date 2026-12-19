@@ -7,14 +7,14 @@
 //            Dielik sa dá aj prevrátiť (ako skutočný), preto žiadna nesprávna možnosť nezapadne ani prevrátená.
 //
 // Úrovne (počet štvorčekov tvaru, počet možností, aké sú nesprávne možnosti):
-//  otocenie:  štvorčekov 4 4 5 5 6 7 8 9 10 11 · od 3 podobné tvary · od 4 aj zrkadlo · od 8 aj podobné zrkadlu
-//  doplnenie: štvorčekov 3 4 4 5 6 7 7 9 10 11 · 1 rovnako natočené · od 4 podobné dieliky
+//  otocenie:  štvorčekov 4 5 5 5 6 7 8 9 10 11 · od 3 podobné tvary · od 4 aj zrkadlo · od 8 aj podobné zrkadlu
+//  doplnenie: štvorčekov 3 4 4 5 6 7 8 9 10 11 · 1 rovnako natočené · od 4 podobné dieliky
 //  možností:  úrovne 1–2 tri · 3–7 štyri · 8–10 šesť
 // „Podobné“ = vzniknú presunutím jedného štvorčeka, takže na prvý pohľad vyzerajú rovnako.
 // Odpoveď sa vyberá ťuknutím. Po 1. chybe sa vyradí ešte jedna nesprávna možnosť (ak ostanú aspoň 2).
 
-const POCET_A = [4, 4, 5, 5, 6, 7, 8, 9, 10, 11];
-const POCET_B = [3, 4, 4, 5, 6, 7, 7, 9, 10, 11];
+const POCET_A = [4, 5, 5, 5, 6, 7, 8, 9, 10, 11];
+const POCET_B = [3, 4, 4, 5, 6, 7, 8, 9, 10, 11];
 const PISMENA = ['A', 'B', 'C', 'D', 'E', 'F'];
 // od úrovne 8 je možností 6 (spätná väzba 19. 12.: „tvary sú ľahké“)
 const pocetMoznosti = (u) => (u <= 2 ? 3 : u <= 7 ? 4 : 6);

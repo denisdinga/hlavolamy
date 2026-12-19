@@ -1,26 +1,20 @@
 // Typ úlohy: Doplň príslovie. Slovenské príslovia, výber z možností.
 // Zoznam a nesprávne konce sú ručne v ../data/prislovia.js.
 //
-// Úrovne:
-//  1–2  veľmi známe, 3 možnosti            6–7  aj menej známe, 4 možnosti
-//  3    známe, 3 možnosti                  8–10 opačne: k známemu koncu vyber správny začiatok (4 možnosti)
-//  4–5  známe, 4 možnosti
-// Výber príslovia: podľa poradového čísla dňa (kontext.den), takže sa dlho neopakuje. Bez kontextu náhodne.
+// Úrovne: viď NASTAVENIE — najprv pribúdajú možnosti a menej známe príslovia, od 6 sa čoraz častejšie
+// háda začiatok podľa konca.
 
 import { PRISLOVIA } from '../data/prislovia.js';
 import { vytvorRng } from '../rng.js';
 import { zobrazVyber } from '../vyber.js';
 
-const NASTAVENIE = [ // [najvyššia známosť, počet možností, opačne]
-  [1, 3, false], [1, 3, false], [2, 3, false], [2, 4, false], [2, 4, false],
-  [3, 4, false], [3, 4, false], [2, 4, true], [3, 4, true], [3, 4, true],
+const NASTAVENIE = [ // [počet možností, podiel známosti 1, 2, 3, ako často opačne]
+  [2, 1, 0, 0, 0], [3, 1, 0, 0, 0], [4, 1, 0, 0, 0], [4, 0.5, 0.5, 0, 0], [4, 0, 1, 0, 0],
+  [4, 0, 1, 0, 0.25], [4, 0, 1, 0, 0.5], [4, 0, 1, 0, 0.75], [4, 0, 1, 0, 1], [5, 0, 0.75, 0.25, 1],
 ];
 // pevné premiešané poradie, aby za sebou nešli príslovia podľa abecedy či témy
 const PORADIE = vytvorRng('prislovia|poradie').zamiesaj(PRISLOVIA.map((_, i) => i));
-export const zoznamPreUroven = (u) => {
-  const [zn] = NASTAVENIE[u - 1];
-  return PORADIE.filter(i => PRISLOVIA[i][3] <= zn);
-};
+export const zoznamPreUroven = (u) => PORADIE.filter((i) => NASTAVENIE[u - 1][PRISLOVIA[i][3]] > 0);
 const cele = (p) => `${p[0]} ${p[1]}`;
 const bezCiarky = (s) => s.replace(/,$/, '');
 
@@ -31,8 +25,11 @@ export default {
 
   vytvor(rng, uroven, kontext) {
     const u = Math.min(10, Math.max(1, uroven));
-    const [, pocet, opacne] = NASTAVENIE[u - 1];
-    const zoznam = zoznamPreUroven(u);
+    const [pocet, p1, p2, p3, podielOpacne] = NASTAVENIE[u - 1];
+    const r = rng.dalsie(), znamost = r < p1 ? 1 : r < p1 + p2 ? 2 : 3;
+    const opacne = podielOpacne > 0 && rng.dalsie() < podielOpacne;
+    // Ťažkých prísloví je málo: keď ich úroveň pripúšťa, berú sa spolu so známymi, nech sa neopakujú.
+    const zoznam = PORADIE.filter((i) => PRISLOVIA[i][3] === znamost || (p3 > 0 && PRISLOVIA[i][3] > 1));
     const idx = kontext && Number.isInteger(kontext.den)
       ? zoznam[((kontext.den + (kontext.k || 0) * 7) % zoznam.length + zoznam.length) % zoznam.length]
       : rng.vyber(zoznam);

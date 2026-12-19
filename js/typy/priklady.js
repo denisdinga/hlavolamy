@@ -10,7 +10,7 @@
 //  7  dvojciferné × 11 až 19               (34 × 13)
 //  8  trojciferné × jednociferné           (238 × 7)
 //  9  dvojciferné × dvojciferné            (47 × 36)
-// 10  dva súčiny                           (34 × 12 − 17 × 6)
+// 10  dva súčiny dvojciferných čísel        (34 × 22 − 17 × 16)
 
 import { zobrazCiselnuUlohu, POLICKO } from '../klavesnica.js';
 import { formatuj, naCislo } from '../rng.js';
@@ -96,7 +96,7 @@ function vytvorPriklad(r, u) {
     case 8: return nasobenie(r.cislo(112, 389), r.cislo(3, 9));
     case 9: return nasobenie(r.cislo(23, 89), r.cislo(21, 79));
     default: { // 10: a × b ± c × d
-      const a = r.cislo(12, 39), b = r.cislo(11, 19), c = r.cislo(12, 29), d = r.cislo(3, 9);
+      const a = r.cislo(23, 49), b = r.cislo(13, 29), c = r.cislo(13, 39), d = r.cislo(12, 19);
       const s1 = a * b, s2 = c * d, plus = r.dalsie() < 0.5 || s1 <= s2;
       const odp = plus ? s1 + s2 : s1 - s2;
       return {

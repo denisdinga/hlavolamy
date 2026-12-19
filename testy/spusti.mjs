@@ -55,7 +55,7 @@ function vypocitajZadanie(text) {
   ops.forEach((op, i) => { v = op === '+' ? v + st[i + 1] : v - st[i + 1]; });
   return v;
 }
-const ROZSAH = { 1: 999, 2: 81, 3: 999, 4: 873, 5: 333, 6: 540, 7: 931, 8: 3501, 9: 7031, 10: 1012 };
+const ROZSAH = { 1: 999, 2: 81, 3: 999, 4: 873, 5: 333, 6: 540, 7: 931, 8: 3501, 9: 7031, 10: 2162 };
 for (let u = 1; u <= 10; u++) {
   for (const s of seedy('pr', u)) {
     const ul = priklady.vytvor(vytvorRng(s), u);
@@ -246,7 +246,7 @@ function tSuvisly(t) {
   while (rad.length) { const [x, y] = rad.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) * 100 + y + dy; if (m.has(k) && !v.has(k)) { v.add(k); rad.push([x + dx, y + dy]); } } }
   return v.size === t.length && m.size === t.length;
 }
-const T_POCET = { otocenie: [4, 4, 5, 5, 6, 7, 8, 9, 10, 11], doplnenie: [3, 4, 4, 5, 6, 7, 7, 9, 10, 11] };
+const T_POCET = { otocenie: [4, 5, 5, 5, 6, 7, 8, 9, 10, 11], doplnenie: [3, 4, 4, 5, 6, 7, 8, 9, 10, 11] };
 const tDruhy = { otocenie: 0, doplnenie: 0 };
 for (let u = 1; u <= 10; u++) for (const sd of seedy('tv', u)) {
   const ul = tvary.vytvor(vytvorRng(sd), u); const p = `tvary u${u} ${sd} ${ul.data.druh}`;
@@ -373,10 +373,10 @@ over(PRISLOVIA.filter(x => x[3] === 1).length >= 50, 'veľmi známych prísloví
 for (let u = 1; u <= 10; u++) for (const sd of seedy('ps', u)) {
   const ul = prislovia.vytvor(vytvorRng(sd), u); const p = `prislovia u${u} ${sd}`;
   const { moznosti, index, opacne } = ul.data; const pr = PRISLOVIA[index];
-  over(moznosti.length === (u <= 3 ? 3 : 4) && new Set(moznosti).size === moznosti.length, `${p}: počet a rôznosť možností`);
+  over(moznosti.length === (u === 1 ? 2 : u === 2 ? 3 : u === 10 ? 5 : 4) && new Set(moznosti).size === moznosti.length, `${p}: počet a rôznosť možností`);
   over(moznosti[ul.odpoved] === (opacne ? pr[0].replace(/,$/, '') : pr[1]), `${p}: správna možnosť`);
-  over(opacne === (u >= 8), `${p}: smer`);
-  over(pr[3] <= (u <= 2 ? 1 : u <= 5 || u === 8 ? 2 : 3), `${p}: známosť podľa úrovne`);
+  over(u <= 5 ? !opacne : u >= 9 ? opacne : true, `${p}: smer`);
+  over(pr[3] <= (u <= 3 ? 1 : u <= 9 ? 2 : 3), `${p}: známosť podľa úrovne`);
   if (!opacne) over(moznosti.every(m => m === pr[1] || pr[2].includes(m)), `${p}: nesprávne konce z ručného zoznamu`);
   over(prislovia.over(ul, ul.odpoved) && !prislovia.over(ul, (ul.odpoved + 1) % moznosti.length), `${p}: over`);
 }
