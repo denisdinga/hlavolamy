@@ -51,6 +51,23 @@ export function jeUrceny(n, dane, ciel) {
   return hodnost(riadky) === hodnost([...riadky, t]);
 }
 
+// Dá sa cieľ vypočítať krok po kroku? (vždy existuje trojica tehál, kde chýba práve jedna)
+// Samotná jednoznačnosť nestačí: časť zadaní by sa dala vyriešiť iba sústavou rovníc.
+export function daSaPoKrokoch(n, dane, ciel) {
+  const zname = new Set(dane.map(String));
+  let zmena = true;
+  while (zmena) {
+    zmena = false;
+    for (let r = 1; r < n; r++) {
+      for (let p = 0; p < n - r; p++) {
+        const chyba = [[r, p], [r - 1, p], [r - 1, p + 1]].map(String).filter(t => !zname.has(t));
+        if (chyba.length === 1) { zname.add(chyba[0]); zmena = true; }
+      }
+    }
+  }
+  return zname.has(String(ciel));
+}
+
 export default {
   id: 'pyramida',
   nazov: 'Pyramída',
@@ -73,7 +90,7 @@ export default {
         // aspoň jedna daná tehla mimo základu → treba počítať aj odčítaním
         if (dane.every(([r]) => r === 0)) continue;
         if (ciel[0] === n - 1 && dane.filter(([r]) => r === 0).length === n) continue;
-        if (jeUrceny(n, dane, ciel)) break;
+        if (daSaPoKrokoch(n, dane, ciel)) break;
         dane = null;
       }
       if (!dane) { dane = zaklad.map((_, p) => [0, p]); ciel = [n - 1, 0]; }

@@ -7,14 +7,17 @@
 //            Dielik sa dá aj prevrátiť (ako skutočný), preto žiadna nesprávna možnosť nezapadne ani prevrátená.
 //
 // Úrovne (počet štvorčekov tvaru, počet možností, aké sú nesprávne možnosti):
-//  otocenie:  1 4/3 iné tvary  2 4/3  3 5/4 podobné  4 5/4 + zrkadlo  5 6/4  6 6/4  7 7/4  8 7/4  9 8/4  10 9/4
-//  doplnenie: 1 3/3 rovnako natočené  2 4/3  3 4/4 (úrovne 1–3: nesprávne aj o štvorček väčšie)  4 5/4 podobné  5 5/4  6 6/4  7 6/4  8 7/4  9 8/4  10 9/4
+//  otocenie:  štvorčekov 4 4 5 5 6 7 8 9 10 11 · od 3 podobné tvary · od 4 aj zrkadlo · od 8 aj podobné zrkadlu
+//  doplnenie: štvorčekov 3 4 4 5 6 7 7 9 10 11 · 1 rovnako natočené · od 4 podobné dieliky
+//  možností:  úrovne 1–2 tri · 3–7 štyri · 8–10 šesť
 // „Podobné“ = vzniknú presunutím jedného štvorčeka, takže na prvý pohľad vyzerajú rovnako.
 // Odpoveď sa vyberá ťuknutím. Po 1. chybe sa vyradí ešte jedna nesprávna možnosť (ak ostanú aspoň 2).
 
-const POCET_A = [4, 4, 5, 5, 6, 6, 7, 7, 8, 9];
-const POCET_B = [3, 4, 4, 5, 5, 6, 6, 7, 8, 9];
-const PISMENA = ['A', 'B', 'C', 'D'];
+const POCET_A = [4, 4, 5, 5, 6, 7, 8, 9, 10, 11];
+const POCET_B = [3, 4, 4, 5, 6, 7, 7, 9, 10, 11];
+const PISMENA = ['A', 'B', 'C', 'D', 'E', 'F'];
+// od úrovne 8 je možností 6 (spätná väzba 19. 12.: „tvary sú ľahké“)
+const pocetMoznosti = (u) => (u <= 2 ? 3 : u <= 7 ? 4 : 6);
 const SUSEDIA = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // ---------- Geometria tvarov (tvar = zoznam políčok [x, y]) ----------
@@ -99,7 +102,7 @@ function doplnNespravne(rng, nespravne, pocet, pouzite, zdroj, rovnaky) {
 const nahodneOtoc = (rng, t) => otocO(t, rng.cislo(0, 3));
 
 function vytvorOtocenie(rng, u) {
-  const k = POCET_A[u - 1], pocet = u <= 2 ? 3 : 4;
+  const k = POCET_A[u - 1], pocet = pocetMoznosti(u);
   // vzor, ktorý po pootočení vyzerá inak (nie štvorec 2×2); od úrovne 4 aj iný v zrkadle
   let vzor, otocenia;
   do {
@@ -113,13 +116,15 @@ function vytvorOtocenie(rng, u) {
   const rovnaky = u >= 4 ? kanon : kanonZ;
   const pouzite = new Set([rovnaky(vzor)]);
   if (u >= 4) { nespravne.push(nahodneOtoc(rng, zrkadli(vzor))); pouzite.add(kanon(zrkadli(vzor))); }
-  const zdroj = u >= 3 ? () => podobnyTvar(rng, vzor) : () => nahodnyTvar(rng, k);
+  // od úrovne 8 sa medzi nesprávne miešajú aj tvary podobné zrkadlovému
+  const zdroj = u >= 8 ? () => podobnyTvar(rng, rng.dalsie() < 0.5 ? vzor : zrkadli(vzor))
+    : u >= 3 ? () => podobnyTvar(rng, vzor) : () => nahodnyTvar(rng, k);
   doplnNespravne(rng, nespravne, pocet - 1, pouzite, () => { const t = zdroj(); return t && nahodneOtoc(rng, t); }, rovnaky);
   return { vzor, spravna, nespravne, otocenie, pocet };
 }
 
 function vytvorDoplnenie(rng, u) {
-  const k = POCET_B[u - 1], pocet = u <= 2 ? 3 : 4;
+  const k = POCET_B[u - 1], pocet = pocetMoznosti(u);
   const dielik = nahodnyTvar(rng, k);
   const diera = nahodneOtoc(rng, dielik);
   const w = Math.max(...diera.map(p => p[0])) + 1, h = Math.max(...diera.map(p => p[1])) + 1;
@@ -193,7 +198,7 @@ export default {
           <div class="tvar-vzor">${druh === 'otocenie' ? svgTvar(vzor, mierka, 'tvar tvar-vzorovy') : svgDoska(doska)}</div>
           <p class="spatna-vazba" role="status"></p>
         </div>
-        <div class="tvary-moznosti" role="group" aria-label="Možnosti">
+        <div class="tvary-moznosti${moznosti.length > 4 ? ' sest' : ''}" role="group" aria-label="Možnosti">
           ${moznosti.map((t, i) => `<button type="button" class="moznost" data-i="${i}" aria-label="Možnosť ${PISMENA[i]}">
             ${svgTvar(t, mierka, 'tvar')}<span class="pismeno">${PISMENA[i]}</span></button>`).join('')}
         </div>

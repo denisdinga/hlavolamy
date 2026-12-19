@@ -12,7 +12,7 @@ import prislovia from '../js/typy/prislovia.js';
 import { PRISLOVIA } from '../js/data/prislovia.js';
 import pamat from '../js/typy/pamat.js';
 import znamienka, { vsetkyKombinacie } from '../js/typy/znamienka.js';
-import pyramida, { postavPyramidu } from '../js/typy/pyramida.js';
+import pyramida, { postavPyramidu, daSaPoKrokoch } from '../js/typy/pyramida.js';
 import kazdodenne, { naCenty, naMinuty } from '../js/typy/kazdodenne.js';
 import tvary from '../js/typy/tvary.js';
 
@@ -205,6 +205,7 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('py', u).slice(0, 150)) {
     rek(0, []);
     over(ok, `${p}: jednoznačné (hrubá sila)`);
   }
+  over(daSaPoKrokoch(ul.data.n, ul.data.dane, ul.data.ciel), `${p}: dá sa vypočítať krok po kroku`);
   over(pyramida.over(ul, String(ul.odpoved)) && !pyramida.over(ul, String(ul.odpoved + 1)), `${p}: over`);
 }
 
@@ -245,13 +246,13 @@ function tSuvisly(t) {
   while (rad.length) { const [x, y] = rad.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) * 100 + y + dy; if (m.has(k) && !v.has(k)) { v.add(k); rad.push([x + dx, y + dy]); } } }
   return v.size === t.length && m.size === t.length;
 }
-const T_POCET = { otocenie: [4, 4, 5, 5, 6, 6, 7, 7, 8, 9], doplnenie: [3, 4, 4, 5, 5, 6, 6, 7, 8, 9] };
+const T_POCET = { otocenie: [4, 4, 5, 5, 6, 7, 8, 9, 10, 11], doplnenie: [3, 4, 4, 5, 6, 7, 7, 9, 10, 11] };
 const tDruhy = { otocenie: 0, doplnenie: 0 };
 for (let u = 1; u <= 10; u++) for (const sd of seedy('tv', u)) {
   const ul = tvary.vytvor(vytvorRng(sd), u); const p = `tvary u${u} ${sd} ${ul.data.druh}`;
   const { druh, vzor, doska, moznosti } = ul.data; tDruhy[druh]++;
   const k = T_POCET[druh][u - 1];
-  over(moznosti.length === (u <= 2 ? 3 : 4), `${p}: počet možností`);
+  over(moznosti.length === (u <= 2 ? 3 : u <= 7 ? 4 : 6), `${p}: počet možností`);
   const vel = (t, i) => i === ul.odpoved || !(druh === 'doplnenie' && u <= 3) ? t.length === k : (t.length === k || t.length === k + 1);
   over(moznosti.every((t, i) => vel(t, i) && tSuvisly(t)), `${p}: možnosti súvislé, ${k} štvorčekov`);
   over(new Set(moznosti.map(t => tPodpis(t, T_POLOHY[0]))).size === moznosti.length, `${p}: možnosti sa nezobrazujú rovnako`);
@@ -272,7 +273,7 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('tv', u)) {
     over(zapadnu.length === 1 && zapadnu[0] === ul.odpoved, `${p}: zapadne práve jeden dielik (aj s prevrátením)`);
   }
   over(tvary.over(ul, ul.odpoved) && !tvary.over(ul, (ul.odpoved + 1) % moznosti.length), `${p}: over`);
-  over(ul.odpovedText === 'ABCD'[ul.odpoved], `${p}: písmeno odpovede`);
+  over(ul.odpovedText === 'ABCDEF'[ul.odpoved], `${p}: písmeno odpovede`);
 }
 over(tDruhy.otocenie > 1000 && tDruhy.doplnenie > 1000, `tvary: oba druhy sa striedajú (${tDruhy.otocenie}/${tDruhy.doplnenie})`);
 

@@ -2,8 +2,8 @@
 // Odpoveď sa píše s čiarkou (2,36) alebo dvojbodkou (14:25). Polovica úloh peniaze, polovica čas.
 //
 // Úrovne:
-//  peniaze: 1–2 celé eurá, 1–2 položky · 3–5 ceny po 10 centoch, 2–3 položky · 6–8 ľubovoľné centy, 3 položky
-//           a kusy („3 rožky po 0,15 €“) · 9–10 4 položky s kusmi
+//  peniaze: najskôr málo vecí, potom pribúdajú (spätná väzba 19. 12.). Presne v tabuľke NAKUP nižšie:
+//           1–5 jedna až dve položky · 6 centy · 7 tri položky · 8 kusy („3 rožky po 0,15 €“) · 10 všetko spolu
 //  čas:     1–2 celé hodiny / polhodiny · 3–5 päťminútové kroky cez celú hodinu · 6–8 ľubovoľné minúty
 //           · 9–10 aj dozadu („prišiel o…, cesta trvala…, kedy odišiel?“)
 
@@ -53,10 +53,11 @@ export function naMinuty(t) {
   return h < 24 && m < 60 ? h * 60 + m : null;
 }
 
+// [počet položiek, krok ceny v centoch, posledná položka sú kusy]
+const NAKUP = [[1, 100], [2, 100], [1, 10], [2, 50], [2, 10], [2, 1], [3, 10], [2, 10, true], [3, 1], [3, 1, true]];
+
 function peniaze(r, u) {
-  const centyKrok = u <= 2 ? 100 : u <= 5 ? 10 : 1;
-  const pocet = u <= 2 ? r.cislo(1, 2) : u <= 5 ? r.cislo(2, 3) : u <= 8 ? 3 : 4;
-  const sKusmi = u >= 6;
+  const [pocet, centyKrok, sKusmi = false] = NAKUP[u - 1];
   const polozky = [];
   const tovar = r.zamiesaj(TOVAR);
   for (let i = 0; i < pocet; i++) {

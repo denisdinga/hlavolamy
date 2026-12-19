@@ -145,17 +145,20 @@ export default {
     const okno = kontajner.querySelector('.bludisko-okno');
     const tlLupa = kontajner.querySelector('[data-a="lupa"]');
 
-    // Telefón: pri veľkom bludisku by políčka mali ~17 px (pod pravidlom 36 px). Vtedy ukážeme priblížený výrez s veľkými
+    // Telefón aj nízky tablet: pri veľkom bludisku by políčka mali okolo 20 px (ťažko sa do nich triafa). Vtedy ukážeme priblížený výrez s veľkými
     // políčkami, ktorý sa po každom ťahu posunie za koncom čiary. Tlačidlo prepne na celé bludisko.
     // Bludisko je stále to isté (úloha ani úroveň sa nemenia), mení sa iba pohľad.
     const POLE_LUPA = 36; // pravidlo: políčka bludiska min. 36 px
     let lupa = false;
-    const lupaMa = () => window.matchMedia('(max-width: 600px)').matches && (window.innerWidth - 44) / n < 26;
+    const lupaMa = () => mriezka.getBoundingClientRect().width / n < 28;
     const nastavLupu = (zap) => {
       lupa = zap;
       okno.classList.toggle('lupa', zap);
       mriezka.style.setProperty('--pole', zap ? POLE_LUPA + 'px' : '');
       tlLupa.textContent = zap ? 'Celé bludisko' : 'Priblížiť';
+      kontajner.querySelector('.popis').textContent = zap
+        ? 'Čiaru ťahaj od krúžku. Potiahnutím inde posunieš bludisko.'
+        : 'Veď čiaru zo štartu do cieľa — ťahaj prstom alebo myšou.';
       requestAnimationFrame(() => { prekresli(); centruj(false); });
     };
     const centruj = (plynule = true) => {
@@ -167,6 +170,18 @@ export default {
         top: (ky + .5) * s - okno.clientHeight / 2,
         behavior: plynule ? 'smooth' : 'auto',
       });
+    };
+
+    // Pri ťahaní v priblížení sa pohľad posúva za čiarou, aby pred prstom vždy ostali aspoň 3 políčka.
+    const posunZaCiarou = () => {
+      if (!lupa) return;
+      const [kx, ky] = cesta[cesta.length - 1];
+      const s = mriezka.getBoundingClientRect().width / n;
+      const posun = (stred, zaciatok, sirka) => {
+        const okraj = Math.min(3 * s, sirka / 3);
+        return Math.min(0, stred - zaciatok - okraj) + Math.max(0, stred - zaciatok - sirka + okraj);
+      };
+      okno.scrollBy(posun((kx + .5) * s, okno.scrollLeft, okno.clientWidth), posun((ky + .5) * s, okno.scrollTop, okno.clientHeight));
     };
 
     for (let y = 0; y < n; y++) {
@@ -182,7 +197,7 @@ export default {
     }
 
     let cesta = [[0, 0]];
-    let pomoci = 0, hotovo = false, kreslim = false;
+    let pomoci = 0, hotovo = false, kreslim = false, posuv = null;
 
     const prekresli = () => {
       const r = mriezka.getBoundingClientRect();
@@ -209,6 +224,13 @@ export default {
     // Posun na políčko p: späť po čiare, susedné, alebo celá rovná chodba.
     const chodNa = (p, tuk) => {
       if (hotovo) return;
+      // Pri ťahaní čiara sleduje prst chodbami aj cez zákrutu (do 4 políčok) a za stenou sa sama neskráti.
+      if (!tuk) {
+        const kroky = najdiCestu(bl, koniec(), p).slice(1);
+        if (kroky.length > 4) return;
+        for (const q of kroky) { const j = jeV(q); cesta = j >= 0 ? cesta.slice(0, j + 1) : [...cesta, q]; }
+        vazba.textContent = ''; prekresli(); skontrolujCiel(); return;
+      }
       const i = jeV(p);
       if (i >= 0) { cesta = cesta.slice(0, i + 1); vazba.textContent = ''; prekresli(); return; }
       const chodba = rovnaChodba(bl, koniec(), p);
@@ -216,7 +238,7 @@ export default {
         for (const q of chodba) { const j = jeV(q); cesta = j >= 0 ? cesta.slice(0, j + 1) : [...cesta, q]; }
         vazba.textContent = ''; prekresli(); skontrolujCiel(); return;
       }
-      if (tuk) hlaska('Tadiaľ to nejde — je tam stena. Pokračuj od konca čiary.');
+      hlaska('Tadiaľ to nejde — je tam stena. Pokračuj od konca čiary.');
     };
 
     const polickoZBodu = (e) => {
@@ -231,17 +253,41 @@ export default {
       const p = polickoZBodu(e); if (!p) return;
       e.preventDefault();
       mriezka.setPointerCapture(e.pointerId);
+      // V priblížení: ťah od krúžku (konca čiary) kreslí, ťah inde posúva bludisko. Krátke ťuknutie platí ako doteraz.
+      if (lupa) {
+        const s = mriezka.getBoundingClientRect().width / n;
+        const r = mriezka.getBoundingClientRect();
+        const [kx, ky] = koniec();
+        if (Math.hypot(e.clientX - r.left - (kx + .5) * s, e.clientY - r.top - (ky + .5) * s) > 1.5 * s) {
+          posuv = { x: e.clientX, y: e.clientY, left: okno.scrollLeft, top: okno.scrollTop, p, pohol: false };
+          return;
+        }
+      }
       kreslim = true;
       chodNa(p, true);
     });
     mriezka.addEventListener('pointermove', (e) => {
+      if (posuv) {
+        const dx = e.clientX - posuv.x, dy = e.clientY - posuv.y;
+        if (Math.hypot(dx, dy) > 10) posuv.pohol = true;
+        if (posuv.pohol) okno.scrollTo(posuv.left - dx, posuv.top - dy);
+        return;
+      }
       if (!kreslim || hotovo) return;
       const p = polickoZBodu(e); if (!p) return;
       const [kx, ky] = koniec();
       if (p[0] === kx && p[1] === ky) return;
       chodNa(p, false);
+      posunZaCiarou();
     });
-    const pusti = () => { kreslim = false; centruj(); };
+    const pusti = (e) => {
+      if (posuv) {
+        const { p, pohol } = posuv; posuv = null;
+        if (!pohol && e.type === 'pointerup') { chodNa(p, true); centruj(); }
+        return; // po posunutí ostane pohľad tam, kam ho hráč dal
+      }
+      kreslim = false; centruj();
+    };
     mriezka.addEventListener('pointerup', pusti);
     mriezka.addEventListener('pointercancel', pusti);
 

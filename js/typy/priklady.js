@@ -131,7 +131,7 @@ export default {
   zobraz(kontajner, uloha, priOdpovedi) {
     return zobrazCiselnuUlohu(kontajner, {
       popis: 'Vypočítaj',
-      zadanieHtml: `<span class="vyraz">${uloha.zadanie} =</span> ${POLICKO}`,
+      zadanieHtml: `<span class="vyraz${uloha.zadanie.length > 11 ? ' dlhy' : ''}">${uloha.zadanie} =</span> ${POLICKO}`,
     }, priOdpovedi);
   },
 };
