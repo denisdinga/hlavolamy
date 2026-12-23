@@ -54,6 +54,8 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
   // „Hotovo“ ostáva na „click“; „click“ s detail 0 je ovládanie bez dotyku (Enter, medzerník).
   const klavesy = kontajner.querySelector('.klavesnica');
   const zTlacidla = (e) => { const b = e.target.closest('button'); return b && !b.disabled ? b : null; };
+  // Klik myšou nedáva tlačidlu fokus: Enter po klikaní potvrdí odpoveď a nestlačí poslednú číslicu znova.
+  klavesy.addEventListener('mousedown', (e) => e.preventDefault());
   klavesy.addEventListener('pointerdown', (e) => {
     const b = zTlacidla(e);
     if (b && e.button === 0 && b.dataset.a !== 'hotovo') stlac(b.dataset.c ?? b.dataset.a);
@@ -66,10 +68,13 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
   // Fyzická klávesnica na PC
   const naKlaves = (e) => {
     if (!kontajner.isConnected) { document.removeEventListener('keydown', naKlaves); return; }
+    // Kto píše číslice na klávesnici, už nevyberá Tabom: Enter potom potvrdí odpoveď.
+    if ((/^\d$/.test(e.key) || e.key === 'Backspace') && klavesy.contains(document.activeElement)) document.activeElement.blur();
     if (/^\d$/.test(e.key)) stlac(e.key);
     else if (extra && (e.key === extra || (extra === ',' && e.key === '.'))) stlac(extra);
     else if (e.key === 'Backspace') stlac('zmaz');
-    else if (e.key === 'Enter') stlac('hotovo');
+    // Enter na tlačidle vybranom klávesnicou (Tab) stlačí iba to tlačidlo, inak by sa za číslicou hneď odoslala odpoveď.
+    else if (e.key === 'Enter') { if (!e.target.closest?.('button')) stlac('hotovo'); }
   };
   document.addEventListener('keydown', naKlaves);
 
