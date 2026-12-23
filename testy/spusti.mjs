@@ -177,7 +177,10 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('zn', u).slice(0, 150)) {
   const ine = vsetkyKombinacie(pocet).filter(c => c.join('') !== ul.odpoved && (Math.abs(evalOps(cisla, c) - vysledok) < 1e-9 || Math.abs(ltrOps(cisla, c) - vysledok) < 1e-9));
   over(ine.length === 0, `${p}: DVOJZNAČNÉ — aj ${ine.map(c => c.join('')).join(', ')}`);
   over(znamienka.over(ul, ul.odpoved) && !znamienka.over(ul, ops.map(o => o === '+' ? '−' : '+').join('')), `${p}: over`);
+  over(pocet > 1 || !/[+−×÷]/.test(ul.napoveda), `${p}: rada prezrádza riešenie (${ul.napoveda})`);
 }
+// Po chybe sa nič nedopĺňa za riešiteľa (2026-12-23).
+over(!/uloha\.odpoved\[/.test((await import('node:fs')).readFileSync(new URL('../js/typy/znamienka.js', import.meta.url), 'utf8')), 'znamienka: po chybe sa nič nedopĺňa');
 
 // ---------- Pyramída ----------
 const PYR_ZAKLAD = [3, 3, 4, 4, 3, 4, 4, 5, 5, 5];

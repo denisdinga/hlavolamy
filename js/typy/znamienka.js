@@ -69,7 +69,9 @@ export default {
         zadanie: cisla.join(' ? ') + ` = ${r}`,
         odpoved,
         odpovedText: vyraz,
-        napoveda: `Prvé znamienko je ${ops[0]}.${k > 1 ? ' Doplň zvyšok.' : ''}`,
+        // Rada nikdy neprezradí celé riešenie: pri jednom znamienku iba smer, pri viacerých prvé znamienko slovom.
+        napoveda: k > 1 ? `Prvé znamienko je ${ops[0]}. Doplň zvyšok.`
+          : r > cisla[0] ? 'Výsledok je väčší ako prvé číslo.' : 'Výsledok je menší ako prvé číslo.',
         vysvetlenie: `${vyraz} = ${r}.`,
         data: { cisla, vysledok: r, pocet: k },
       };
@@ -128,7 +130,7 @@ export default {
     return {
       napoveda(veta, text) {
         vazba.className = 'spatna-vazba napoveda'; vazba.innerHTML = `<strong>${veta}</strong><br>${text}`;
-        ops = Array(pocet).fill(null); ops[0] = uloha.odpoved[0]; aktivny = pocet > 1 ? 1 : 0; zamknute = false; prekresli();
+        ops = Array(pocet).fill(null); aktivny = 0; zamknute = false; prekresli(); // nič sa nedopĺňa za riešiteľa
       },
       spravne(veta) {
         slotyEl.forEach(s => s.classList.add('ok'));
