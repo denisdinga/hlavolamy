@@ -1,8 +1,8 @@
 // Typ úlohy: Príklady (+ − × ÷)
 //
 // Úrovne (dedko počíta dobre a násobí rôzne — stupnica začína na dospelej úrovni):
-//  1  trojciferné ± dvojciferné            (845 − 67)
-//  2  malá násobilka a delenie v nej        (7 × 8, 56 ÷ 7)
+//  1  malá násobilka a delenie v nej        (7 × 8, 56 ÷ 7)
+//  2  trojciferné ± dvojciferné            (845 − 67)
 //  3  trojciferné ± trojciferné            (761 − 253)
 //  4  dvojciferné × jednociferné           (47 × 8)
 //  5  trojciferné ÷ jednociferné bez zvyšku (434 ÷ 7)
@@ -77,11 +77,11 @@ function dvaKroky(r, a, b, c, plus) {
 
 function vytvorPriklad(r, u) {
   switch (u) {
-    case 1: {
+    case 1: return r.dalsie() < 0.5 ? nasobenie(r.cislo(3, 9), r.cislo(3, 9)) : delenie(r.cislo(3, 9), r.cislo(3, 9));
+    case 2: {
       const a = r.cislo(120, 899); const b = r.cislo(23, 98);
       return r.dalsie() < 0.5 ? scitanie(a, b) : odcitanie(a, b);
     }
-    case 2: return r.dalsie() < 0.5 ? nasobenie(r.cislo(3, 9), r.cislo(3, 9)) : delenie(r.cislo(3, 9), r.cislo(3, 9));
     case 3: {
       if (r.dalsie() < 0.5) { const a = r.cislo(150, 799); return scitanie(a, r.cislo(120, 999 - a)); }
       const a = r.cislo(400, 999); return odcitanie(a, r.cislo(110, a - 100));

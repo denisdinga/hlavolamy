@@ -1,9 +1,10 @@
 // Ukladanie v prehliadači + odosielanie výsledkov na backend.
 // Odoslanie zlyhá ticho; neodoslané výsledky sa skúsia znova pri ďalšom otvorení.
 import { BACKEND_URL, VERZIA } from './nastavenia.js';
-import { ZACIATOCNE_UROVNE } from './davka.js';
+import { ZACIATOCNE_UROVNE, KOLOTOC } from './davka.js';
+import { nedavneUlohy, pridajVidenu } from './opakovanie.js';
 
-const K = { hrac: 'hl.hrac', urovne: 'hl.urovne', den: 'hl.den', fronta: 'hl.fronta' };
+const K = { hrac: 'hl.hrac', urovne: 'hl.urovne', den: 'hl.den', fronta: 'hl.fronta', videne: 'hl.videne' };
 
 const citaj = (k, predvolene) => {
   try { return JSON.parse(localStorage.getItem(k)) ?? predvolene; } catch { return predvolene; }
@@ -17,7 +18,8 @@ export function dnes() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Parametre z odkazu v e-maile: h=hráč, k=kľúč, o=oslovenie, u=úrovne (typ:číslo,…), d=dátum úrovní
+// Parametre z odkazu v e-maile: h=hráč, k=kľúč, o=oslovenie, d=dátum úrovní, u=úrovne (typ:číslo,…),
+// n=úrovne typov z kolotoča skrátene (jedna číslica na typ v poradí KOLOTOC, 0 = úroveň 10)
 export function nacitajZOdkazu() {
   const p = new URLSearchParams(location.search);
   const hrac = citaj(K.hrac, { h: 'h1', k: '', o: 'dedko' });
@@ -37,6 +39,8 @@ export function nacitajZOdkazu() {
       const n = parseInt(cislo, 10);
       if (typ in ZACIATOCNE_UROVNE && n >= 1 && n <= 10) nove[typ] = n;
     }
+    const kratko = p.get('n') || '';
+    if (/^\d+$/.test(kratko)) KOLOTOC.forEach((typ, i) => { if (kratko[i]) nove[typ] = Number(kratko[i]) || 10; });
     zapis(K.urovne, nove);
   } else if (!localStorage.getItem(K.urovne)) {
     zapis(K.urovne, ulozene);
@@ -49,6 +53,10 @@ export function stavDna(datum) {
   return s && s.datum === datum ? s : { datum, hotove: [], extra: 0 };
 }
 export const ulozStavDna = (s) => zapis(K.den, s);
+
+// Úlohy z posledných dní (iba odtlačky), aby sa tá istá nezopakovala.
+export const nedavne = (datum) => nedavneUlohy(citaj(K.videne, {}), datum);
+export const zapamatajUlohu = (datum, kluc) => { if (kluc) zapis(K.videne, pridajVidenu(citaj(K.videne, {}), datum, kluc)); };
 
 export function pridajDoFronty(zaznam) {
   const f = citaj(K.fronta, []);

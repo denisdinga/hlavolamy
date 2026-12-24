@@ -1,0 +1,119 @@
+// Typ úlohy: Dofarbi súmerne. Polovica obrázka je daná, druhú treba vyfarbiť ako v zrkadle.
+// Ťukaním na políčko sa striedajú farby (a prázdne).
+//
+// Úrovne (riadky × stĺpce polovice, farieb, plných políčok): 1 3×2,1,2  2 3×3,1,3  3 4×3,1,4  4 4×4,1,6  5 4×4,2,6
+//   6 4×4,2,8  7 5×4,2,9  8 vodorovná os 3×5,2,10  9 6×4,2,12  10 6×4,3,14
+import { jazyk } from '../memo-ui.js';
+import { karta, cele } from '../karta.js';
+
+const UROVNE = [[3, 2, 1, 2], [3, 3, 1, 3], [4, 3, 1, 4], [4, 4, 1, 6], [4, 4, 2, 6], [4, 4, 2, 8], [5, 4, 2, 9], [3, 5, 2, 10, 'h'], [6, 4, 2, 12], [6, 4, 3, 14]];
+const FARBY = ['#FFFFFF', '#E8894A', '#4A2C5A', '#3E8E5A'];
+const MENA = { sk: ['prázdne', 'oranžová', 'fialová', 'zelená'], cs: ['prázdné', 'oranžová', 'fialová', 'zelená'], en: ['empty', 'orange', 'purple', 'green'] };
+const T = {
+  sk: { popis: 'Dofarbi druhú stranu tak, aby bol obrázok súmerný ako v zrkadle.', farby: 'Ťukaním sa farby striedajú.', hotovo: 'Hotovo',
+    nap: 'Každé políčko má svoj obraz presne oproti, rovnako ďaleko od čiary.', vys: 'Takto vyzerá súmerný obrázok.', bezChyby: 'bez chyby', chyby: 'chýb: {n}', pole: 'políčko {k}: {f}' },
+  cs: { popis: 'Dobarvi druhou stranu tak, aby byl obrázek souměrný jako v zrcadle.', farby: 'Ťukáním se barvy střídají.', hotovo: 'Hotovo',
+    nap: 'Každé políčko má svůj obraz přesně naproti, stejně daleko od čáry.', vys: 'Takhle vypadá souměrný obrázek.', bezChyby: 'bez chyby', chyby: 'chyb: {n}', pole: 'políčko {k}: {f}' },
+  en: { popis: 'Colour the other side so that the picture is symmetrical, like in a mirror.', farby: 'Tapping changes the colour.', hotovo: 'Done',
+    nap: 'Each square has its twin straight across, the same distance from the line.', vys: 'This is the symmetrical picture.', bezChyby: 'no mistakes', chyby: 'mistakes: {n}', pole: 'square {k}: {f}' },
+};
+
+// Políčko druhej polovice → index zodpovedajúceho políčka danej polovice.
+const obraz = (i, r, c, os) => { const y = Math.floor(i / c), x = i % c; return os === 'h' ? (r - 1 - y) * c + x : y * c + (c - 1 - x); };
+const riesenie = ({ r, c, os, v }) => v.map((_, i) => v[obraz(i, r, c, os)]);
+const chyb = (data, vstup) => riesenie(data).filter((f, i) => f !== vstup[i]).length;
+
+const bunky = (pole, trieda, tl) => pole.map((f, i) => (tl
+  ? `<button type="button" class="su-b ${trieda}" data-i="${i}" style="--f:${FARBY[f]}"></button>`
+  : `<span class="su-b ${trieda}" style="--f:${FARBY[f]}"></span>`));
+// Mriežka s osou: zvislá os je stredný stĺpec, vodorovná stredný riadok.
+function mriezka(data, dane, druhe) {
+  const { r, c, os } = data;
+  if (os === 'h') return `<div class="su su-h" style="--c:${c}">${dane.join('')}<i class="su-os"></i>${druhe.join('')}</div>`;
+  let h = '';
+  for (let y = 0; y < r; y++) h += dane.slice(y * c, (y + 1) * c).join('') + '<i class="su-os"></i>' + druhe.slice(y * c, (y + 1) * c).join('');
+  return `<div class="su su-v" style="--c:${c}">${h}</div>`;
+}
+
+export default {
+  id: 'sumernost',
+  nazov: 'Dofarbi súmerne',
+  urovne: 10,
+
+  vytvor(rng, uroven, kontext) {
+    const u = Math.min(10, Math.max(1, uroven));
+    const j = jazyk(kontext);
+    const [r, c, k, plne, os = 'v'] = UROVNE[u - 1];
+    let v;
+    do {
+      v = Array(r * c).fill(0);
+      for (const i of rng.zamiesaj([...v.keys()]).slice(0, plne)) v[i] = rng.cislo(1, k);
+    } while (new Set(v.filter(Boolean)).size < Math.min(2, k));
+    const data = { r, c, os, k, v, j };
+    return {
+      zadanie: k > 1 ? `${T[j].popis} ${T[j].farby}` : T[j].popis,
+      odpoved: riesenie(data).join(''),
+      odpovedText: '',
+      napoveda: T[j].nap,
+      vysvetlenie: T[j].vys,
+      data,
+    };
+  },
+
+  over(uloha, vstup) { return vstup.join('') === uloha.odpoved; },
+
+  zobraz(kontajner, uloha, priOdpovedi) {
+    const d = uloha.data, t = T[d.j];
+    const stav = Array(d.r * d.c).fill(0);
+    const html = mriezka(d, bunky(d.v, 'su-dane', false), bunky(stav, 'su-moje', true));
+    const k = karta(kontajner, { popis: uloha.zadanie, trieda: 't-su', html, hotovo: t.hotovo });
+    const tl = k.$$('.su-moje');
+    let zamknute = false;
+    const prekresli = (i) => {
+      tl[i].style.setProperty('--f', FARBY[stav[i]]);
+      tl[i].setAttribute('aria-label', t.pole.replace('{k}', i + 1).replace('{f}', MENA[d.j][stav[i]]));
+    };
+    tl.forEach((_, i) => prekresli(i));
+    k.$('.su').addEventListener('click', (e) => {
+      const b = e.target.closest('.su-moje');
+      if (!b || zamknute) return;
+      const i = Number(b.dataset.i);
+      stav[i] = (stav[i] + 1) % (d.k + 1);
+      tl.forEach((x) => x.classList.remove('su-zle'));
+      prekresli(i);
+      k.tlacidlo.disabled = !stav.some(Boolean);
+    });
+    k.tlacidlo.addEventListener('click', () => {
+      if (zamknute) return;
+      zamknute = true; k.tlacidlo.disabled = true;
+      priOdpovedi([...stav]);
+    });
+    return {
+      napoveda(veta, text) {
+        riesenie(d).forEach((f, i) => tl[i].classList.toggle('su-zle', f !== stav[i]));
+        k.rada(veta, text);
+        zamknute = false; k.tlacidlo.disabled = false;
+      },
+      spravne(veta) { k.skryHotovo(); tl.forEach((b) => { b.disabled = true; }); k.dobre(veta); },
+      ukazOdpoved(_t, vysvetlenie) {
+        k.skryHotovo();
+        riesenie(d).forEach((f, i) => { stav[i] = f; prekresli(i); tl[i].disabled = true; tl[i].classList.remove('su-zle'); });
+        k.riesenie(vysvetlenie);
+      },
+    };
+  },
+
+  popisSpravnej: () => '',
+  popisOdpovede: (vstup, uloha) => { const n = chyb(uloha.data, vstup); return n ? T[uloha.data.j].chyby.replace('{n}', n) : T[uloha.data.j].bezChyby; },
+  obrazok: (uloha, vstupy) => ({ r: uloha.data.r, c: uloha.data.c, os: uloha.data.os, v: uloha.data.v.join(''), t: (vstupy.filter(Array.isArray).pop() || []).join('') }),
+  nahlad(x) {
+    const r = cele(x.r, 2, 6), c = cele(x.c, 2, 5);
+    const cisla = (s) => (typeof s === 'string' && r && c && s.length === r * c && /^[0-3]+$/.test(s) ? [...s].map(Number) : null);
+    const v = cisla(x.v);
+    if (!v) return '';
+    const data = { r, c, os: x.os === 'h' ? 'h' : 'v', v };
+    const spravne = riesenie(data), moje = cisla(x.t) || spravne;
+    const druhe = moje.map((f, i) => `<span class="su-b ${f === spravne[i] ? '' : 'su-zle'}" style="--f:${FARBY[f]}"></span>`);
+    return `<span class="nh-su">${mriezka(data, bunky(v, '', false), druhe)}</span>`;
+  },
+};

@@ -12,8 +12,8 @@
 //  9  každé číslo je súčet dvoch predchádzajúcich
 // 10  dvojkrokové pravidlo: ×2 alebo ×3 a ešte ± niečo (3, 7, 15, 31, …)
 //
-// Pestrosť: každá úloha si vyberie pravidlo z aktuálnej úrovne (častejšie) alebo z 1–2 úrovní pod ňou,
-// aby sa v dávke nestriedal stále ten istý druh radu.
+// Pestrosť: väčšinou pravidlo z aktuálnej úrovne, občas z tej tesne pod ňou. Nižšie sa nejde,
+// aby vyššia úroveň nikdy nebola ľahšia ako tá predtým.
 //
 // Každá postupnosť musí mať jediné rozumné pokračovanie — overuje test.
 
@@ -117,7 +117,7 @@ export default {
 
   vytvor(rng, uroven) {
     const uroven1 = Math.min(10, Math.max(1, uroven));
-    const u = rng.vyber([uroven1, uroven1, uroven1 - 1, uroven1 - 2, uroven1 - 3].filter(x => x >= 1));
+    const u = rng.vyber([uroven1, uroven1, uroven1, uroven1 - 1].filter(x => x >= 1));
     // Opakujúce sa číslo (napr. 27 dvakrát) mätie — vtedy skúsime inú postupnosť.
     let p = vytvorPostupnost(rng, u);
     for (let i = 0; i < 20 && new Set([...p.ukazane, p.odpoved]).size !== p.ukazane.length + 1; i++) {

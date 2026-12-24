@@ -1,6 +1,6 @@
 // Priebeh dňa: úvod → úlohy dávky → záver (+ voliteľne „Ešte jedna úloha“).
 import { davkaDna, ulohaDna, extraUloha } from './davka.js';
-import { dnes, nacitajZOdkazu, stavDna, ulozStavDna, pridajDoFronty, odosli } from './ulozisko.js';
+import { dnes, nacitajZOdkazu, stavDna, ulozStavDna, pridajDoFronty, odosli, nedavne, zapamatajUlohu } from './ulozisko.js';
 import { formatuj } from './rng.js';
 
 const obsah = document.getElementById('obsah');
@@ -11,6 +11,7 @@ const datum = dnes();
 const { hrac, urovne } = nacitajZOdkazu();
 let stav = stavDna(datum);
 const DAVKA = davkaDna(datum);
+const NEDAVNE = nedavne(datum); // úlohy z posledných dní, ktoré sa nemajú zopakovať
 
 const velke = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // oslovenie prichádza z odkazu → nikdy ho nevkladať ako HTML
@@ -39,7 +40,7 @@ function uvod() {
       <h1>Ahoj, ${hrac.o}!</h1>
       <p class="veta">${rozrobene
         ? `Dnes už máš hotové ${stav.hotove.length} z ${DAVKA.length} úloh. Poďme dokončiť zvyšok.`
-        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, číselné rady, pamäť, tvary a ďalšie. Každý deň je to trochu iné.`}</p>
+        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, číselné rady, pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
       <button type="button" class="tl tl-hlavne" id="zacat">${rozrobene ? 'Pokračovať' : 'Začať'}</button>
     </section>`;
   document.getElementById('zacat').addEventListener('click', () => dalsia());
@@ -56,7 +57,7 @@ function zaver() {
     </section>`;
   document.getElementById('extra').addEventListener('click', () => {
     const k = stav.extra;
-    hrajUlohu(extraUloha(datum, k, urovne), { extra: true, poradie: DAVKA.length + k });
+    hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE), { extra: true, poradie: DAVKA.length + k });
   });
 }
 
@@ -64,10 +65,11 @@ function dalsia() {
   const i = stav.hotove.filter(h => !h.extra).length;
   if (i >= DAVKA.length) return zaver();
   kresliBodky(i);
-  hrajUlohu(ulohaDna(datum, i, urovne), { extra: false, poradie: i });
+  hrajUlohu(ulohaDna(datum, i, urovne, NEDAVNE), { extra: false, poradie: i });
 }
 
-function hrajUlohu({ typId, typ, uroven, uloha }, { extra, poradie }) {
+function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
+  zapamatajUlohu(datum, kluc);
   obsah.innerHTML = `
     <section class="obrazovka uloha">
       <div id="plocha"></div>
@@ -101,7 +103,7 @@ function hrajUlohu({ typId, typ, uroven, uloha }, { extra, poradie }) {
   dalej.addEventListener('click', () => (extra ? zaver() : dalsia()));
 
   const ovladanie = typ.zobraz(plocha, uloha, (vstup) => {
-    if (typ.vysledok) { // bludisko, pexeso
+    if (typ.vysledok) { // bludisko, pexeso, skladačka, triedenie…
       const v = typ.vysledok(vstup, uloha);
       if (v !== 'ukazane') ovladanie.spravne(v === 'prvy' ? 'Výborne!' : (typ.vetaHotovo || 'Správne.'));
       return ukonci(v);
@@ -118,6 +120,8 @@ function hrajUlohu({ typId, typ, uroven, uloha }, { extra, poradie }) {
     ovladanie.ukazOdpoved(uloha.odpovedText ?? formatuj(uloha.odpoved), uloha.vysvetlenie);
     ukonci('ukazane');
   });
+  // obrázkové úlohy: „Ďalej“ patrí do karty, na miesto „Hotovo“
+  plocha.querySelector('.t-list, .m-list')?.append(dalej.parentElement);
 }
 
 nastavDatum();

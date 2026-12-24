@@ -1,6 +1,7 @@
 # Denné úlohy
 
-Krátka denná dávka úloh na tréning hlavy: príklady, číselné postupnosti a bludisko.
+Krátka denná dávka úloh na tréning hlavy: príklady, číselné postupnosti, bludisko,
+obrázkové a tvorivé úlohy.
 Úlohy sa generujú z dátumu, obtiažnosť sa nastavuje parametrom v odkaze.
 
 Čisté HTML, CSS a JavaScript, bez závislostí. Testy: `node testy/spusti.mjs`.

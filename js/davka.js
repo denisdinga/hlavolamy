@@ -1,4 +1,5 @@
 // Denná dávka: ktoré typy úloh prídu v daný deň, ich poradie a seed.
+import { odtlacok } from './opakovanie.js';
 import { vytvorRng } from './rng.js';
 import priklady from './typy/priklady.js';
 import postupnosti from './typy/postupnosti.js';
@@ -12,13 +13,42 @@ import hodiny from './typy/hodiny.js';
 import vahy from './typy/vahy.js';
 import pexeso from './typy/pexeso.js';
 import prislovia from './typy/prislovia.js';
+import triedenie from './typy/triedenie.js';
+import vymalovanka from './typy/vymalovanka.js';
+import tiene from './typy/tiene.js';
+import hracie from './typy/hracie.js';
+import kytica from './typy/kytica.js';
+import dvojice from './typy/dvojice.js';
+import osemsmerovka from './typy/osemsmerovka.js';
+import stol from './typy/stol.js';
+import sumernost from './typy/sumernost.js';
+import postup from './typy/postup.js';
+import bodky from './typy/bodky.js';
+import obrpamat from './typy/obrpamat.js';
+import skladacka from './typy/skladacka.js';
+import domino from './typy/domino.js';
+import rozdiel from './typy/rozdiel.js';
+import mandala from './typy/mandala.js';
+import obkresli from './typy/obkresli.js';
+import pocasie from './typy/pocasie.js';
+import starodavne from './typy/starodavne.js';
+import snehuliak from './typy/snehuliak.js';
+import vzor from './typy/vzor.js';
+import mapa from './typy/mapa.js';
 
-export const TYPY = { priklady, postupnosti, bludisko, pamat, znamienka, pyramida, kazdodenne, tvary, hodiny, vahy, pexeso, prislovia };
+export const TYPY = {
+  priklady, postupnosti, bludisko, pamat, znamienka, pyramida, kazdodenne, tvary, hodiny, vahy, pexeso, prislovia,
+  triedenie, vymalovanka, tiene, hracie, kytica, dvojice, osemsmerovka, stol, sumernost, postup, bodky, obrpamat,
+  skladacka, domino, rozdiel, mandala, obkresli, pocasie, starodavne, snehuliak, vzor, mapa,
+};
 
 // Prvé úrovne, kým backend nepošle iné. Musia sa zhodovať s backend/Logika.gs.
 export const ZACIATOCNE_UROVNE = {
   priklady: 4, postupnosti: 5, bludisko: 5, pamat: 2, znamienka: 4, pyramida: 3, kazdodenne: 4, tvary: 4,
   hodiny: 4, vahy: 3, pexeso: 3, prislovia: 3,
+  triedenie: 3, vymalovanka: 1, tiene: 3, hracie: 3, kytica: 1, dvojice: 3, osemsmerovka: 3, stol: 3, sumernost: 3,
+  postup: 3, bodky: 3, obrpamat: 3, skladacka: 3, domino: 3, rozdiel: 3, mandala: 1, obkresli: 3, pocasie: 3,
+  starodavne: 3, snehuliak: 1, vzor: 3, mapa: 3,
 };
 
 // Od tohto dňa platí striedaná dávka v1.6 (15 úloh). Skoršie dni majú pôvodnú pevnú dávku (14 úloh),
@@ -31,7 +61,7 @@ const DAVKA_STARA = [
   'priklady', 'pamat', 'tvary', 'postupnosti', 'kazdodenne', 'priklady', 'bludisko',
 ];
 
-// v1.6 (vnuk 2026-11-28): 7 úloh každý deň, 8 sa strieda podľa dátumu.
+// v1.6 (2026-11-28): 7 úloh každý deň, 8 sa strieda podľa dátumu.
 export const PEVNE = ['priklady', 'priklady', 'postupnosti', 'kazdodenne', 'pamat', 'tvary', 'hodiny'];
 export const STRIEDANE = ['znamienka', 'pyramida', 'bludisko', 'pexeso', 'vahy', 'prislovia', 'postupnosti'];
 const STRIEDANYCH_DENNE = 5;                                // z balíka STRIEDANE → každý typ ~5× za týždeň
@@ -40,11 +70,33 @@ export const DLHE = ['bludisko', 'pexeso', 'pyramida'];     // najviac 2 za deň
 const MAX_ROVNAKYCH = { priklady: 3 };                      // ostatné najviac 2× za deň
 export const POCET_V16 = 15;
 
+// v1.8 (2026-12-24): stále 15 úloh, pribudli obrázkové a tvorivé. Každý deň 5 pevných, 4 zo skorších typov (dve skupiny
+// sa striedajú po dňoch) a 6 nových z kolotoča. Musí sa zhodovať s backend/Logika.gs.
+export const ZACIATOK_V18 = '2026-12-25';
+export const PEVNE_V18 = ['priklady', 'priklady', 'postupnosti', 'kazdodenne', 'pamat'];
+export const SKUPINY_V18 = [['bludisko', 'hodiny', 'vahy', 'prislovia'], ['tvary', 'znamienka', 'pexeso', 'pyramida']];
+// Kolotoč: po rade 6 denne, každý typ teda príde raz za 3–4 dni. Poradie je zvolené tak, aby bol každý deň pestrý
+// (najviac jedna dlhá a 2–3 tvorivé), preto sa v ňom nič nepresúva bez testu.
+export const KOLOTOC = [
+  'triedenie', 'vymalovanka', 'tiene', 'hracie', 'kytica', 'dvojice', 'osemsmerovka', 'stol', 'sumernost', 'postup', 'bodky',
+  'obrpamat', 'skladacka', 'domino', 'rozdiel', 'mandala', 'obkresli', 'pocasie', 'starodavne', 'snehuliak', 'vzor', 'mapa',
+];
+const NOVYCH_DENNE = 6;
+const POSUN_KOLOTOCA = 16; // prvý deň začne obkresľovaním a snehuliakom
+export const TVORIVE = ['snehuliak', 'kytica', 'mandala', 'vymalovanka', 'stol', 'skladacka', 'bodky'];
+export const DLHE_V18 = ['bludisko', 'osemsmerovka', 'skladacka', 'vymalovanka']; // podľa nameraných časov; najviac 2 za deň
+
 const pamatDavok = new Map();
 
 export function davkaDna(datum) {
   if (datum < ZACIATOK_V16) return DAVKA_STARA;
   if (pamatDavok.has(datum)) return pamatDavok.get(datum);
+  const poradie = datum < ZACIATOK_V18 ? davkaV16(datum) : davkaV18(datum);
+  pamatDavok.set(datum, poradie);
+  return poradie;
+}
+
+function davkaV16(datum) {
   const rng = vytvorRng(`davka|${datum}`);
   const pocet = {};
   const pridaj = (t, zoznam) => { zoznam.push(t); pocet[t] = (pocet[t] || 0) + 1; };
@@ -62,15 +114,31 @@ export function davkaDna(datum) {
     const t = rng.zamiesaj(DOPLNKY).find(volne);
     pridaj(t, vsetky);
   }
+  return zamiesajBezSusedov(rng, vsetky, (a, b) => a === b || (DLHE.includes(a) && DLHE.includes(b)));
+}
 
-  // poradie: zamiešané, nikdy dva rovnaké typy ani dve dlhé úlohy za sebou
+const dniOdV18 = (datum) => cisloDna(datum) - cisloDna(ZACIATOK_V18);
+const miestoVKolotoci = (datum, i) => dniOdV18(datum) * NOVYCH_DENNE + POSUN_KOLOTOCA + i;
+
+function davkaV18(datum) {
+  const rng = vytvorRng(`davka|${datum}`);
+  const nove = Array.from({ length: NOVYCH_DENNE }, (_, i) => KOLOTOC[miestoVKolotoci(datum, i) % KOLOTOC.length]);
+  // Deň sa začína známym príkladom a končí niečím tvorivým, čo sa takmer nedá pokaziť.
+  const prva = PEVNE_V18[0], posledna = rng.vyber(nove.filter(t => TVORIVE.includes(t)));
+  const stred = [...PEVNE_V18.slice(1), ...SKUPINY_V18[dniOdV18(datum) % 2], ...nove.filter(t => t !== posledna)];
+  // poradie: nikdy dva rovnaké typy, dve dlhé ani tri nové úlohy za sebou
+  const nova = (t) => nove.includes(t);
+  return zamiesajBezSusedov(rng, stred, (a, b, c) => a === b || (DLHE_V18.includes(a) && DLHE_V18.includes(b)) || (nova(a) && nova(b) && nova(c)),
+    (pole) => [prva, ...pole, posledna]);
+}
+
+// zamiešané poradie, v ktorom žiadne susedné úlohy nie sú „zle“ (zle(predošlá, táto, predpredošlá))
+function zamiesajBezSusedov(rng, vsetky, zle, obal = (pole) => pole) {
   let poradie = vsetky;
   for (let pokus = 0; pokus < 200; pokus++) {
-    poradie = rng.zamiesaj(vsetky);
-    const zle = poradie.some((t, i) => i > 0 && (t === poradie[i - 1] || (DLHE.includes(t) && DLHE.includes(poradie[i - 1]))));
-    if (!zle) break;
+    poradie = obal(rng.zamiesaj(vsetky));
+    if (!poradie.some((t, i) => i > 0 && zle(poradie[i - 1], t, poradie[i - 2]))) break;
   }
-  pamatDavok.set(datum, poradie);
   return poradie;
 }
 
@@ -82,21 +150,88 @@ export function cisloDna(datum) {
   return Math.round(Date.UTC(r, m - 1, d) / 86400000);
 }
 
-export function ulohaDna(datum, poradie, urovne) {
+/** Koľkýkrát príde typ z kolotoča (0, 1, 2…): podľa toho sa po rade strieda obrázok či téma. Ostatné typy = číslo dňa. */
+export function koloTypu(typId, datum) {
+  const i = KOLOTOC.indexOf(typId);
+  if (i < 0 || datum < ZACIATOK_V18) return cisloDna(datum);
+  return Math.max(0, Math.ceil((miestoVKolotoci(datum, 0) - i) / KOLOTOC.length));
+}
+
+const kontext = (typId, datum, k) => ({ den: cisloDna(datum), k, jazyk: 'sk', kolo: koloTypu(typId, datum) });
+
+// V jeden deň nesmie prísť úloha, ktorú človek vníma ako rovnakú: rovnaká otázka a správna odpoveď.
+// Pri odpovedi „A/B“ alebo bez odpovede rozhoduje obrázok. (Rovnaké pravidlo má spoločná sada úloh.)
+const OBRAZ = {
+  tvary: (d) => [d.druh, d.vzor, d.doska], tiene: (d) => d.o, pexeso: (d) => [...d.karty].sort(), bludisko: (d) => d.bl,
+  sumernost: (d) => [d.os, d.v], prislovia: (d) => d.index, vymalovanka: (d) => d.o, stol: (d) => d.poradie, kytica: () => '', mandala: () => '',
+  skladacka: (d) => d.o, bodky: (d) => d.s, triedenie: (d) => d.skupiny, dvojice: (d) => [...d.lave].sort(), pocasie: (d) => d.s,
+  starodavne: (d) => d.v, obkresli: (d) => d.u, snehuliak: (d) => d.ciel,
+};
+const akoVidi = (typId, u) => (OBRAZ[typId]
+  ? `${typId}|${u.zadanie}|${JSON.stringify(OBRAZ[typId](u.data))}${typId === 'mandala' ? `|${u.odpoved}` : ''}`
+  : `${typId}|${u.zadanie}|${u.odpovedText || (u.odpoved === 'volne' ? '' : u.odpoved)}`);
+
+// Ďalší výskyt typu sa žrebuje znova, kým nie je iný ako dnešné predošlé (videne) aj ako úlohy z posledných dní
+// (nedavne: odtlačok → dátum, opakovanie.js). Keď už videl všetky, príde tá, ktorú videl najdávnejšie.
+function vytvorInu(typId, seed, uroven, kon, videne, nedavne) {
+  let prva = null, najstarsia = null;
+  for (let pokus = 0; pokus < 40; pokus++) {
+    const v = vytvorUlohu(typId, pokus ? `${seed}|${pokus}` : seed, uroven, pokus ? { ...kon, k: kon.k + 100 + pokus } : kon);
+    v.kluc = odtlacok(akoVidi(typId, v.uloha));
+    prva ||= v;
+    if (videne.has(v.kluc)) continue;
+    const kedy = nedavne?.get(v.kluc);
+    if (!kedy) return v;
+    if (!najstarsia || kedy < najstarsia.kedy) najstarsia = { v, kedy };
+  }
+  return najstarsia?.v || prva;
+}
+
+export function ulohaDna(datum, poradie, urovne, nedavne = null) {
   const davka = davkaDna(datum);
   const typId = davka[poradie];
-  const kolkaty = davka.slice(0, poradie).filter(t => t === typId).length;
-  return vytvorUlohu(typId, `${datum}|${typId}|${poradie}`, urovne[typId] ?? 1, { den: cisloDna(datum), k: kolkaty });
+  const uroven = urovne[typId] ?? 1;
+  if (datum < ZACIATOK_V18) { // staršie dni presne ako predtým
+    const kolkaty = davka.slice(0, poradie).filter(t => t === typId).length;
+    return vytvorUlohu(typId, `${datum}|${typId}|${poradie}`, uroven, { den: cisloDna(datum), k: kolkaty });
+  }
+  const videne = new Set();
+  let k = 0, vysledok;
+  for (let i = 0; i <= poradie; i++) { // aj skoršie úlohy toho istého typu (rovnaký deň = rovnaké úlohy)
+    if (davka[i] !== typId) continue;
+    vysledok = vytvorInu(typId, `${datum}|${typId}|${i}`, uroven, kontext(typId, datum, k++), videne, nedavne);
+    videne.add(vysledok.kluc);
+  }
+  return vysledok;
 }
 
-// „Ešte jedna úloha“ po dávke — typy sa striedajú.
-export function extraUloha(datum, k, urovne) {
-  const poradieTypov = ['priklady', 'hodiny', 'tvary', 'vahy', 'pamat', 'prislovia', 'postupnosti', 'znamienka', 'kazdodenne', 'pexeso', 'pyramida', 'bludisko'];
-  const typId = poradieTypov[k % poradieTypov.length];
-  return vytvorUlohu(typId, `${datum}|extra|${k}`, urovne[typId] ?? 1, { den: cisloDna(datum), k: 10 + k });
+// „Ešte jedna úloha“ po dávke: najprv typy, ktoré dnes v dávke neboli, potom ostatné. Zadanie z dávky sa nezopakuje.
+const EXTRA_STARE = ['priklady', 'hodiny', 'tvary', 'vahy', 'pamat', 'prislovia', 'postupnosti', 'znamienka', 'kazdodenne', 'pexeso', 'pyramida', 'bludisko'];
+export function poradieExtra(datum) {
+  if (datum < ZACIATOK_V18) return EXTRA_STARE;
+  const davka = davkaDna(datum);
+  const striedavo = KOLOTOC.flatMap((t, i) => (EXTRA_STARE[i] ? [EXTRA_STARE[i], t] : [t]));
+  const od = dniOdV18(datum) % striedavo.length;
+  const zoznam = [...striedavo.slice(od), ...striedavo.slice(0, od)];
+  return [...zoznam.filter(t => !davka.includes(t)), ...zoznam.filter(t => davka.includes(t))];
 }
 
-function vytvorUlohu(typId, seed, uroven, kontext) {
+export function extraUloha(datum, k, urovne, nedavne = null) {
+  const typy = poradieExtra(datum);
+  const typId = typy[k % typy.length];
+  const uroven = urovne[typId] ?? 1;
+  if (datum < ZACIATOK_V18) return vytvorUlohu(typId, `${datum}|extra|${k}`, uroven, { den: cisloDna(datum), k: 10 + k });
+  const videne = new Set();
+  davkaDna(datum).forEach((t, i) => { if (t === typId) videne.add(ulohaDna(datum, i, urovne, nedavne).kluc); });
+  let vysledok;
+  for (let j = k % typy.length; j <= k; j += typy.length) {
+    vysledok = vytvorInu(typId, `${datum}|extra|${j}`, uroven, kontext(typId, datum, 10 + j), videne, nedavne);
+    videne.add(vysledok.kluc);
+  }
+  return vysledok;
+}
+
+function vytvorUlohu(typId, seed, uroven, kon) {
   const typ = TYPY[typId];
-  return { typId, typ, uroven, uloha: typ.vytvor(vytvorRng(seed), uroven, kontext) };
+  return { typId, typ, uroven, uloha: typ.vytvor(vytvorRng(seed), uroven, kon) };
 }

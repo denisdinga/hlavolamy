@@ -46,6 +46,8 @@ export default {
     }, priOdpovedi);
     const pole = kontajner.querySelector('.pamat-cisla');
     const odpoved = kontajner.querySelector('.odpoved');
+    pole.style.setProperty('--n', cisla.length); // veľkosť číslic, aby boli v jednom riadku
+    pole.classList.toggle('dlhe', cisla.length > 6);
 
     const ukaz = () => {
       ovl.zamkni(true);

@@ -234,7 +234,10 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 }
 
 /* ---------- Zapamätaj si ---------- */
-.pamat-cisla { letter-spacing: .25em; font-size: 1.1em; }
+/* číslice vždy v jednom riadku: veľkosť podľa ich počtu (--n) a šírky karty */
+.list:has(.pamat-cisla) { container-type: inline-size; }
+.pamat-cisla { white-space: nowrap; letter-spacing: .25em; font-size: 1.1em; font-size: min(1.1em, 100cqw / var(--n, 1) / 1.5); }
+.pamat-cisla.dlhe { letter-spacing: .1em; font-size: min(1.1em, 100cqw / var(--n, 1) / 1.2); }
 .pamat-cisla.ukazane { animation: none; }
 
 /* ---------- Znamienka ---------- */
@@ -396,8 +399,15 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 @media (max-width: 600px) {
   .zadanie .rad { flex-wrap: nowrap; gap: 4px 5px; font-size: clamp(20px, 6vw, 30px); }
   .zadanie .rad .odpoved { min-width: 1.9em; padding: 0 4px; }
-  .zadanie.znamienka { flex-wrap: nowrap; gap: 4px; font-size: clamp(22px, 6.4vw, 34px); }
-  .zadanie.znamienka .slot { min-width: 1.35em; padding: 0 2px; }
+  .zadanie.znamienka { flex-wrap: nowrap; gap: 9px; font-size: clamp(24px, 7vw, 32px); }
+  .zadanie.znamienka .slot { min-width: 1.4em; min-height: 1.7em; padding: 0 2px; }
+  /* rámik vybraného políčka nesmie zasahovať do čísel vedľa */
+  .zadanie.znamienka .slot.aktivny { outline-width: 3px; outline-offset: 2px; }
+}
+/* Tablet na výšku: znamienka tiež v jednom riadku */
+@media (min-width: 601px) and (max-width: 899px), (min-width: 601px) and (max-aspect-ratio: 1/1) {
+  .zadanie.znamienka { flex-wrap: nowrap; font-size: clamp(36px, 5.2vw, 56px); }
+  .zadanie.znamienka .slot { min-width: 1.4em; min-height: 1.6em; padding: 0 4px; }
 }
 .zadanie .vyraz.dlhy { font-size: .72em; }
 
