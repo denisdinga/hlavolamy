@@ -1,5 +1,5 @@
 // Priebeh dňa: úvod → úlohy dávky → záver (+ voliteľne „Ešte jedna úloha“).
-import { davkaDna, ulohaDna, extraUloha } from './davka.js';
+import { davkaDna, ulohaDna, extraUloha, TYPY } from './davka.js';
 import { dnes, nacitajZOdkazu, stavDna, ulozStavDna, pridajDoFronty, odosli, nedavne, zapamatajUlohu } from './ulozisko.js';
 import { formatuj } from './rng.js';
 
@@ -8,9 +8,12 @@ const bodky = document.getElementById('bodky');
 const datumEl = document.getElementById('datum');
 
 const datum = dnes();
-const { hrac, urovne } = nacitajZOdkazu();
+const { hrac, urovne, oddych } = nacitajZOdkazu();
 let stav = stavDna(datum);
-const DAVKA = davkaDna(datum);
+// Rozrobená dávka ostáva, aj keď medzitým prišiel odkaz s inými oddychujúcimi typmi: „hotové“ musia sedieť s poradím.
+const rozrobena = stav.hotove.length > 0 && Array.isArray(stav.davka) && stav.davka.length > 0 && stav.davka.every((t) => TYPY[t]);
+const DAVKA = rozrobena ? stav.davka : davkaDna(datum, oddych);
+stav.davka = DAVKA;
 const NEDAVNE = nedavne(datum); // úlohy z posledných dní, ktoré sa nemajú zopakovať
 
 const velke = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -40,7 +43,7 @@ function uvod() {
       <h1>Ahoj, ${hrac.o}!</h1>
       <p class="veta">${rozrobene
         ? `Dnes už máš hotové ${stav.hotove.length} z ${DAVKA.length} úloh. Poďme dokončiť zvyšok.`
-        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, číselné rady, pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
+        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, ${DAVKA.includes('postupnosti') ? 'číselné rady, ' : ''}pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
       <button type="button" class="tl tl-hlavne" id="zacat">${rozrobene ? 'Pokračovať' : 'Začať'}</button>
     </section>`;
   document.getElementById('zacat').addEventListener('click', () => dalsia());
@@ -57,7 +60,7 @@ function zaver() {
     </section>`;
   document.getElementById('extra').addEventListener('click', () => {
     const k = stav.extra;
-    hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE), { extra: true, poradie: DAVKA.length + k });
+    hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych), { extra: true, poradie: DAVKA.length + k });
   });
 }
 
@@ -65,7 +68,7 @@ function dalsia() {
   const i = stav.hotove.filter(h => !h.extra).length;
   if (i >= DAVKA.length) return zaver();
   kresliBodky(i);
-  hrajUlohu(ulohaDna(datum, i, urovne, NEDAVNE), { extra: false, poradie: i });
+  hrajUlohu(ulohaDna(datum, i, urovne, NEDAVNE, DAVKA), { extra: false, poradie: i });
 }
 
 function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {

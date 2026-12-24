@@ -19,7 +19,7 @@ export function dnes() {
 }
 
 // Parametre z odkazu v e-maile: h=hráč, k=kľúč, o=oslovenie, d=dátum úrovní, u=úrovne (typ:číslo,…),
-// n=úrovne typov z kolotoča skrátene (jedna číslica na typ v poradí KOLOTOC, 0 = úroveň 10)
+// n=úrovne typov z kolotoča skrátene (jedna číslica na typ v poradí KOLOTOC, 0 = úroveň 10), x=typy, ktoré si oddychujú
 export function nacitajZOdkazu() {
   const p = new URLSearchParams(location.search);
   const hrac = citaj(K.hrac, { h: 'h1', k: '', o: 'dedko' });
@@ -33,7 +33,7 @@ export function nacitajZOdkazu() {
   const u = p.get('u');
   const d = p.get('d') || '';
   if (u && d >= (ulozene._datum || '')) {
-    const nove = { ...ulozene, _datum: d };
+    const nove = { ...ulozene, _datum: d, _oddych: (p.get('x') || '').split('.').filter((t) => t in ZACIATOCNE_UROVNE) };
     for (const kus of u.split(',')) {
       const [typ, cislo] = kus.split(':');
       const n = parseInt(cislo, 10);
@@ -45,7 +45,8 @@ export function nacitajZOdkazu() {
   } else if (!localStorage.getItem(K.urovne)) {
     zapis(K.urovne, ulozene);
   }
-  return { hrac, urovne: { ...ZACIATOCNE_UROVNE, ...citaj(K.urovne, ulozene) } };
+  const urovne = { ...ZACIATOCNE_UROVNE, ...citaj(K.urovne, ulozene) };
+  return { hrac, urovne, oddych: Array.isArray(urovne._oddych) ? urovne._oddych : [] };
 }
 
 export function stavDna(datum) {
