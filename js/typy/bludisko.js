@@ -122,7 +122,7 @@ export default {
     kontajner.innerHTML = `
       <div class="bludisko-obal">
         <div class="list list-bludisko">
-          <p class="popis">Veď čiaru zo štartu do cieľa — ťahaj prstom alebo myšou.</p>
+          <p class="popis">Ťahaj čiaru od šípky k hviezde — prstom alebo myšou.</p>
           <div class="bludisko-okno">
             <div class="bludisko" style="--n:${n}" tabindex="0" aria-label="Bludisko ${n} krát ${n}. Šípkami sa hýbeš.">
               <svg class="ciara" aria-hidden="true"><polyline points=""/><circle r="0"/></svg>
@@ -158,7 +158,7 @@ export default {
       tlLupa.textContent = zap ? 'Celé bludisko' : 'Priblížiť';
       kontajner.querySelector('.popis').textContent = zap
         ? 'Čiaru ťahaj od krúžku. Potiahnutím inde posunieš bludisko.'
-        : 'Veď čiaru zo štartu do cieľa — ťahaj prstom alebo myšou.';
+        : 'Ťahaj čiaru od šípky k hviezde — prstom alebo myšou.';
       requestAnimationFrame(() => { prekresli(); centruj(false); });
     };
     const centruj = (plynule = true) => {
@@ -190,8 +190,8 @@ export default {
         d.className = 'pole';
         const o = bl[y][x];
         for (const s of 'hpdl') if (!o.includes(s)) d.classList.add('s-' + s);
-        if (x === 0 && y === 0) { d.classList.add('start'); d.innerHTML = '<span>Štart</span>'; }
-        if (x === n - 1 && y === n - 1) { d.classList.add('ciel'); d.innerHTML = '<span>Cieľ</span>'; }
+        if (x === 0 && y === 0) { d.classList.add('start'); d.innerHTML = '<span>▶</span>'; }
+        if (x === n - 1 && y === n - 1) { d.classList.add('ciel'); d.innerHTML = '<span>★</span>'; }
         mriezka.appendChild(d);
       }
     }

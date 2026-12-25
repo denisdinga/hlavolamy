@@ -121,8 +121,14 @@ export default {
     kresli(); otazka();
     const koniec = () => { zamknute = true; tl.forEach((b) => { b.disabled = true; b.classList.remove('st-rada', 'st-vybrane'); }); priOdpovedi([omylov]); };
     k.$('.st-plocha').addEventListener('click', (e) => {
-      const b = e.target.closest('.st-m');
-      if (!b || zamknute) return;
+      if (zamknute) return;
+      let b = e.target.closest('.st-m');
+      if (!b) { // ťuk kúsok vedľa úzkeho miesta (vidlička, nôž) platí pre najbližšie z nich
+        const dalej = (x) => { const r = x.getBoundingClientRect(); return Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); };
+        const [n] = tl.filter((x) => !x.hidden).sort((x, y) => dalej(x) - dalej(y));
+        if (n && dalej(n) <= 14) b = n;
+      }
+      if (!b) return;
       let m = Number(b.dataset.m);
       if (!hladanie && m === 5 && poradie[krok] === 7) m = 7; // ťuknutie na tanierik je pre nožík správne
       if (hladanie) {

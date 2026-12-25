@@ -145,11 +145,16 @@ export default {
       pole(ax, ay).classList.remove('os-prve');
       prve = null;
       if (ax === x && ay === y) return;
-      const m = hladane.find((s, i) => {
+      // Slová, ktorých konce ležia najviac „o“ políčok od ťuknutých miest.
+      const blizko = (px, py, qx, qy, o) => Math.max(Math.abs(px - qx), Math.abs(py - qy)) <= o;
+      const slova = (o) => hladane.filter((s, i) => {
         if (najdene.has(i)) return false;
         const kx = s.x + s.dx * (s.s.length - 1), ky = s.y + s.dy * (s.s.length - 1);
-        return (s.x === ax && s.y === ay && kx === x && ky === y) || (s.x === x && s.y === y && kx === ax && ky === ay);
+        return (blizko(s.x, s.y, ax, ay, o) && blizko(kx, ky, x, y, o)) || (blizko(s.x, s.y, x, y, o) && blizko(kx, ky, ax, ay, o));
       });
+      let [m] = slova(0);
+      // Na telefóne sú políčka malé: ťuk o jedno vedľa sa uzná, ak je jasné, ktoré slovo to je.
+      if (!m && b.getBoundingClientRect().width < 44 && slova(1).length === 1) [m] = slova(1);
       if (!m) {
         omylov++;
         pole(ax, ay).classList.add('os-zle'); b.classList.add('os-zle');

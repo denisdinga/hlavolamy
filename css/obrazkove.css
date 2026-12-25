@@ -413,6 +413,8 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .t-os > .t-list > .t-pomoc { grid-column: 1; width: auto; }
   .t-os > .t-list > .spatna-vazba { grid-column: 2; }
   .t-kt .t-pomoc { margin-top: 8px; }
+  .kl { min-height: clamp(64px, 7.4vh, 80px); }
+  .cifernik { width: min(300px, 42vw, 25vh); }
 }
 
 /* Na šírku: obrázok vľavo, ovládanie vpravo, bez rolovania */
@@ -488,6 +490,7 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   /* snehuliak */
   .t-sn { --lavy: 1fr; --pravy: 1.25fr; }
   .t-sn .sn-ponuka { --c: 3; }
+  .t-sn .t-list > .spatna-vazba { min-height: 1.5em; }
   svg.sn-svg { max-height: calc(100vh - 250px); }
   .t-sn .sn-plocha:has(~ .sn-ponuka[hidden]) { grid-column: 1 / -1 !important; grid-row: 2; }
   .t-sn .t-list > .sn-odpocet { grid-column: 1 / -1; }

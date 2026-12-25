@@ -80,8 +80,11 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     </section>`;
   const plocha = document.getElementById('plocha');
   const dalej = document.getElementById('dalej');
-  const zaciatok = Date.now();
-  let pokus = 1;
+  // Po obnovení stránky pokračuje tá istá úloha s tým, čo už človek skúsil, inak by sa druhý pokus zapísal ako prvý.
+  const r = stav.rozrobena;
+  const znova = r?.poradie === poradie && r.extra === extra && r.typ === typId && r.kluc === kluc ? r : null;
+  const zaciatok = Date.now() - (znova?.sekundy || 0) * 1000;
+  let pokus = znova?.pokus || 1;
 
   let ukoncena = false;
   const ukonci = (vysledok) => {
@@ -93,6 +96,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     };
     stav.hotove.push({ poradie, vysledok, extra });
     if (extra) stav.extra++;
+    delete stav.rozrobena;
     ulozStavDna(stav);
     pridajDoFronty(zaznam);
     odosli(hrac.k);
@@ -117,6 +121,8 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     }
     if (pokus === 1) {
       pokus = 2;
+      stav.rozrobena = { poradie, extra, typ: typId, kluc, pokus, sekundy: Math.round((Date.now() - zaciatok) / 1000) };
+      ulozStavDna(stav);
       ovladanie.napoveda('Skúsme ešte raz.', uloha.napoveda);
       return;
     }
