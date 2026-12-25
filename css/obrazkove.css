@@ -512,3 +512,48 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .t-os .t-pomoc { margin-top: 6px; }
   .t-os .t-pomoc .tl { min-height: 56px; }
 }
+
+/* ================= Telefón: väčšie písmo a tlačidlá (tablet a počítač sa nemenia) ================= */
+/* --v = 1 % výšky, ktorú naozaj vidno (na iPhone je 100vh aj plocha pod lištami prehliadača) */
+:root { --v: 1vh; }
+@supports (height: 1svh) { :root { --v: 1svh; } }
+@media (max-width: 600px) {
+  body { font-size: 20px; }
+  .obsah { padding-bottom: 4px; }
+  .dalej-obal:has(> [hidden]) { margin-top: 0; }
+  .popis, .list-bludisko .popis, .t-list > .popis, .m-list > .popis { font-size: 22px; line-height: 1.22; }
+  .zadanie { font-size: clamp(32px, 10vw, 46px); }
+  .spatna-vazba { font-size: 20px; }
+  .spatna-vazba strong { font-size: 22px; }
+  .klavesnica { gap: 8px; }
+  .kl { min-height: clamp(64px, calc(10.5 * var(--v)), 88px); font-size: 36px; }
+  .kl-zmaz, .kl-hotovo { font-size: 21px; }
+  .klavesnica-ops .kl-op { min-height: clamp(64px, calc(10.5 * var(--v)), 88px); font-size: 40px; }
+  .tl { min-height: 64px; font-size: 24px; }
+  .bludisko-tlacidla .tl { min-height: 64px; font-size: 20px; padding: 0 4px; }
+  .moznost-text { min-height: 68px; font-size: 23px; }
+
+  /* Nezmestí sa celá? js/telefon.js pridá „tesne“ a povie, aký vysoký smie byť obrázok (--vyska) alebo o koľko px
+     majú byť riadky spolu nižšie (--menej). max() = pod túto veľkosť nejde, radšej sa stránka trochu posunie. */
+  .tesne .kl, .tesne .klavesnica-ops .kl-op, .tesne .moznost-text { min-height: 64px; }
+  .mensi svg.cifernik { width: max(116px, var(--vyska)); }
+  .mensi svg.vm-svg, .mensi svg.md-svg { max-height: max(200px, var(--vyska)); }
+  .mensi svg.kt-vaza, .mensi svg.sn-svg { max-height: max(136px, var(--vyska)); }
+  .mensi svg.so-obr { max-height: max(150px, var(--vyska)); }
+  .mensi .vaha { width: max(118px, calc(min(150px, 42vw) - var(--menej, 0px))); }
+  .mensi .mp { max-width: max(calc(var(--w) * 30px), calc(var(--w) * 6.4 * var(--v) - var(--menej, 0px))); }
+  .mensi .rz-b, .mensi .m-rozdiel .m-bunka { min-height: max(46px, calc(60px - var(--menej, 0px) / 7)); font-size: max(30px, calc(min(46px, 10.5vw) - var(--menej, 0px) / 9)); }
+  .mensi .pc-b { min-height: max(66px, calc(84px - var(--menej, 0px) / 4)); }
+  .mensi .pc-obr { font-size: max(42px, calc(60px - var(--menej, 0px) / 2)); }
+  .mensi .os-mriezka { max-width: min(calc(var(--n) * 60px), max(calc(var(--n) * 33px), calc(100% - var(--menej, 0px)))); }
+  .mensi .pyramida { font-size: max(15px, calc(17px - var(--menej, 0px) / 8)); }
+  .mensi .dv-b { min-height: 56px; padding: 2px 6px; }
+  .mensi .dv-stlpec { gap: 7px; }
+  .tesny-text .popis, .tesny-text .t-list > .popis, .tesny-text .m-list > .popis { font-size: 20px; }
+  .tesny-text .spatna-vazba:empty { min-height: 0; margin: 0; }
+  .tesny-text .spatna-vazba { font-size: 18px; line-height: 1.2; }
+  .tesny-text .list { padding-top: 5px; padding-bottom: 5px; }
+  .tesny-text .klavesnica { gap: 6px; }
+  .tesny-text .spatna-vazba strong { font-size: 20px; }
+  .tesny-text .kl, .tesny-text .klavesnica-ops .kl-op, .tesny-text .moznost-text { min-height: 58px; }
+}

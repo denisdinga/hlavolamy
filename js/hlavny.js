@@ -2,6 +2,7 @@
 import { davkaDna, ulohaDna, extraUloha, TYPY } from './davka.js';
 import { dnes, nacitajZOdkazu, stavDna, ulozStavDna, pridajDoFronty, odosli, nedavne, zapamatajUlohu } from './ulozisko.js';
 import { formatuj } from './rng.js';
+import { strazTelefon } from './telefon.js';
 
 const obsah = document.getElementById('obsah');
 const bodky = document.getElementById('bodky');
@@ -131,6 +132,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
   });
   // obrázkové úlohy: „Ďalej“ patrí do karty, na miesto „Hotovo“
   plocha.querySelector('.t-list, .m-list')?.append(dalej.parentElement);
+  strazTelefon(plocha, () => ukoncena);
 }
 
 nastavDatum();
