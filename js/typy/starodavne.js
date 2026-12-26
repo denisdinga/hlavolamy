@@ -1,6 +1,6 @@
 // Typ úlohy: Staré veci. Kreslená vec z domácnosti starých rodičov a otázka, na čo slúžila.
 //
-// Úrovne: od vecí, ktoré pozná každý (telefón s číselníkom), po cep a vahadlo. 1–5 tri možnosti z celkom iných vecí,
+// Úrovne: od vecí, ktoré pozná každý (telefón s číselníkom, šijací stroj), po cep a vahadlo. 1–5 tri možnosti z celkom iných vecí,
 //   od 6 štyri možnosti, z ktorých každá „by tiež mohla byť“.
 import { zobrazVyber } from '../vyber.js';
 import { jazyk } from '../memo-ui.js';
@@ -70,6 +70,41 @@ const KRESBY_S = [
   // 13 cep
   () => ciara('M12 94 L66 30', tmave, 6) + `<ellipse cx="70" cy="26" rx="7" ry="5" fill="none" stroke="#5A3D28" stroke-width="3"/>` + ciara('M76 26 L108 56', '#2B1F33', 14) + ciara('M76 26 L108 56', svetle, 10)
     + [70, 84, 98].map((x) => ciara(`M${x} 96 L${x + 4} 74`, '#C98B4B', 2) + `<ellipse cx="${x + 5}" cy="70" rx="3" ry="7" transform="rotate(12 ${x + 5} 70)" fill="${zlato}" ${K}/>`).join(''),
+  // 14 šijací stroj
+  () => obd(8, 84, 104, 11, drevo, 3) + obd(44, 6, 12, 13, '#D9534F', 2) + ciara('M50 19 L50 26', '#4A4F5E', 3)
+    + cesta('M66 84 L66 46 L34 46 L34 58 L20 58 L20 36 Q20 26 30 26 L78 26 Q88 26 88 36 L88 84Z', '#3A3346') + ciara('M40 36 Q50 31 60 36 T80 36', zlato, 2.5)
+    + obd(24, 58, 7, 9, kov, 1) + ciara('M27.5 67 L27.5 82', '#4A4F5E', 2.5) + ciara('M49 19 Q30 20 27.5 58', '#D9534F', 1.2)
+    + kruh(99, 42, 13, kov) + kruh(99, 42, 4, '#3A3346') + ciara('M99 29 L99 38 M99 46 L99 55 M86 42 L95 42 M103 42 L112 42', '#4A4F5E', 2) + cesta('M10 80 Q24 72 42 82 L60 82 Q50 88 10 84Z', '#8CC6E8'),
+  // 15 váhy s dvoma miskami
+  () => obd(38, 86, 44, 8, tmave, 3) + obd(56.5, 24, 7, 62, zlato, 2) + kruh(60, 20, 6, zlato) + ciara('M20 32 Q60 20 100 32', '#8B5E3C', 5)
+    + ciara('M20 33 L6 62 M20 33 L34 62 M100 33 L86 62 M100 33 L114 62', '#8A8F9C', 1.8)
+    + kruh(15, 55, 7, '#D9534F') + kruh(27, 56, 6, '#E9B45C') + obd(92, 46, 9, 15, '#8A8F9C', 1.5) + obd(102, 51, 8, 10, '#8A8F9C', 1.5)
+    + cesta('M3 62 L37 62 Q34 73 20 73 Q6 73 3 62Z', zlato) + cesta('M83 62 L117 62 Q114 73 100 73 Q86 73 83 62Z', zlato),
+  // 16 sporák na drevo
+  () => obd(84, 2, 12, 34, '#6A707E', 1) + obd(12, 34, 96, 8, '#4A4F5E', 2) + obd(16, 42, 88, 44, '#F3EDE4', 3) + ciara('M22 86 L22 96 M98 86 L98 96', '#4A4F5E', 5)
+    + obd(22, 49, 34, 28, '#4A4F5E', 3) + cesta('M30 72 Q27 62 34 56 Q35 62 39 54 Q46 62 47 72Z', '#F2A03D') + obd(62, 49, 36, 20, '#D9D3C7', 3) + ciara('M66 74 L94 74', '#8A8F9C', 3) + ciara('M70 54 L90 54', '#8A8F9C', 3)
+    + cesta('M28 16 L62 16 L60 33 Q59 34 57 34 L33 34 Q31 34 30 33Z', '#3B6E9E') + ciara('M24 20 L28 20 M62 20 L66 20', '#2B1F33', 4) + ciara('M38 10 Q35 6 39 2 M50 10 Q47 6 51 2', '#8A8F9C', 2),
+  // 17 ručná pumpa na vodu
+  () => ciara('M6 95 L114 95', '#8B5E3C', 4) + obd(46, 84, 34, 10, '#6A707E', 2) + obd(55, 34, 16, 50, '#3E7D6A', 2) + cesta('M50 22 L76 22 L72 34 L54 34Z', '#3E7D6A') + ciara('M63 22 L63 10', '#4A4F5E', 4)
+    + ciara('M63 11 Q84 8 96 26 Q102 40 98 60', '#4A4F5E', 5) + kruh(98, 63, 4, tmave) + cesta('M55 44 L32 44 Q24 44 24 52 L24 57 L33 57 L33 54 L55 54Z', '#3E7D6A')
+    + ciara('M28.5 58 L28.5 74', '#5AA9D6', 4) + cesta('M14 72 L43 72 L39 94 L18 94Z', kov) + `<ellipse cx="28.5" cy="72" rx="14.5" ry="3.6" fill="#8CC6E8" ${K}/>`,
+  // 18 drevený sud
+  () => cesta('M30 8 L90 8 Q106 50 90 92 L30 92 Q14 50 30 8Z', drevo) + ciara('M44 9 Q36 50 44 91 M60 8 L60 92 M76 9 Q84 50 76 91', '#8B5E3C', 2)
+    + [[24, 25.5], [74.5, 25.5]].map(([y]) => ciara(`M${y < 50 ? 24.5 : 24.5} ${y} Q60 ${y + (y < 50 ? 4 : -4)} 95.5 ${y}`, '#4A4F5E', 6)).join('') + ciara('M28 12 Q60 15 92 12 M28 88 Q60 85 92 88', '#4A4F5E', 5)
+    + kruh(60, 62, 5, tmave) + obd(56, 60, 8, 14, svetle, 2) + ciara('M54 76 L66 76', '#2B1F33', 3),
+  // 19 nákova
+  () => cesta('M34 66 L86 66 L92 96 L28 96Z', drevo) + ciara('M44 68 L42 95 M60 68 L60 95 M76 68 L78 95', '#8B5E3C', 2)
+    + cesta('M4 30 Q20 24 36 24 L104 24 L104 38 L84 40 Q76 44 76 52 L84 66 L36 66 L46 52 Q46 42 34 40 Q14 40 4 30Z', '#6A707E') + ciara('M40 29 L100 29', '#B8C0CC', 2.5)
+    + obd(84, 8, 22, 12, '#4A4F5E', 2) + ciara('M84 14 L52 10', tmave, 5),
+  // 20 krosná
+  () => obd(12, 6, 9, 88, tmave, 2) + obd(99, 6, 9, 88, tmave, 2) + obd(8, 12, 104, 8, drevo, 2) + obd(8, 80, 104, 8, drevo, 2)
+    + [28, 36, 44, 52, 60, 68, 76, 84, 92].map((x) => ciara(`M${x} 20 L${x} 80`, '#8A8F9C', 1.6)).join('')
+    + [['#D9534F', 72], ['#F3EDE4', 64], ['#3B6E9E', 56], ['#E9B45C', 48]].map(([f, y]) => `<rect x="24" y="${y}" width="72" height="8" fill="${f}" ${K}/>`).join('')
+    + obd(8, 34, 104, 6, svetle, 2) + cesta('M40 44 Q60 36 80 44 Q60 50 40 44Z', tmave),
+  // 21 kováčsky mech
+  () => ciara('M84 30 L112 16 M84 62 L112 76', tmave, 7) + cesta('M22 46 Q46 8 88 26 Q94 46 88 66 Q46 84 22 46Z', '#8B5E3C')
+    + ciara('M34 38 Q56 46 34 54 M48 28 Q74 46 48 64 M64 23 Q92 46 64 70', '#5A3D28', 2.5) + cesta('M24 40 L4 43 L4 49 L24 52Z', '#6A707E') + kruh(76, 34, 2.4, zlato) + kruh(78, 46, 2.4, zlato) + kruh(76, 58, 2.4, zlato)
+    + ciara('M2 34 Q-1 40 1 42', '#8A8F9C', 1.6),
 ];
 export const staraVecSvg = (i, trieda = 'so-obr') => `<svg class="t-svg ${trieda}" viewBox="0 0 120 100" aria-hidden="true">${KRESBY_S[i]()}</svg>`;
 
@@ -118,12 +153,40 @@ export const VECI_S = [
   V(['cep', 'na mlátenie obilia', 'na pasenie kráv', 'na chytanie rýb', 'na rúbanie dreva'],
     ['cep', 'k mlácení obilí', 'k pasení krav', 'k chytání ryb', 'ke štípání dřeva'],
     ['flail', 'for threshing grain', 'for herding cows', 'for catching fish', 'for chopping wood']),
+  V(['šijací stroj', 'na šitie šiat', 'na štrikovanie svetrov', 'na žehlenie golierov', 'na strihanie látky'],
+    ['šicí stroj', 'k šití šatů', 'k pletení svetrů', 'k žehlení límců', 'ke stříhání látky'],
+    ['sewing machine', 'for sewing clothes', 'for knitting jumpers', 'for ironing collars', 'for cutting cloth']),
+  V(['váhy s dvoma miskami', 'na váženie', 'na podávanie ovocia', 'na miešanie cesta', 'na meranie dĺžky'],
+    ['váhy se dvěma miskami', 'k vážení', 'k podávání ovoce', 'k míchání těsta', 'k měření délky'],
+    ['pair of scales', 'for weighing', 'for serving fruit', 'for mixing dough', 'for measuring length']),
+  V(['sporák na drevo', 'na varenie a kúrenie', 'na údenie mäsa', 'na pranie bielizne', 'na sušenie sena'],
+    ['sporák na dřevo', 'k vaření a topení', 'k uzení masa', 'k praní prádla', 'k sušení sena'],
+    ['wood stove', 'for cooking and heating', 'for smoking meat', 'for washing clothes', 'for drying hay']),
+  V(['ručná pumpa', 'na čerpanie vody zo studne', 'na hustenie kolies', 'na lisovanie ovocia', 'na drvenie kameňa'],
+    ['ruční pumpa', 'k čerpání vody ze studny', 'k huštění kol', 'k lisování ovoce', 'k drcení kamene'],
+    ['hand pump', 'for pumping water from a well', 'for inflating tyres', 'for pressing fruit', 'for crushing stone']),
+  V(['drevený sud', 'na uskladnenie vína', 'na kúpanie detí', 'na sušenie húb', 'na mletie múky'],
+    ['dřevěný sud', 'k uskladnění vína', 'ke koupání dětí', 'k sušení hub', 'k mletí mouky'],
+    ['wooden barrel', 'for storing wine', 'for bathing children', 'for drying mushrooms', 'for grinding flour']),
+  V(['nákova', 'na kovanie podkov', 'na brúsenie nožov', 'na štiepanie dreva', 'na lisovanie oleja'],
+    ['kovadlina', 'ke kování podkov', 'k broušení nožů', 'ke štípání dřeva', 'k lisování oleje'],
+    ['anvil', 'for forging horseshoes', 'for sharpening knives', 'for splitting wood', 'for pressing oil']),
+  V(['krosná', 'na tkanie látky', 'na sušenie bielizne', 'na česanie vlny', 'na pletenie košíkov'],
+    ['tkalcovský stav', 'ke tkaní látky', 'k sušení prádla', 'k česání vlny', 'k pletení košíků'],
+    ['loom', 'for weaving cloth', 'for drying washing', 'for combing wool', 'for weaving baskets']),
+  V(['kováčsky mech', 'na rozdúchanie ohňa', 'na lisovanie syra', 'na čerpanie vody', 'na mletie korenia'],
+    ['kovářský měch', 'k rozdmýchání ohně', 'k lisování sýra', 'k čerpání vody', 'k mletí koření'],
+    ['bellows', 'for blowing on a fire', 'for pressing cheese', 'for pumping water', 'for grinding spices']),
 ];
+// Tieto dvojice sa ako možnosti nestretnú: obe by sa dali obhájiť (sud a nosenie vody, sporák a žehlenie).
+const SPORNE = [[18, 12], [18, 9], [18, 17], [17, 12], [16, 9], [16, 8], [16, 2], [20, 14], [21, 16]];
 
+// Od známych k zabudnutým. Každá úroveň má z tohto radu 8 vecí za sebou (okno sa posúva), aby sa tá istá nevrátila do 10 dní.
+export const OD_ZNAMYCH = [0, 14, 3, 1, 15, 16, 2, 4, 18, 6, 17, 5, 7, 8, 9, 19, 10, 20, 11, 21, 12, 13];
+const okno = (od) => OD_ZNAMYCH.slice(od, od + 8);
 // [veci na výber, možností]
 export const UROVNE = [
-  [[0, 1, 3], 3], [[1, 2, 4, 6], 3], [[2, 4, 5, 6], 3], [[5, 7, 8], 3], [[7, 8, 9], 3],
-  [[5, 7, 8, 9], 4], [[8, 9, 10], 4], [[9, 10, 11], 4], [[10, 11, 12], 4], [[11, 12, 13], 4],
+  [okno(0), 3], [okno(2), 3], [okno(3), 3], [okno(5), 3], [okno(6), 3], [okno(8), 4], [okno(9), 4], [okno(11), 4], [okno(12), 4], [okno(14), 4],
 ];
 
 const T = {
@@ -132,7 +195,10 @@ const T = {
   en: { popis: 'What was this thing used for?', nap: 'Look closely. You may know it from your grandparents.', vys: (m, p) => `It is ${/^([aeiou]|hour)/.test(m) ? 'an' : 'a'} ${m}. It was used ${p}.` },
 };
 // Rod v slovenčine a češtine: „Slúžil“ pre telefón, hodiny sa skloňujú inak (tie dostanú neutrálnu vetu).
-const ROD = { sk: ['m', 'h', 'f', 'm', 'm', 's', 'f', 'm', 'f', 'f', 'f', 'm', 's', 'm'], cs: ['m', 'h', 'f', 'm', 'm', 's', 'f', 'm', 'f', 'f', 'f', 'm', 's', 'm'] };
+export const ROD = {
+  sk: ['m', 'h', 'f', 'm', 'm', 's', 'f', 'm', 'f', 'f', 'f', 'm', 's', 'm', 'm', 'h', 'm', 'f', 'm', 'f', 'h', 'm'],
+  cs: ['m', 'h', 'f', 'm', 'm', 's', 'f', 'm', 'f', 'f', 'f', 'm', 's', 'm', 'm', 'h', 'm', 'f', 'm', 'f', 'm', 'm'],
+};
 function vysvetlenie(j, i) {
   const [meno, pouzitie] = VECI_S[i][j];
   if (j === 'en') return T.en.vys(meno, pouzitie);
@@ -158,7 +224,7 @@ export default {
     const spravna = VECI_S[v][j][1];
     // ľahšie úrovne: nesprávne sú účely celkom iných vecí; ťažšie: „tiež by to mohlo byť“
     const zle = u <= 5
-      ? rng.zamiesaj(VECI_S.map((x) => x[j][1]).filter((p) => p !== spravna)).slice(0, pocet - 1)
+      ? rng.zamiesaj(VECI_S.filter((x, i) => i !== v && !SPORNE.some((d) => d.includes(i) && d.includes(v))).map((x) => x[j][1])).slice(0, pocet - 1)
       : rng.zamiesaj(VECI_S[v][j].slice(2)).slice(0, pocet - 1);
     const moznosti = rng.zamiesaj([spravna, ...zle]);
     return {

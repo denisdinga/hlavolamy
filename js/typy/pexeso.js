@@ -8,7 +8,7 @@
 const KARTY = [6, 8, 8, 10, 12, 12, 14, 16, 18, 20];
 const ROZNE = ['🍎', '🌻', '🚗', '🏠', '⚽', '🐟', '🔑', '🎈', '⭐', '🚲'];
 const OVOCIE = ['🍎', '🍐', '🍊', '🍋', '🍌', '🍇', '🍓', '🍒', '🍑', '🍍'];
-const ZMIES = ['🍎', '🍅', '🍒', '🍓', '🌶️', '🍊', '🥕', '🍋', '🍐', '🥝'];
+const ZMIES = ['🍎', '🍅', '🍒', '🍓', '🌶️', '🍊', '🥕', '🍋', '🍐', '🥝', '🍑', '🌽', '🍉', '🥒']; // viac ako 10, aby na 10. úrovni neboli stále tie isté
 export const sadaPreUroven = (u) => (u >= 6 ? ZMIES : u >= 3 ? OVOCIE : ROZNE);
 export const hranicaPrvy = (dvojic) => 2 * dvojic;
 const OTOC_SPAT_MS = 1300;
@@ -44,12 +44,12 @@ export default {
 
   zobraz(kontajner, uloha, priOdpovedi) {
     const { karty, dvojic } = uloha.data;
-    const stlpce = karty.length <= 8 ? 4 : karty.length <= 12 ? 4 : karty.length <= 16 ? 4 : 5;
+    const stlpce = karty.length === 6 ? 3 : karty.length <= 16 ? 4 : 5; // 6 kartičiek = 3 + 3, nie 4 + 2
     kontajner.innerHTML = `
       <div class="pexeso">
         <div class="list list-pexeso">
           <p class="popis">Nájdi dvojice rovnakých obrázkov. Ťukni na dve kartičky.</p>
-          <div class="pex-mriezka" style="--stlpce:${stlpce}" role="group" aria-label="Kartičky">
+          <div class="pex-mriezka pex-${karty.length}" style="--stlpce:${stlpce}" role="group" aria-label="Kartičky">
             ${karty.map((_, i) => `<button type="button" class="karta" data-i="${i}" aria-label="Kartička ${i + 1}"><span></span></button>`).join('')}
           </div>
           <p class="spatna-vazba" role="status">Nájdené: 0 z ${dvojic}</p>

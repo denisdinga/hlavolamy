@@ -1,7 +1,7 @@
 // Typ úlohy: Prestri stôl. Vec po veci sa ťukne na miesto, kam patrí; na vyšších úrovniach sa hľadá, čo je zle.
 // Nedá sa pokaziť: po omyle sa vec len nepoloží, po druhom sa správne miesto zvýrazní.
 //
-// Úrovne: 1 vidlička a nôž  2 + lyžica  3 + pohár  4 + dezertná lyžička  5 namiesto nej tanierik na chlieb
+// Úrovne: 1 dve veci (z vidličky, noža, lyžice a pohára)  2 tri z nich  3 všetky štyri  4 + dezertná lyžička  5 namiesto nej tanierik na chlieb
 //   6 šesť vecí  7 dve veci sú vymenené  8 tri veci sú na zlom mieste  9 + polievkový tanier  10 + nožík na maslo
 import { jazyk } from '../memo-ui.js';
 import { karta, celePole } from '../karta.js';
@@ -14,7 +14,9 @@ const PREDMETY = {
 // Miesta na prestieraní 120×80: [stred x, stred y, šírka, výška]
 const MIESTA = [[18, 48, 15.5, 40], [77, 48, 15.5, 40], [93, 48, 15.5, 40], [86, 14, 18, 22], [47.5, 11, 36, 12], [16, 14, 24, 23], [47.5, 48, 28, 28], [16, 14, 20, 9]];
 const SEST = [0, 1, 2, 3, 4, 5];
-const UROVNE = [[0, 1], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 5], SEST, SEST, SEST, [...SEST, 6], [...SEST, 6, 7]];
+// Úrovne 1 a 2 mali vždy tie isté 2 a 3 veci, stále sa opakovali: vyberá sa zo štyroch základných.
+const VYBER = { 1: 2, 2: 3 };
+const UROVNE = [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 5], SEST, SEST, SEST, [...SEST, 6], [...SEST, 6, 7]];
 const ZAMENY = { 7: 2, 8: 3 }; // na týchto úrovniach je stôl prestretý a hľadá sa, koľko vecí je zle
 const T = {
   sk: { popis: 'Prestri stôl: ťukni na miesto, kam vec patrí.', kam: 'Kam patrí {x}?', zle: 'Niektoré veci sú na zlom mieste. Ťukni na ne a potom na Hotovo.', hotovo: 'Hotovo',
@@ -61,7 +63,7 @@ export default {
     const u = Math.min(10, Math.max(1, uroven));
     const j = jazyk(kontext);
     const t = T[j];
-    const veci = UROVNE[u - 1];
+    const veci = VYBER[u] ? rng.zamiesaj(UROVNE[u - 1]).slice(0, VYBER[u]).sort((a, b) => a - b) : UROVNE[u - 1];
     const obsah = Array(8).fill(-1);
     let poradie = [], zle = [];
     const zamena = ZAMENY[u] || 0;

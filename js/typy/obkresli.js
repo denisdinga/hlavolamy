@@ -70,6 +70,12 @@ export const DVOJICE_CIEST = [
   ['🐕', '🦴', 'od psíka ku kosti', 'od pejska ke kosti', 'from the dog to the bone'],
   ['🐇', '🥕', 'od zajačika k mrkve', 'od zajíčka k mrkvi', 'from the rabbit to the carrot'],
   ['🦔', '🍎', 'od ježka k jablku', 'od ježka k jablku', 'from the hedgehog to the apple'],
+  ['🐿️', '🌰', 'od veveričky k oriešku', 'od veverky k oříšku', 'from the squirrel to the nut'],
+  ['✉️', '📮', 'od listu k schránke', 'od dopisu ke schránce', 'from the letter to the postbox'],
+  ['🐈', '🥛', 'od mačky k mlieku', 'od kočky k mléku', 'from the cat to the milk'],
+  ['🚂', '🚉', 'od vlaku k stanici', 'od vlaku k nádraží', 'from the train to the station'],
+  ['🐦', '🌳', 'od vtáčika k stromu', 'od ptáčka ke stromu', 'from the bird to the tree'],
+  ['⛵', '🏝️', 'od loďky k ostrovu', 'od loďky k ostrovu', 'from the boat to the island'],
 ];
 const JAZYK_I = { sk: 2, cs: 3, en: 4 };
 

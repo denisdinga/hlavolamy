@@ -199,7 +199,8 @@ const zaskok = (typId, datum) => (KOLOTOC.includes(typId) && !noveDna(datum).inc
 // Pri odpovedi „A/B“ alebo bez odpovede rozhoduje obrázok. (Rovnaké pravidlo má spoločná sada úloh.)
 const OBRAZ = {
   tvary: (d) => [d.druh, d.vzor, d.doska], tiene: (d) => d.o, pexeso: (d) => [...d.karty].sort(), bludisko: (d) => d.bl,
-  sumernost: (d) => [d.os, d.v], prislovia: (d) => d.index, vymalovanka: (d) => d.o, stol: (d) => d.poradie, kytica: () => '', mandala: () => '',
+  sumernost: (d) => [d.os, d.v], prislovia: (d) => d.index, vymalovanka: (d) => d.o, stol: (d) => [d.poradie, d.obsah],
+  kytica: (d) => d.vzor, mandala: () => '',
   skladacka: (d) => d.o, bodky: (d) => d.s, triedenie: (d) => d.skupiny, dvojice: (d) => [...d.lave].sort(), pocasie: (d) => d.s,
   starodavne: (d) => d.v, obkresli: (d) => d.u, snehuliak: (d) => d.ciel,
 };

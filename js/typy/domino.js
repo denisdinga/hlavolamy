@@ -3,7 +3,7 @@
 // Úrovne: 1 kamene sa dotýkajú rovnakým číslom (2 kamene, 2 možnosti)  2 to isté (3 kamene, 3 možnosti)  3 jedna sa nemení, druhá +1
 //         4 obe polovice +1  5 jedna +1, druhá −1  6 obe +1, po 6 príde 0  7 +2 a +1
 //         8 chýba kameň v strede (+1 a +2)  9 +2 a −1  10 všetkých bodiek o 1 viac
-import { zobrazMriezku, jazyk } from '../memo-ui.js';
+import { zobrazMriezku, sDoplnenim, jazyk } from '../memo-ui.js';
 import { cele, celePole } from '../karta.js';
 
 const BODKY = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
@@ -101,10 +101,10 @@ export default {
 
   zobraz(kontajner, uloha, priOdpovedi) {
     const { rad, moznosti } = uloha.data;
-    return zobrazMriezku(kontajner, {
+    return sDoplnenim(kontajner, '.dm-otaznik', dominoSvg(moznosti[uloha.odpoved]), zobrazMriezku(kontajner, {
       popis: uloha.zadanie, zadanieHtml: radHtml(rad), bunky: moznosti.map(dominoSvg),
       stlpce: moznosti.length === 3 ? 3 : 2, spravna: uloha.odpoved, velkost: 'domino',
-    }, priOdpovedi);
+    }, priOdpovedi));
   },
 
   popisOdpovede: (vstup, uloha) => uloha.data.moznosti[vstup]?.join('|') ?? '',

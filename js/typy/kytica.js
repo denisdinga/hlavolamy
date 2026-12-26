@@ -3,6 +3,7 @@
 // Úrovne: 1 ľubovoľná (aspoň 3)  2 dva druhy  3 tri druhy  4 podľa vzoru  5 „o 1 viac“  6 polovica  7 dvakrát viac
 //         8 spolu a o 2 viac  9 dvakrát toľko a o 1 viac  10 spolu, o 2 viac, toľko ako spolu
 import { jazyk } from '../memo-ui.js';
+import { poRade } from '../kolobeh.js';
 import { karta, celePole } from '../karta.js';
 
 const DRUHOV = 6; // 0 ruža 1 slnečnica 2 margarétka 3 tulipán 4 fialka 5 nezábudka
@@ -24,23 +25,32 @@ const zoznam = (j, pocty, prvy = 1) => {
   const c = pocty.map((n, d) => (n ? kus(j, d, n, prvy) : null)).filter(Boolean);
   return c.length > 1 ? `${c.slice(0, -1).join(', ')}${spojA[j]}${c[c.length - 1]}` : c[0] || '';
 };
+// Úroveň 1 je vždy voľná, zakaždým s inou príležitosťou (inak by prišla stále tá istá úloha).
+const NAMETY = {
+  sk: ['podľa chuti', 'na nedeľný stôl', 'k narodeninám', 'ako z lúky', 'pre milú susedku', 'do kuchyne', 'na privítanie návštevy', 'k meninám', 'pre dobrú priateľku',
+    'do predsiene', 'na poďakovanie', 'len tak, pre radosť'],
+  cs: ['podle chuti', 'na nedělní stůl', 'k narozeninám', 'jako z louky', 'pro milou sousedku', 'do kuchyně', 'na uvítání návštěvy', 'ke svátku', 'pro dobrou přítelkyni',
+    'do předsíně', 'na poděkování', 'jen tak, pro radost'],
+  en: ['any way you like', 'for the Sunday table', 'for a birthday', 'like one from the meadow', 'for a kind neighbour', 'for the kitchen', 'to welcome visitors', 'for the window sill',
+    'for a good friend', 'for the hallway', 'to say thank you', 'just for joy'],
+};
 const T = {
   sk: {
-    volne: 'Poskladaj kyticu podľa chuti: daj do vázy aspoň 3 kvety.', daj: 'Daj do vázy {z}.', vzor: 'Poskladaj rovnakú kyticu ako na obrázku.',
+    volne: 'Poskladaj kyticu {n}: daj do vázy aspoň 3 kvety.', daj: 'Daj do vázy {z}.', vzor: 'Poskladaj rovnakú kyticu ako na obrázku.',
     viac: 'Daj do vázy {a} a o {r} {b} viac.', viacB: ['slnečnicu', 'slnečnice'], polovica: 'Daj do vázy spolu {n} kvetov: polovica budú {x}, ostatné {y}.',
     dvakrat: 'Daj do vázy spolu {n} kvetov: {x} je dvakrát viac ako {y}.', spolu: 'Daj do vázy spolu {n} kvetov: {a}, a {x} o {r} viac ako {y}.',
     toto: 'Daj do vázy {a}, {x} dvakrát toľko a {y} o 1 viac ako {a2}.', dokopy: 'Daj do vázy spolu {n} kvetov: {x} o 2 viac ako {y} a {z} toľko, koľko {x} a {y} dokopy.',
     hotovo: 'Hotovo', vybrat: 'Vybrať posledný', nap: 'Spočítaj si kvety, ktoré už sú vo váze.', mas: 'Vo váze máš: {z}.', vys: 'Správne je: {z}.', pekne: 'Pekná kytica!', prazdna: 'nič',
   },
   cs: {
-    volne: 'Poskládej kytici podle chuti: dej do vázy aspoň 3 květiny.', daj: 'Dej do vázy {z}.', vzor: 'Poskládej stejnou kytici jako na obrázku.',
+    volne: 'Poskládej kytici {n}: dej do vázy aspoň 3 květiny.', daj: 'Dej do vázy {z}.', vzor: 'Poskládej stejnou kytici jako na obrázku.',
     viac: 'Dej do vázy {a} a o {r} {b} víc.', viacB: ['slunečnici', 'slunečnice'], polovica: 'Dej do vázy celkem {n} květin: polovina budou {x}, zbytek {y}.',
     dvakrat: 'Dej do vázy celkem {n} květin: {x} je dvakrát víc než {y}.', spolu: 'Dej do vázy celkem {n} květin: {a}, a {x} o {r} víc než {y}.',
     toto: 'Dej do vázy {a}, {x} dvakrát tolik a {y} o 1 víc než {a2}.', dokopy: 'Dej do vázy celkem {n} květin: {x} o 2 víc než {y} a {z} tolik, kolik {x} a {y} dohromady.',
     hotovo: 'Hotovo', vybrat: 'Vyndat poslední', nap: 'Spočítej si květiny, které už ve váze jsou.', mas: 'Ve váze máš: {z}.', vys: 'Správně je: {z}.', pekne: 'Pěkná kytice!', prazdna: 'nic',
   },
   en: {
-    volne: 'Make a bouquet any way you like: put at least 3 flowers in the vase.', daj: 'Put {z} in the vase.', vzor: 'Make the same bouquet as in the picture.',
+    volne: 'Make a bouquet {n}: put at least 3 flowers in the vase.', daj: 'Put {z} in the vase.', vzor: 'Make the same bouquet as in the picture.',
     viac: 'Put {a} in the vase, and {r} more {b} than that.', viacB: ['sunflower', 'sunflowers'], polovica: 'Put {n} flowers in the vase: half of them {x}, the rest {y}.',
     dvakrat: 'Put {n} flowers in the vase: twice as many {x} as {y}.', spolu: 'Put {n} flowers in the vase: {a}, and {r} more {x} than {y}.',
     toto: 'Put in {a}, twice as many {x}, and 1 more {y} than {a2}.', dokopy: 'Put {n} flowers in the vase: 2 more {x} than {y}, and as many {z} as {x} and {y} together.',
@@ -87,7 +97,8 @@ export default {
     const pocty = Array(DRUHOV).fill(0);
     let popis, vzor = null, volne = false;
     const [a, b, c] = rng.zamiesaj([0, 2, 3, 4, 5]); // slnečnica (1) pri „o 1 viac“ zvlášť
-    if (u === 1) { popis = t.volne; volne = true; }
+    const namet = poRade(rng, NAMETY[j], kontext);
+    if (u === 1) { popis = t.volne.replace('{n}', namet); volne = true; }
     else if (u === 2) { const [x, y] = rng.zamiesaj([0, 1, 2, 3, 4, 5]); pocty[x] = rng.cislo(1, 3); pocty[y] = rng.cislo(1, 3); popis = t.daj.replace('{z}', zoznam(j, pocty)); }
     else if (u === 3) { for (const d of rng.zamiesaj([0, 1, 2, 3, 4, 5]).slice(0, 3)) pocty[d] = rng.cislo(1, 3); popis = t.daj.replace('{z}', zoznam(j, pocty)); }
     else if (u === 4) {

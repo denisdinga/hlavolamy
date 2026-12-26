@@ -17,6 +17,19 @@ const DAVKA = rozrobena ? stav.davka : davkaDna(datum, oddych);
 stav.davka = DAVKA;
 const NEDAVNE = nedavne(datum); // úlohy z posledných dní, ktoré sa nemajú zopakovať
 
+// Stránka otvorená od včera: nech neponúka včerajšie úlohy. Kto práve rieši, toho polnoc nevyruší.
+let skryta = 0;
+function novyDen() {
+  if (dnes() === datum) return false;
+  location.reload();
+  return true;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) skryta = Date.now();
+  else if (!document.getElementById('plocha') || Date.now() - skryta > 30 * 60_000) novyDen();
+});
+addEventListener('pageshow', (e) => { if (e.persisted) novyDen(); });
+
 const velke = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // oslovenie prichádza z odkazu → nikdy ho nevkladať ako HTML
 const bezpecne = (s) => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -47,7 +60,7 @@ function uvod() {
         : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, ${DAVKA.includes('postupnosti') ? 'číselné rady, ' : ''}pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
       <button type="button" class="tl tl-hlavne" id="zacat">${rozrobene ? 'Pokračovať' : 'Začať'}</button>
     </section>`;
-  document.getElementById('zacat').addEventListener('click', () => dalsia());
+  document.getElementById('zacat').addEventListener('click', () => { if (!novyDen()) dalsia(); });
 }
 
 function zaver() {
@@ -60,6 +73,7 @@ function zaver() {
       <button type="button" class="tl tl-druhotne" id="extra">Ešte jedna úloha</button>
     </section>`;
   document.getElementById('extra').addEventListener('click', () => {
+    if (novyDen()) return;
     const k = stav.extra;
     hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych), { extra: true, poradie: DAVKA.length + k });
   });

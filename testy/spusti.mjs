@@ -445,21 +445,20 @@ over(new Set(KOLOTOC).size === 22 && KOLOTOC.every(t => t in TYPY), 'kolotoč: 2
   over(Math.max(...medzery) <= 4 && Math.min(...medzery) >= 3, `nový typ raz za 3–4 dni (${Math.min(...medzery)}–${Math.max(...medzery)})`);
 }
 // Obsah: v jeden deň nič dvakrát (ani medzi úlohami navyše), všetko po slovensky; tá istá úloha sa nevráti ani o pár dní.
-const BEZ_INEHO_OBSAHU = { kytica: [1], mandala: [1], snehuliak: [1], pexeso: [10], triedenie: [3, 7, 10], stol: [1, 7], vymalovanka: [2, 3, 5, 7, 10], pocasie: [10] };
-for (const u of [1, 2, 3, 5, 7, 10]) {
+for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
   const ur = Object.fromEntries(Object.keys(TYPY).map(t => [t, u]));
   let videne = {}, ajNavyse = {}; // kto robí iba dávku · kto si každý deň dá ešte 6 úloh navyše
   for (let n = 0; n < 90; n++) {
     const d = posun(ZACIATOK_V18, n), p = `úlohy ${d} u${u}`, ned = nedavneUlohy(ajNavyse, d), nedDavka = nedavneUlohy(videne, d);
     for (const x of davkaDna(d).map((_, i) => ulohaDna(d, i, ur, nedDavka))) {
-      over(!nedDavka.has(x.kluc) || BEZ_INEHO_OBSAHU[x.typId]?.includes(u), `${p}: ${x.typId} „${x.uloha.zadanie}“ už bola v posledných ${DNI_BEZ_OPAKOVANIA} dňoch`);
+      over(!nedDavka.has(x.kluc), `${p}: ${x.typId} „${x.uloha.zadanie}“ už bola v posledných ${DNI_BEZ_OPAKOVANIA} dňoch`);
       videne = pridajVidenu(videne, d, x.kluc);
     }
     const dnes = davkaDna(d).map((_, i) => ulohaDna(d, i, ur, ned));
     const spolu = [...dnes, ...Array.from({ length: 6 }, (_, k) => extraUloha(d, k, ur, ned))];
     const kluce = spolu.map(x => x.kluc);
     over(new Set(kluce).size === kluce.length, `${p}: nič dvakrát v jeden deň (${spolu.filter((x, i) => kluce.indexOf(x.kluc) !== i).map(x => x.typId)})`);
-    for (const x of dnes) over(ned.get(x.kluc) !== posun(d, -1) || BEZ_INEHO_OBSAHU[x.typId]?.includes(u), `${p}: ${x.typId} „${x.uloha.zadanie}“ bola aj včera`);
+    for (const x of dnes) over(ned.get(x.kluc) !== posun(d, -1), `${p}: ${x.typId} „${x.uloha.zadanie}“ bola aj včera`);
     const texty = spolu.map(x => [x.uloha.zadanie, x.uloha.napoveda, x.uloha.vysvetlenie, x.uloha.odpovedText].join(' ')).join(' ');
     over(!/[ěřů]|undefined|NaN/i.test(texty), `${p}: po slovensky a bez undefined (${texty.match(/.{12}(?:[ěřů]|undefined|NaN).{12}/i)?.[0]})`);
     kluce.forEach(k => { ajNavyse = pridajVidenu(ajNavyse, d, k); });
@@ -497,7 +496,7 @@ for (const u of [1, 2, 3, 5, 7, 10]) {
       const x = [...dv.map((_, i) => ulohaDna(d, i, ur, ned, dv)), extraUloha(d, 0, ur, ned, dv, odd)];
       over(new Set(x.map(y => y.kluc)).size === x.length, `${p}: nič dvakrát v jeden deň`);
       for (const y of x.slice(0, -1)) {
-        over(!(ned.get(y.kluc) > posun(d, -6)) || BEZ_INEHO_OBSAHU[y.typId]?.includes(u), `${p}: ${y.typId} „${y.uloha.zadanie}“ už bola ${ned.get(y.kluc)}`);
+        over(!(ned.get(y.kluc) > posun(d, -6)), `${p}: ${y.typId} „${y.uloha.zadanie}“ už bola ${ned.get(y.kluc)}`);
         videne = pridajVidenu(videne, d, y.kluc);
       }
     }

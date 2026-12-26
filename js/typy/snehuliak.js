@@ -3,6 +3,7 @@
 // Úrovne: 1 podľa chuti (aspoň 3 veci)  2 dve veci podľa slov  3 tri podľa obrázka  4 tri podľa slov
 //   5 štyri podľa obrázka  6 štyri podľa slov  7 päť podľa obrázka  8 tri spamäti  9 štyri spamäti  10 päť spamäti
 import { jazyk } from '../memo-ui.js';
+import { poRade } from '../kolobeh.js';
 import { karta, celePole } from '../karta.js';
 import { odpocet } from '../odpocet.js';
 
@@ -44,9 +45,22 @@ const MENA = [
   M('zelené rukavice', 'zelené rukavice', 'green mittens'),
 ];
 
+// Úroveň 1 je vždy voľná, zakaždým s iným námetom (inak by prišla stále tá istá úloha): [zima, leto].
+const NAMETY = {
+  sk: [[', ako chceš', ', ako chceš'], [' do veľkej zimy', ' do záhrady'], [', aby bol veselý', ', aby bol veselý'], [' na sánkovačku', ' do sadu'], [' na slávnosť', ' na slávnosť'],
+    [' na karneval', ' na karneval'], [' na fotografiu', ' na fotografiu'], [', aby bol elegantný', ', aby bol elegantný'], [' na prechádzku', ' na prechádzku'],
+    [' na návštevu', ' na návštevu'], [' do práce', ' do práce'], [' na privítanie hostí', ' na privítanie hostí']],
+  cs: [[', jak chceš', ', jak chceš'], [' do velké zimy', ' na zahradu'], [', aby byl veselý', ', aby byl veselý'], [' na sáňkování', ' do sadu'], [' na slavnost', ' na slavnost'],
+    [' na karneval', ' na karneval'], [' na fotografii', ' na fotografii'], [', aby byl elegantní', ', aby byl elegantní'], [' na procházku', ' na procházku'],
+    [' na návštěvu', ' na návštěvu'], [' do práce', ' do práce'], [' na uvítání hostů', ' na uvítání hostů']],
+  en: [[' any way you like', ' any way you like'], [' for very cold weather', ' for the garden'], [' so that it looks cheerful', ' so that it looks cheerful'], [' for sledging', ' for the orchard'],
+    [' for a celebration', ' for a celebration'], [' for a fancy-dress party', ' for a fancy-dress party'], [' for a photograph', ' for a photograph'],
+    [' so that it looks elegant', ' so that it looks elegant'], [' for a walk', ' for a walk'], [' for a visit', ' for a visit'], [' for work', ' for work'],
+    [' to welcome visitors', ' to welcome visitors']],
+};
 const T = {
   sk: {
-    volne: ['Obleč snehuliaka, ako chceš. Daj mu aspoň 3 veci.', 'Obleč strašiaka do záhrady, ako chceš. Daj mu aspoň 3 veci.'],
+    volne: ['Obleč snehuliaka{n}. Daj mu aspoň 3 veci.', 'Obleč strašiaka{n}. Daj mu aspoň 3 veci.'],
     daj: ['Daj snehuliakovi {z}.', 'Daj strašiakovi {z}.'],
     vzor: ['Obleč snehuliaka rovnako ako na obrázku.', 'Obleč strašiaka rovnako ako na obrázku.'],
     pozri: ['Zapamätaj si, ako vyzerá snehuliak.', 'Zapamätaj si, ako vyzerá strašiak.'], potom: 'Teraz ho obleč rovnako.',
@@ -54,7 +68,7 @@ const T = {
     pekne: ['Pekný snehuliak!', 'Pekný strašiak!'], nic: 'nič', a: ' a ',
   },
   cs: {
-    volne: ['Obleč sněhuláka, jak chceš. Dej mu aspoň 3 věci.', 'Obleč strašáka do zahrady, jak chceš. Dej mu aspoň 3 věci.'],
+    volne: ['Obleč sněhuláka{n}. Dej mu aspoň 3 věci.', 'Obleč strašáka{n}. Dej mu aspoň 3 věci.'],
     daj: ['Dej sněhulákovi {z}.', 'Dej strašákovi {z}.'],
     vzor: ['Obleč sněhuláka stejně jako na obrázku.', 'Obleč strašáka stejně jako na obrázku.'],
     pozri: ['Zapamatuj si, jak vypadá sněhulák.', 'Zapamatuj si, jak vypadá strašák.'], potom: 'Teď ho obleč stejně.',
@@ -62,7 +76,7 @@ const T = {
     pekne: ['Pěkný sněhulák!', 'Pěkný strašák!'], nic: 'nic', a: ' a ',
   },
   en: {
-    volne: ['Dress the snowman any way you like. Give it at least 3 things.', 'Dress the garden scarecrow any way you like. Give it at least 3 things.'],
+    volne: ['Dress the snowman{n}. Give it at least 3 things.', 'Dress the scarecrow{n}. Give it at least 3 things.'],
     daj: ['Give the snowman {z}.', 'Give the scarecrow {z}.'],
     vzor: ['Dress the snowman like the one in the picture.', 'Dress the scarecrow like the one in the picture.'],
     pozri: ['Remember how the snowman looks.', 'Remember how the scarecrow looks.'], potom: 'Now dress it the same way.',
@@ -135,7 +149,8 @@ export default {
     const podobne = ostatne.filter((i) => ciel.some((c) => miesto(c) === miesto(i)));
     const volne = druh === 'volne';
     const ponuka = volne ? [0, 1, 2, 3, 4, 5, 7, 8, 9] : zorad([...ciel, ...podobne, ...ostatne.filter((i) => !podobne.includes(i))].slice(0, vPonuke));
-    const zadanie = volne ? t.volne[l] : druh === 'slova' ? t.daj[l].replace('{z}', vetaZoznam(ciel, j)) : druh === 'vzor' ? t.vzor[l] : t.pozri[l];
+    const namet = poRade(rng, NAMETY[j], kontext)[l];
+    const zadanie = volne ? t.volne[l].replace('{n}', namet) : druh === 'slova' ? t.daj[l].replace('{z}', vetaZoznam(ciel, j)) : druh === 'vzor' ? t.vzor[l] : t.pozri[l];
     return {
       zadanie,
       odpoved: volne ? 'volne' : zorad(ciel).join(','),

@@ -4,8 +4,9 @@
 // Úrovne (kruhov, pravidlo): 1 3 voľne  2 3 podľa vzoru  3 3 striedavo tmavá a svetlá  4 3 podľa slov  5 3 odtiene
 //   6 4 odtiene  7 4 odtiene naopak  8 5 odtieňov  9 5 dve farby  10 5 dve farby oproti sebe
 import { jazyk } from '../memo-ui.js';
+import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
-import { hex, nazovFarby, platnaFarba, paletaHtml, ODTIENE } from '../farby-kresby.js';
+import { hex, nazovFarby, platnaFarba, paletaHtml, ODTIENE, FARBY_K } from '../farby-kresby.js';
 
 const KRUHOV = [3, 3, 3, 3, 3, 4, 4, 5, 5, 5];
 // Tvary mandaly (počty oblúčikov od vonkajšieho kruhu); ide do náhľadu, iba dopĺňať.
@@ -15,9 +16,18 @@ const PRIDAVNE = {
   cs: { modra: ['modrá', 'modrou'], zelena: ['zelená', 'zelenou'], fialova: ['fialová', 'fialovou'], oranzova: ['oranžová', 'oranžovou'] },
   en: { modra: ['blue'], zelena: ['green'], fialova: ['purple'], oranzova: ['orange'] },
 };
+// Úroveň 1 je vždy voľná, zakaždým s iným námetom (inak by prišla stále tá istá úloha).
+const NAMETY = {
+  sk: ['podľa chuti', 'farbami jari', 'ako západ slnka', 'farbami jesene', 'ako rozkvitnutú lúku', 'svojimi obľúbenými farbami', 'ako more', 'farbami leta',
+    'ako pestrý koberec', 'farbami zimy', 'ako letnú záhradu', 'na slávnostný deň'],
+  cs: ['podle chuti', 'barvami jara', 'jako západ slunce', 'barvami podzimu', 'jako rozkvetlou louku', 'svými oblíbenými barvami', 'jako moře', 'barvami léta',
+    'jako pestrý koberec', 'barvami zimy', 'jako letní zahradu', 'na sváteční den'],
+  en: ['any way you like', 'in spring colours', 'like a sunset', 'in autumn colours', 'like a meadow in bloom', 'in your favourite colours', 'like the sea', 'in summer colours',
+    'like a bright carpet', 'in winter colours', 'like a summer garden', 'for a special day'],
+};
 const T = {
   sk: {
-    volne: 'Vyfarbi mandalu podľa chuti. Ťukni na farbu a potom na kruh.', vzor: 'Vyfarbi mandalu rovnako ako malý vzor.',
+    volne: 'Vyfarbi mandalu {n}. Ťukni na farbu a potom na kruh.', vzor: 'Vyfarbi mandalu rovnako ako malý vzor.',
     slova: 'Vonkajší kruh: {a}. Ďalší kruh: {b}. Stred: {c}.',
     odtiene: 'Zvonku najtmavšia, smerom do stredu čoraz svetlejšia.', naopak: 'Zvonku najsvetlejšia, smerom do stredu čoraz tmavšia.',
     striedaj: 'Striedaj tmavú a svetlú. Vonkajší kruh je tmavý.',
@@ -26,7 +36,7 @@ const T = {
     hotovo: 'Hotovo', nap: 'Kruhy s čiarkovaným okrajom skús ešte raz.', vys: 'Takto je mandala vyfarbená správne.', chyby: 'chýb: {n}', volny: 'voľné maľovanie', kruh: 'kruh {k} zvonku', odtien: 'odtieň',
   },
   cs: {
-    volne: 'Vybarvi mandalu, jak se ti líbí. Ťukni na barvu a potom na kruh.', vzor: 'Vybarvi mandalu stejně jako malý vzor.',
+    volne: 'Vybarvi mandalu {n}. Ťukni na barvu a potom na kruh.', vzor: 'Vybarvi mandalu stejně jako malý vzor.',
     slova: 'Vnější kruh: {a}. Další kruh: {b}. Střed: {c}.',
     odtiene: 'Zvenku nejtmavší, směrem do středu čím dál světlejší.', naopak: 'Zvenku nejsvětlejší, směrem do středu čím dál tmavší.',
     striedaj: 'Střídej tmavou a světlou. Vnější kruh je tmavý.',
@@ -35,7 +45,7 @@ const T = {
     hotovo: 'Hotovo', nap: 'Kruhy s čárkovaným okrajem zkus ještě jednou.', vys: 'Takhle je mandala vybarvená správně.', chyby: 'chyb: {n}', volny: 'volné malování', kruh: 'kruh {k} zvenku', odtien: 'odstín',
   },
   en: {
-    volne: 'Colour the mandala any way you like. Tap a colour, then a ring.', vzor: 'Colour the mandala just like the small one.',
+    volne: 'Colour the mandala {n}. Tap a colour, then a ring.', vzor: 'Colour the mandala just like the small one.',
     slova: 'Outer ring: {a}. Next ring: {b}. Centre: {c}.',
     odtiene: 'The darkest on the outside, getting lighter towards the middle.', naopak: 'The lightest on the outside, getting darker towards the middle.',
     striedaj: 'Alternate dark and light. The outer ring is dark.',
@@ -63,6 +73,26 @@ export function svg(farby, { tvar = 0, klik = false, trieda = 'md-svg', zle = []
   return `<svg class="t-svg ${trieda}" viewBox="-124 -124 248 248"${klik ? '' : ' aria-hidden="true"'}>${kruhy}</svg>`;
 }
 
+// Pravidlá s viacerými správnymi vyfarbeniami. Čísla farieb jedného radu odtieňov idú od najtmavšej po najsvetlejšiu.
+const PRAVIDLA = {
+  svetlejsie: (f) => f.every((x, i) => i === 0 || x > f[i - 1]),
+  tmavsie: (f) => f.every((x, i) => i === 0 || x < f[i - 1]),
+  striedaj: (f) => f.every((x, i) => i === 0 || (i % 2 ? x > f[i - 1] : x < f[i - 1])),
+};
+/** Všetky správne vyfarbenia (kruhov je najviac 5, odtieňov 5). */
+export function riesenia(uloha) {
+  const { k, paleta, pravidlo } = uloha.data;
+  if (!pravidlo) return [uloha.odpoved.split(',').map(Number)];
+  let v = [[]];
+  for (let i = 0; i < k; i++) v = v.flatMap((r) => [...paleta].sort((a, b) => a - b).map((f) => [...r, f])).filter(PRAVIDLA[pravidlo]);
+  return v;
+}
+/** Správne vyfarbenie, ktoré sa od farieb líši v čo najmenej kruhoch: podľa neho sa ukáže, čo opraviť. */
+export function najblizsie(uloha, farby) {
+  const rozdiel = (r) => r.filter((f, i) => f !== farby[i]).length;
+  return riesenia(uloha).reduce((a, b) => (rozdiel(b) < rozdiel(a) ? b : a));
+}
+
 export default {
   id: 'mandala',
   nazov: 'Mandala',
@@ -74,22 +104,26 @@ export default {
     const t = T[j];
     const k = KRUHOV[u - 1];
     const farby3 = rng.zamiesaj([1, 2, 5, 6, 7, 4]).slice(0, 3);
-    const [fa, fb] = rng.zamiesaj(Object.keys(ODTIENE));
+    // dve farby naraz (9, 10) iba z tých, ktoré sa dobre odlíšia aj podľa mena; jedna farba ide po rade zo všetkých
+    const [dvaA, fb] = rng.zamiesaj(Object.keys(PRIDAVNE.sk));
+    const jedna = poRade(rng, Object.keys(ODTIENE), kontext);
+    const fa = u >= 9 ? dvaA : jedna;
+    const namet = poRade(rng, NAMETY[j], kontext);
     const od = (farba, i) => ODTIENE[farba] + i; // 0 najtmavší … 4 najsvetlejší
-    let popis, ciel = null, paleta, vzor = false;
-    if (u === 1) { popis = t.volne; paleta = [1, 2, 3, 4, 5, 6, 7, 8]; }
+    let popis, ciel = null, paleta, vzor = false, pravidlo = null;
+    if (u === 1) { popis = t.volne.replace('{n}', namet); paleta = [1, 2, 3, 4, 5, 6, 7, 8]; }
     else if (u === 2) { popis = t.vzor; ciel = farby3; paleta = rng.zamiesaj(farby3); vzor = true; }
     else if (u === 4) {
       ciel = farby3; paleta = rng.zamiesaj([...farby3, ...rng.zamiesaj([1, 2, 5, 6, 7, 4].filter((f) => !farby3.includes(f))).slice(0, 1)]);
       popis = t.slova.replace('{a}', nazovFarby(ciel[0], j)).replace('{b}', nazovFarby(ciel[1], j)).replace('{c}', nazovFarby(ciel[2], j));
     } else if (u === 3) {
       ciel = Array.from({ length: k }, (_, i) => od(fa, i % 2 === 0 ? 0 : 4));
-      popis = t.striedaj;
+      popis = t.striedaj; pravidlo = 'striedaj';
       paleta = rng.zamiesaj([0, 2, 4].map((i) => od(fa, i)));
     } else if (u <= 8) {
       const stupne = { 5: [0, 2, 4], 6: [0, 1, 3, 4], 7: [4, 3, 1, 0], 8: [0, 1, 2, 3, 4] }[u];
       ciel = stupne.map((i) => od(fa, i));
-      popis = u === 7 ? t.naopak : t.odtiene;
+      popis = u === 7 ? t.naopak : t.odtiene; pravidlo = u === 7 ? 'tmavsie' : 'svetlejsie';
       paleta = rng.zamiesaj([0, 1, 2, 3, 4].map((i) => od(fa, i)));
     } else {
       const [ma, mb] = [PRIDAVNE[j][fa], PRIDAVNE[j][fb]];
@@ -104,12 +138,13 @@ export default {
       odpovedText: '',
       napoveda: t.nap,
       vysvetlenie: t.vys,
-      data: { k, paleta, vzor: vzor ? ciel : null, odtiene: u === 3 || u >= 5, tvar: rng.cislo(0, LUPENE.length - 1), j },
+      data: { k, paleta, vzor: vzor ? ciel : null, pravidlo, odtiene: u === 3 || u >= 5, tvar: rng.cislo(0, LUPENE.length - 1), j },
     };
   },
 
   over(uloha, vstup) {
-    return uloha.odpoved === 'volne' ? vstup.every((f) => f > 0) : vstup.join(',') === uloha.odpoved;
+    if (uloha.odpoved === 'volne') return vstup.every((f) => f > 0);
+    return riesenia(uloha).some((r) => r.join(',') === vstup.join(',')); // „čoraz svetlejšia“ sa dá splniť viacerými spôsobmi
   },
 
   zobraz(kontajner, uloha, priOdpovedi) {
@@ -147,7 +182,7 @@ export default {
       zamknute = true; k.tlacidlo.disabled = true;
       priOdpovedi([...farby]);
     });
-    const ciel = () => uloha.odpoved.split(',').map(Number);
+    const ciel = () => najblizsie(uloha, farby);
     const hotove = () => { k.skryHotovo(); k.$('.t-paleta').hidden = true; obr.querySelectorAll('[tabindex]').forEach((x) => x.removeAttribute('tabindex')); };
     return {
       napoveda(veta, text) {
@@ -168,11 +203,11 @@ export default {
   popisOdpovede(vstup, uloha) {
     const t = T[uloha.data.j];
     if (uloha.odpoved === 'volne') return t.volny;
-    return t.chyby.replace('{n}', uloha.odpoved.split(',').filter((f, i) => Number(f) !== vstup[i]).length);
+    return t.chyby.replace('{n}', najblizsie(uloha, vstup).filter((f, i) => f !== vstup[i]).length);
   },
   obrazok: (uloha, vstupy) => ({ f: vstupy.filter(Array.isArray).pop() || [], t: uloha.data.tvar, volna: uloha.odpoved === 'volne' }),
   nahlad(x) {
-    if (!celePole(x.f, 0, 28, 6) || x.f.length < 3 || x.f.some((f) => !platnaFarba(f))) return '';
+    if (!celePole(x.f, 0, FARBY_K.length - 1, 6) || x.f.length < 3 || x.f.some((f) => !platnaFarba(f))) return '';
     return svg(x.f, { tvar: cele(x.t, 0, LUPENE.length - 1) ?? 0, trieda: 'nh-vm' });
   },
 };

@@ -58,6 +58,7 @@ svg.hk { width: clamp(52px, 11vw, 84px); height: auto; }
 .zadanie .sp-odp { flex-basis: 100%; display: flex; justify-content: center; }
 .dm-rad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .dm-rad svg.dm, .dm-otaznik { width: clamp(84px, 19vw, 132px); height: auto; }
+.dm-otaznik.doplnene { border: 0; } .dm-otaznik.doplnene svg.dm { width: 100%; }
 .dm-otaznik { aspect-ratio: 2; display: grid; place-items: center; border: 3px dashed var(--modra); border-radius: 12px; font-size: 34px; font-weight: 800; }
 
 /* Nájdi rozdiel */
@@ -532,6 +533,18 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .tl { min-height: 64px; font-size: 24px; }
   .bludisko-tlacidla .tl { min-height: 64px; font-size: 20px; padding: 0 4px; }
   .moznost-text { min-height: 68px; font-size: 23px; }
+  /* mená kvetov, farieb a vecí pod obrázkami: aspoň 18 px, kvety v dvoch stĺpcoch (nech neostane jeden sám v riadku) */
+  .t-list:has(.kt-ponuka), .t-list:has(.t-paleta), .t-list:has(.sn-ponuka), .t-list:has(.pc-volby) { padding-left: 8px; padding-right: 8px; }
+  .kt-ponuka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .kt-kvet { flex-direction: row; justify-content: center; gap: 6px; min-width: 0; min-height: 60px; padding: 2px 4px; font-size: clamp(15px, 4.9vw, 19px); letter-spacing: -.02em; }
+  .kt-kvet:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  svg.kv { flex: none; width: auto; height: 46px; } /* dlhé meno nesmie kvet stlačiť */
+  .t-farba { min-height: 64px; padding: 4px 6px; font-size: 18px; letter-spacing: -.02em; }
+  .pc-b .mp-meno { font-size: 18px; letter-spacing: -.02em; }
+  .sn-b { min-height: 76px; font-size: 18px; letter-spacing: -.025em; line-height: 1.05; }
+  .pc-volby:has(> :nth-child(4):last-child) { --c: 2; } /* štyri veci 2 + 2, nie 3 + 1 */
+  .t-kt .t-list { grid-template-columns: 1.45fr 1fr; column-gap: 8px; }
+  .t-kt .t-list > .t-pomoc .tl { padding: 0 6px; font-size: 18px; letter-spacing: -.01em; }
 
   /* Nezmestí sa celá? js/telefon.js pridá „tesne“ a povie, aký vysoký smie byť obrázok (--vyska) alebo o koľko px
      majú byť riadky spolu nižšie (--menej). max() = pod túto veľkosť nejde, radšej sa stránka trochu posunie. */
@@ -556,4 +569,18 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .tesny-text .klavesnica { gap: 6px; }
   .tesny-text .spatna-vazba strong { font-size: 20px; }
   .tesny-text .kl, .tesny-text .klavesnica-ops .kl-op, .tesny-text .moznost-text { min-height: 58px; }
+  /* nízke ciele na ťuknutie majú okolo seba neviditeľný okraj: lyžička nad tanierom, políčko so znamienkom */
+  .st-m[data-m="4"]::before { content: ""; position: absolute; inset: -8px 0 -14px; }
+  .zadanie.znamienka .slot { position: relative; } .zadanie.znamienka .slot::before { content: ""; position: absolute; inset: -8px -4px; }
+  .tesny-text .t-farba { min-height: 58px; padding: 3px 4px; font-size: 16px; }
+  .tesny-text .pc-b { min-height: 62px; padding: 2px; } .tesny-text .pc-b .mp-meno, .tesny-text .sn-b { font-size: 16px; line-height: 1.05; }
+  .tesny-text .pc-b, .tesny-text .sn-b { gap: 1px; } .tesny-text .sn-b { min-height: 64px; }
+  .tesny-text .pc-volby, .tesny-text .sn-ponuka { --g: 6px; }
+}
+/* najmenšie telefóny (320 px): menšie popisy, nech sa zmestí aj „Hotovo“ */
+@media (max-width: 345px) {
+  .t-farba, .tesny-text .t-farba { min-height: 58px; padding: 3px 2px; font-size: 15px; }
+  .t-paleta { gap: 5px; }
+  .sn-b, .tesny-text .sn-b { min-height: 62px; font-size: 15px; } .pc-b .mp-meno, .tesny-text .pc-b .mp-meno { font-size: 15px; }
+  .kt-kvet { min-height: 52px; } svg.kv { height: 40px; }
 }

@@ -53,6 +53,12 @@ export const OBRAZKY = [
   Z('🧴', 'opaľovací krém', 'opalovací krém', 'sunscreen'), Z('🥤', 'pitie', 'pití', 'a drink'), Z('🗺️', 'mapa', 'mapa', 'map'),
   Z('👔', 'košeľa s kravatou', 'košile s kravatou', 'shirt and tie'), Z('💐', 'kytica', 'kytice', 'bouquet'), Z('🎁', 'darček', 'dárek', 'present'), // 138
   Z('👛', 'peňaženka', 'peněženka', 'purse'), Z('📝', 'zoznam', 'seznam', 'list'), Z('👜', 'taška', 'taška', 'bag'), // 141
+  Z('🛷', 'sánky', 'sáňky', 'sledge'), Z('🎿', 'lyže', 'lyže', 'skis'), Z('⛸️', 'korčule', 'brusle', 'ice skates'), // 144
+  Z('🛋️', 'pohovka', 'pohovka', 'sofa'), Z('📺', 'televízor', 'televizor', 'television'), Z('📚', 'knihy', 'knihy', 'books'), // 147
+  Z('🍰', 'zákusok', 'zákusek', 'slice of cake'), Z('🍪', 'sušienka', 'sušenka', 'biscuit'), Z('🍫', 'čokoláda', 'čokoláda', 'chocolate'),
+  Z('🍬', 'cukrík', 'bonbon', 'sweet'), Z('🍩', 'šiška', 'kobliha', 'doughnut'), // 152
+  Z('🥛', 'mlieko', 'mléko', 'milk'), Z('🍵', 'čaj', 'čaj', 'tea'), Z('☕', 'káva', 'káva', 'coffee'), Z('🥤', 'limonáda', 'limonáda', 'lemonade'), // 156
+  Z('🎾', 'tenisová loptička', 'tenisový míček', 'tennis ball'), Z('🌼', 'margaréta', 'kopretina', 'daisy'), Z('🎂', 'torta', 'dort', 'birthday cake'), // 159
 ];
 
 const rad = (od, po) => Array.from({ length: po - od + 1 }, (_, i) => od + i);

@@ -57,3 +57,16 @@ export function zobrazMriezku(kontajner, { popis, zadanieHtml, bunky, stlpce, sp
     },
   };
 }
+
+/** Po odpovedi sa namiesto otáznika v rade ukáže, čo tam patrí. `ovladanie` = výsledok zobrazMriezku. */
+export function sDoplnenim(kontajner, otaznik, html, ovladanie) {
+  const dopln = () => {
+    const o = kontajner.querySelector(otaznik);
+    if (o) { o.innerHTML = html; o.classList.add('doplnene'); }
+  };
+  return {
+    ...ovladanie,
+    spravne(veta) { ovladanie.spravne(veta); dopln(); },
+    ukazOdpoved(text, vysvetlenie) { ovladanie.ukazOdpoved(text, vysvetlenie); dopln(); },
+  };
+}

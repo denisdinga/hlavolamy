@@ -14,8 +14,13 @@ export const FARBY_K = [
   ...['#12442A', '#1F7046', '#3FA26A', '#86CBA3', '#CDEBD9'].map((h) => ({ h })),
   ...['#3B1A52', '#63308A', '#8E58B3', '#BB95D3', '#E5D4EF'].map((h) => ({ h })),
   ...['#6E2E00', '#A84A0C', '#DF7A2F', '#F3AC70', '#FBDCC0'].map((h) => ({ h })),
+  // červená 29–33, tyrkysová 34–38, hnedá 39–43, ružová 44–48 (iba samostatne: vedľa modrej či oranžovej by sa plietli)
+  ...['#6E1212', '#A82A2A', '#D95C55', '#F0A29B', '#FBDDD9'].map((h) => ({ h })),
+  ...['#0B4249', '#176C77', '#2F9DAB', '#84CAD3', '#CFECF0'].map((h) => ({ h })),
+  ...['#43291A', '#6F472D', '#A07150', '#CBA788', '#EBDACB'].map((h) => ({ h })),
+  ...['#5E1238', '#97245F', '#CC5A92', '#E9A3C4', '#F8DCE9'].map((h) => ({ h })),
 ];
-export const ODTIENE = { modra: 9, zelena: 14, fialova: 19, oranzova: 24 };
+export const ODTIENE = { modra: 9, zelena: 14, fialova: 19, oranzova: 24, cervena: 29, tyrkysova: 34, hneda: 39, ruzova: 44 };
 export const hex = (i) => FARBY_K[i]?.h ?? '#FFFFFF';
 export const nazovFarby = (i, j) => FARBY_K[i]?.[j] ?? FARBY_K[i]?.sk ?? '';
 export const platnaFarba = (i) => Number.isInteger(i) && i >= 0 && i < FARBY_K.length;

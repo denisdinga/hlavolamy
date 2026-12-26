@@ -9,8 +9,9 @@ import { karta, cele, celePole } from '../karta.js';
 import { hex, nazovFarby, platnaFarba, paletaHtml } from '../farby-kresby.js';
 import { KRESBY } from '../data/kresby.js';
 
-// Príklady (od 5. úrovne) sa píšu do veľkých častí: balóny a veľký kvet.
-const OBRAZKY_UROVNE = [[0, 1, 2, 3, 4, 5], [0, 1], [0, 1], [2, 3], [6, 7], [6, 7], [6, 7], [6, 7], [6, 7], [6, 7]];
+// Príklady (od 5. úrovne) sa píšu do veľkých častí. Na každej úrovni aspoň 5 obrázkov, aby sa ten istý nevrátil do 10 dní.
+const VELKE = [6, 8, 7, 9, 12, 13, 11, 10];
+export const OBRAZKY_UROVNE = [[0, 4, 1, 12, 2, 5, 3, 13], [0, 8, 1, 10, 9, 13], [1, 9, 0, 12, 8, 13], [2, 11, 4, 3, 5], VELKE, VELKE, VELKE, VELKE, VELKE, VELKE];
 const T = {
   sk: {
     volne: 'Vyfarbi si obrázok podľa chuti. Ťukni na farbu a potom na časť obrázka.', vzor: 'Vyfarbi obrázok rovnako ako malý vzor. Ťukni na farbu a potom na časť.',

@@ -381,6 +381,7 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .vahy .zadanie { font-size: clamp(26px, 8vw, 36px); }
   .list-pexeso { padding: 10px 8px; }
   .pex-mriezka { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pex-6 { grid-template-columns: repeat(3, 1fr); }
   .karta { font-size: 30px; border-radius: 10px; }
 }
 
