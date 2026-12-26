@@ -310,7 +310,7 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .dalej-obal .tl { width: 100%; }
   .obrazovka.uvod, .obrazovka.zaver { min-height: 55vh; }
   .zaver .tl + .tl, .pod-hlavnym .tl { margin-top: 14px; }
-  #iny-den { padding: 0 14px; } /* „Včerajšie úlohy (ešte 11)“ v jednom riadku aj na 360 px */
+  #iny-den.tl-druhotne { padding: 0 14px; } /* „Včerajšie úlohy (ešte 11)“ v jednom riadku aj na 360 px */
   h1 { font-size: 34px; margin-bottom: 12px; } .veta { font-size: 20px; margin-bottom: 24px; }
   .pyramida { font-size: 17px; gap: 3px; } .pyr-riadok { gap: 3px; }
   .tehla, .tehla .odpoved { min-width: 2.3em; height: 1.6em; }

@@ -1,6 +1,6 @@
-// Priebeh dňa: úvod → úlohy dávky → záver (+ voliteľne „Ešte jedna úloha“).
+// Priebeh dňa: úvod → úlohy dávky → záver (+ voliteľne „Ešte jedna úloha“). Čo ostalo zo včera, sa dá do polnoci dokončiť.
 import { davkaDna, ulohaDna, extraUloha, TYPY } from './davka.js';
-import { dnes, nacitajZOdkazu, stavDna, ulozStavDna, pridajDoFronty, odosli, nedavne, zapamatajUlohu } from './ulozisko.js';
+import { dnes, denPred, nacitajZOdkazu, stavDna, ulozStavDna, doplnHotove, nacitajDen, pridajDoFronty, odosli, nedavne, zapamatajUlohu } from './ulozisko.js';
 import { formatuj } from './rng.js';
 import { strazTelefon } from './telefon.js';
 
@@ -8,27 +8,109 @@ const obsah = document.getElementById('obsah');
 const bodky = document.getElementById('bodky');
 const datumEl = document.getElementById('datum');
 
-const datum = dnes();
+const DNES = dnes(), VCERAJSOK = denPred(DNES);
 const { hrac, urovne, oddych } = nacitajZOdkazu();
-let stav = stavDna(datum);
-// Rozrobená dávka ostáva, aj keď medzitým prišiel odkaz s inými oddychujúcimi typmi: „hotové“ musia sedieť s poradím.
-const rozrobena = stav.hotove.length > 0 && Array.isArray(stav.davka) && stav.davka.length > 0 && stav.davka.every((t) => TYPY[t]);
-const DAVKA = rozrobena ? stav.davka : davkaDna(datum, oddych);
-stav.davka = DAVKA;
-const NEDAVNE = nedavne(datum); // úlohy z posledných dní, ktoré sa nemajú zopakovať
+let vcera = false, datum, stav, DAVKA, NEDAVNE; // vcera = na obrazovke sú včerajšie úlohy; NEDAVNE = úlohy z posledných dní, ktoré sa nemajú zopakovať
+let zvysok = 0;        // koľko úloh ostalo zo včera
+let zoServera = null;  // čo je hotové a videné na iných zariadeniach (nacitajDen)
 
-// Stránka otvorená od včera: nech neponúka včerajšie úlohy. Kto práve rieši, toho polnoc nevyruší.
+const riadne = (s) => s.hotove.filter((h) => !h.extra);
+const hotovePoradia = () => new Set(riadne(stav).map((h) => h.poradie));
+/** Poradie najbližšej nevyriešenej úlohy (pri dvoch zariadeniach môže byť medzi hotovými medzera). */
+function dalsiePoradie() {
+  const hotove = hotovePoradia();
+  let i = 0;
+  while (hotove.has(i)) i++;
+  return i;
+}
+
+function otvorDen(naVcera) {
+  vcera = naVcera;
+  datum = vcera ? VCERAJSOK : DNES;
+  if (stav?.datum !== datum) stav = stavDna(datum, DNES); // ten istý deň: platí to, čo je na obrazovke
+  // Rozrobená dávka ostáva, aj keď medzitým prišiel odkaz s inými oddychujúcimi typmi: „hotové“ musia sedieť s poradím.
+  const rozrobena = stav.hotove.length > 0 && Array.isArray(stav.davka) && stav.davka.length > 0 && stav.davka.every((t) => TYPY[t]);
+  DAVKA = rozrobena ? stav.davka : davkaDna(datum, oddych);
+  stav.davka = DAVKA;
+  if (doplnHotove(stav, vcera ? zoServera?.vcera?.hotove : zoServera?.hotove)) ulozStavDna(stav, vcera);
+  NEDAVNE = nedavne(datum, DNES, zoServera?.videne);
+  zvysok = vcera ? 0 : zostaloZoVcera();
+}
+
+/** Bez servera sa ponúkne iba to, čo sa včera začalo na tomto zariadení. */
+function zostaloZoVcera() {
+  const s = stavDna(VCERAJSOK, DNES);
+  if (!zoServera?.vcera && !s.hotove.length) return 0;
+  doplnHotove(s, zoServera?.vcera?.hotove);
+  return Math.max(0, (s.davka || davkaDna(VCERAJSOK, oddych)).length - riadne(s).length);
+}
+
+// Stránka otvorená od včera: nech neponúka včerajšie úlohy ako dnešné. Kto práve rieši, toho polnoc nevyruší.
 let skryta = 0;
 function novyDen() {
-  if (dnes() === datum) return false;
+  if (dnes() === DNES) return false;
   location.reload();
   return true;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) skryta = Date.now();
-  else if (!document.getElementById('plocha') || Date.now() - skryta > 30 * 60_000) novyDen();
+  else if ((!document.getElementById('plocha') || Date.now() - skryta > 30 * 60_000) && !novyDen()) navrat();
 });
-addEventListener('pageshow', (e) => { if (e.persisted) novyDen(); });
+addEventListener('pageshow', (e) => { if (e.persisted && !novyDen()) navrat(); });
+function navrat() {
+  obnovObrazovku();
+  dozisti();
+}
+
+// Prepnutie na včerajšok vydrží v tomto okne aj obnovenie stránky, najdlhšie do polnoci.
+const OKNO = `${hrac.h}|${DNES}`;
+const jeVcerajsieOkno = () => { try { return sessionStorage.getItem('hl.vcera') === OKNO; } catch { return false; } };
+function prepniDen(naVcera) {
+  if (novyDen()) return;
+  try { if (naVcera) sessionStorage.setItem('hl.vcera', OKNO); else sessionStorage.removeItem('hl.vcera'); } catch { /* zakázané */ }
+  otvorDen(naVcera);
+  prvaObrazovka();
+  scrollTo(0, 0);
+}
+
+/* ---------- Čo je hotové na inom zariadení, povie server. Nikdy sa naň nečaká dlhšie ako 3 sekundy. ---------- */
+let pytaSa = null, zistene = 0, caka = false, novinky = false;
+function dozisti() {
+  if (!pytaSa && Date.now() - zistene > 5 * 60_000) {
+    pytaSa = nacitajDen(hrac, DNES).then((data) => {
+      pytaSa = null;
+      if (!data) return;
+      zistene = Date.now();
+      zoServera = data;
+      novinky = true;
+      obnovObrazovku();
+    }).catch(() => {}); // pokazená odpoveď: platí to, čo vie toto zariadenie
+  }
+  return pytaSa;
+}
+/** Čo medzitým pribudlo na inom zariadení alebo v inej karte tohto prehliadača (na odkaz v e-maile sa dá ťuknúť viackrát). */
+function zapracuj() {
+  const inaKarta = doplnHotove(stav, stavDna(datum, DNES).hotove);
+  if (novinky || inaKarta) otvorDen(vcera);
+  novinky = false;
+}
+function obnovObrazovku() {
+  if (document.getElementById('plocha')) return; // úloha na obrazovke sa nesmie zmeniť pod rukami, zapracuje sa pred ďalšou
+  const obraz = () => `${riadne(stav).length}|${zvysok}`, predtym = obraz();
+  zapracuj();
+  if (!caka && obraz() !== predtym) prvaObrazovka();
+}
+async function zacni() {
+  if (novyDen()) return;
+  if (dozisti()) {
+    caka = true;
+    for (const b of obsah.querySelectorAll('.tl')) b.disabled = true;
+    document.getElementById('zacat').textContent = 'Chvíľku…';
+    await Promise.race([pytaSa, new Promise((ok) => { setTimeout(ok, 3000); })]);
+    caka = false;
+  }
+  dalsia();
+}
 
 const velke = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // oslovenie prichádza z odkazu → nikdy ho nevkladať ako HTML
@@ -37,42 +119,59 @@ hrac.o = bezpecne(hrac.o);
 
 function nastavDatum() {
   const [r, m, d] = datum.split('-').map(Number);
-  const text = new Date(r, m - 1, d).toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
-  datumEl.textContent = velke(text);
+  // včera bez dňa v týždni: na tablete by sa vedľa bodiek zalomilo na dva riadky a ubralo miesto úlohe
+  const text = new Date(r, m - 1, d).toLocaleDateString('sk-SK', { ...(vcera ? {} : { weekday: 'long' }), day: 'numeric', month: 'long' });
+  datumEl.textContent = vcera ? `Včera, ${text}` : velke(text);
 }
 
 function kresliBodky(aktualna) {
+  const hotove = hotovePoradia();
   bodky.innerHTML = DAVKA.map((_, i) => {
-    const c = i < stav.hotove.length ? 'bodka hotova' : i === aktualna ? 'bodka aktualna' : 'bodka';
+    const c = hotove.has(i) ? 'bodka hotova' : i === aktualna ? 'bodka aktualna' : 'bodka';
     return `<span class="${c}"></span>`;
   }).join('');
-  bodky.setAttribute('aria-label', `Hotové ${Math.min(stav.hotove.length, DAVKA.length)} z ${DAVKA.length} úloh`);
+  bodky.setAttribute('aria-label', `Hotové ${hotove.size} z ${DAVKA.length} úloh`);
 }
+
+function prvaObrazovka() {
+  nastavDatum();
+  if (dalsiePoradie() >= DAVKA.length) zaver(); else uvod();
+}
+
+/** Druhé tlačidlo: z dnešných úloh na nedokončené včerajšie a späť. */
+const tlacidloDna = (trieda = 'tl-druhotne') => (vcera || zvysok
+  ? `<button type="button" class="tl ${trieda}" id="iny-den">${vcera ? 'Dnešné úlohy' : `Včerajšie úlohy (ešte\u00a0${zvysok})`}</button>` : '');
+const obsluzDen = () => document.getElementById('iny-den')?.addEventListener('click', () => prepniDen(!vcera));
 
 function uvod() {
   kresliBodky(-1);
-  const rozrobene = stav.hotove.length > 0;
+  const h = riadne(stav).length, n = DAVKA.length;
   obsah.innerHTML = `
     <section class="obrazovka uvod">
-      <h1>Ahoj, ${hrac.o}!</h1>
-      <p class="veta">${rozrobene
-        ? `Dnes už máš hotové ${stav.hotove.length} z ${DAVKA.length} úloh. Poďme dokončiť zvyšok.`
-        : `Dnes ťa čaká ${DAVKA.length} úloh: príklady, ${DAVKA.includes('postupnosti') ? 'číselné rady, ' : ''}pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
-      <button type="button" class="tl tl-hlavne" id="zacat">${rozrobene ? 'Pokračovať' : 'Začať'}</button>
+      <h1>${vcera ? 'Včerajšie úlohy' : `Ahoj, ${hrac.o}!`}</h1>
+      <p class="veta">${vcera ? `Hotové ${h} z ${n} úloh.` : h
+        ? `Dnes už máš hotové ${h} z ${n} úloh. Poďme dokončiť zvyšok.`
+        : `Dnes ťa čaká ${n} úloh: príklady, ${DAVKA.includes('postupnosti') ? 'číselné rady, ' : ''}pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
+      <button type="button" class="tl tl-hlavne" id="zacat">${h ? 'Pokračovať' : 'Začať'}</button>
+      <div class="pod-hlavnym">${tlacidloDna()}</div>
     </section>`;
-  document.getElementById('zacat').addEventListener('click', () => { if (!novyDen()) dalsia(); });
+  document.getElementById('zacat').addEventListener('click', zacni);
+  obsluzDen();
 }
 
 function zaver() {
+  zapracuj();
   kresliBodky(-1);
   const prve = stav.hotove.filter(h => !h.extra && h.vysledok === 'prvy').length;
   obsah.innerHTML = `
     <section class="obrazovka zaver">
-      <h1>Hotovo na dnes.</h1>
-      <p class="veta">${prve >= DAVKA.length * 0.7 ? 'Výborná práca' : 'Dobrá práca'}, ${hrac.o}. Zajtra ráno prídu nové úlohy.</p>
-      <button type="button" class="tl tl-druhotne" id="extra">Ešte jedna úloha</button>
+      <h1>${vcera ? 'Včerajšie úlohy sú hotové.' : 'Hotovo na dnes.'}</h1>
+      <p class="veta">${prve >= DAVKA.length * 0.7 ? 'Výborná práca' : 'Dobrá práca'}, ${hrac.o}.${vcera ? '' : ' Zajtra ráno prídu nové úlohy.'}</p>
+      ${tlacidloDna(vcera ? 'tl-hlavne' : 'tl-druhotne')}
+      ${vcera ? '' : '<button type="button" class="tl tl-druhotne" id="extra">Ešte jedna úloha</button>'}
     </section>`;
-  document.getElementById('extra').addEventListener('click', () => {
+  obsluzDen();
+  document.getElementById('extra')?.addEventListener('click', () => {
     if (novyDen()) return;
     const k = stav.extra;
     hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych), { extra: true, poradie: DAVKA.length + k });
@@ -80,7 +179,8 @@ function zaver() {
 }
 
 function dalsia() {
-  const i = stav.hotove.filter(h => !h.extra).length;
+  zapracuj();
+  const i = dalsiePoradie();
   if (i >= DAVKA.length) return zaver();
   kresliBodky(i);
   hrajUlohu(ulohaDna(datum, i, urovne, NEDAVNE, DAVKA), { extra: false, poradie: i });
@@ -107,17 +207,17 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     ukoncena = true;
     const zaznam = {
       id: `${hrac.h}|${datum}|${poradie}`, hrac: hrac.h, datum, typ: typId, uroven,
-      vysledok, sekundy: Math.min(1800, Math.round((Date.now() - zaciatok) / 1000)), poradie, extra,
+      vysledok, sekundy: Math.min(1800, Math.round((Date.now() - zaciatok) / 1000)), poradie, extra, odtlacok: kluc,
     };
     stav.hotove.push({ poradie, vysledok, extra });
     if (extra) stav.extra++;
     delete stav.rozrobena;
-    ulozStavDna(stav);
+    ulozStavDna(stav, vcera);
     pridajDoFronty(zaznam);
     odosli(hrac.k);
     if (!extra) kresliBodky(-1);
     dalej.hidden = false;
-    dalej.textContent = extra ? 'Späť' : (stav.hotove.filter(h => !h.extra).length >= DAVKA.length ? 'Dokončiť' : 'Ďalej');
+    dalej.textContent = extra ? 'Späť' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej';
     dalej.focus({ preventScroll: true });
     dalej.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
@@ -137,7 +237,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     if (pokus === 1) {
       pokus = 2;
       stav.rozrobena = { poradie, extra, typ: typId, kluc, pokus, sekundy: Math.round((Date.now() - zaciatok) / 1000) };
-      ulozStavDna(stav);
+      ulozStavDna(stav, vcera);
       ovladanie.napoveda('Skúsme ešte raz.', uloha.napoveda);
       return;
     }
@@ -149,6 +249,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
   strazTelefon(plocha, () => ukoncena);
 }
 
-nastavDatum();
+otvorDen(jeVcerajsieOkno());
 odosli(hrac.k);
-if (stav.hotove.filter(h => !h.extra).length >= DAVKA.length) zaver(); else uvod();
+prvaObrazovka();
+dozisti();
