@@ -69,18 +69,26 @@ const HLAVY = [
 const stonka = '<path d="M30 30v58" stroke="#3E7D46" stroke-width="4" fill="none"/><path d="M30 62c-12-2-16-10-16-16 12 0 16 8 16 16z" fill="#4E9E62"/>';
 export const kvetSvg = (d, j = 'sk', trieda = 'kv') => `<svg class="t-svg ${trieda}" viewBox="0 0 60 92" role="img" aria-label="${MENA[j][d][0]}">${stonka}${HLAVY[d]()}</svg>`;
 
-/** Váza s kvetmi (kvety v dvoch radoch do vejára). */
-export function vazaSvg(kvety, trieda = 'kt-vaza') {
-  const n = kvety.length;
-  const miesta = kvety.map((d, i) => {
-    const vzadu = n > 6 && i % 2 === 0;
-    const rad = kvety.map((_, k) => k).filter((k) => (n > 6 && k % 2 === 0) === vzadu);
-    const p = rad.indexOf(i), m = rad.length;
-    const x = 150 + (p - (m - 1) / 2) * Math.min(44, 230 / Math.max(1, m));
-    return { d, x, y: vzadu ? 8 : 46, o: ((x - 150) / 150) * 18, vzadu };
+// Rady kvetov odzadu dopredu (výška hláv): do 3 kvetov jeden rad, do 12 dva, potom tri.
+const RADY = [[52], [18, 60], [6, 46, 86]];
+const HRDLO = 40; // stonky vchádzajú do vázy najviac takto ďaleko od stredu (hrdlo má polovicu šírky 52)
+/** Kde je hlava každého kvetu a kde jeho stonka vchádza do vázy. Kvet pri pridávaní ďalších ostáva vo svojom rade. */
+export function miestaVoVaze(n) {
+  const vysky = RADY[n <= 3 ? 0 : n <= 12 ? 1 : 2], r = vysky.length;
+  return Array.from({ length: n }, (_, i) => {
+    const rad = i % r, vRade = Math.ceil((n - rad) / r), krok = Math.min(50, 240 / Math.max(1, vRade - 1));
+    // rovnako dlhé rady by stáli presne nad sebou: každý je o kúsok posunutý
+    const posun = n % r ? 0 : (rad - (r - 1) / 2) * Math.min(22, krok / 2);
+    const x = Math.min(274, Math.max(26, 150 + (Math.floor(i / r) - (vRade - 1) / 2) * krok + posun));
+    return { x, y: vysky[rad] + Math.abs(x - 150) * 0.06, dole: 150 + ((x - 150) / 135) * HRDLO, rad };
   });
-  const kvet = ({ d, x, y, o }) => `<g transform="translate(${x.toFixed(1)} ${y}) rotate(${o.toFixed(1)}) translate(-30 -26)">${'<path d="M30 30 Q30 90 30 150" stroke="#3E7D46" stroke-width="4" fill="none"/>'}${HLAVY[d]()}</g>`;
-  return `<svg class="t-svg ${trieda}" viewBox="0 -18 300 258" aria-hidden="true">${[...miesta.filter((m) => m.vzadu), ...miesta.filter((m) => !m.vzadu)].map(kvet).join('')}
+}
+/** Váza s kyticou: všetky stonky sa zbiehajú do hrdla. */
+export function vazaSvg(kvety, trieda = 'kt-vaza') {
+  const miesta = miestaVoVaze(kvety.length).map((m, i) => ({ ...m, d: kvety[i] })).sort((a, b) => a.rad - b.rad);
+  const stonky = miesta.map(({ x, y, dole }) => `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${(dole + (x - dole) * 0.35).toFixed(1)} ${((y + 140) / 2).toFixed(1)} ${dole.toFixed(1)} 140"/>`);
+  const hlavy = miesta.map(({ d, x, y }) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(((x - 150) / 150) * 18).toFixed(1)}) translate(-30 -26)">${HLAVY[d]()}</g>`);
+  return `<svg class="t-svg ${trieda}" viewBox="0 -22 300 262" aria-hidden="true"><g stroke="#3E7D46" stroke-width="4" fill="none">${stonky.join('')}</g>${hlavy.join('')}
     <path d="M104 138h92l-12 88c-2 8-8 12-16 12h-36c-8 0-14-4-16-12z" fill="#4A2C5A"/><rect x="98" y="128" width="104" height="14" rx="7" fill="#3A2247"/>
     <path d="M118 160c14 10 50 10 64 0" stroke="#F7D154" stroke-width="4" fill="none"/></svg>`;
 }

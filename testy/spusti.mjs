@@ -469,6 +469,20 @@ for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
   }
   over(Object.keys(ajNavyse).length <= (DNI_BEZ_OPAKOVANIA + 1) * 21, `pamäť úloh u${u} nerastie donekonečna`);
 }
+// Kto si dáva veľa úloh navyše (dedko v decembri priemerne 14 denne): nesmie sa mu vracať to isté.
+for (const u of [1, 3, 5, 8, 10]) {
+  const ur = Object.fromEntries(Object.keys(TYPY).map(t => [t, u])), NAVYSE = 14, DNI = 40;
+  let videne = {}, vratene = 0, spolu = 0;
+  for (let n = 0; n < DNI; n++) {
+    const d = posun(ZACIATOK_V18, n), ned = nedavneUlohy(videne, d), dv = davkaDna(d);
+    const dnes = [...dv.map((_, i) => ulohaDna(d, i, ur, ned)), ...Array.from({ length: NAVYSE }, (_, k) => extraUloha(d, k, ur, ned))];
+    over(new Set(dnes.map(x => x.kluc)).size === dnes.length, `navyše 14, ${d} u${u}: nič dvakrát v jeden deň`);
+    for (const x of dnes) { spolu++; if (ned.has(x.kluc)) vratene++; }
+    if (n % 13 === 5) over(Array.from({ length: NAVYSE }, (_, k) => k).every(k => JSON.stringify(extraUloha(d, k, ur, ned).uloha) === JSON.stringify(dnes[dv.length + k].uloha)), `navyše 14, ${d} u${u}: po obnovení stránky rovnaké`);
+    for (const x of dnes) videne = pridajVidenu(videne, d, x.kluc);
+  }
+  over(vratene <= spolu * 0.005, `navyše 14, u${u}: do 10 dní sa vrátilo ${vratene} z ${spolu}`);
+}
 // ---------- Oddychujúce typy (pokojnejšie tempo, &x= v odkaze): dávka bez nich ----------
 {
   const rng = vytvorRng('oddych'), vsetky = Object.keys(TYPY);

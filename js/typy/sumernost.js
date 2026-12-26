@@ -1,5 +1,6 @@
 // Typ úlohy: Dofarbi súmerne. Polovica obrázka je daná, druhú treba vyfarbiť ako v zrkadle.
-// Ťukaním na políčko sa striedajú farby (a prázdne).
+// Pri jednej farbe stačí ťuknúť na políčko, pri viacerých sa farba najprv vyberie dole (ako pri vyfarbovaní). Ďalšie ťuknutie
+// rovnakou farbou políčko zmaže. Dvojité ťukanie na druhú farbu mýlilo (testovanie 26. 12.).
 //
 // Úrovne (riadky × stĺpce polovice, farieb, plných políčok): 1 3×2,1,2  2 3×3,1,3  3 4×3,1,4  4 4×4,1,6  5 4×4,2,6
 //   6 4×4,2,8  7 5×4,2,9  8 vodorovná os 3×5,2,10  9 6×4,2,12  10 6×4,3,14
@@ -10,11 +11,11 @@ const UROVNE = [[3, 2, 1, 2], [3, 3, 1, 3], [4, 3, 1, 4], [4, 4, 1, 6], [4, 4, 2
 const FARBY = ['#FFFFFF', '#E8894A', '#4A2C5A', '#3E8E5A'];
 const MENA = { sk: ['prázdne', 'oranžová', 'fialová', 'zelená'], cs: ['prázdné', 'oranžová', 'fialová', 'zelená'], en: ['empty', 'orange', 'purple', 'green'] };
 const T = {
-  sk: { popis: 'Dofarbi druhú stranu tak, aby bol obrázok súmerný ako v zrkadle.', farby: 'Ťukaním sa farby striedajú.', hotovo: 'Hotovo',
+  sk: { popis: 'Dofarbi druhú stranu tak, aby bol obrázok súmerný ako v zrkadle.', jedna: 'Ťukni na políčko a vyfarbí sa.', farby: 'Vyber farbu a ťukaj na políčka.', hotovo: 'Hotovo',
     nap: 'Každé políčko má svoj obraz presne oproti, rovnako ďaleko od čiary.', vys: 'Takto vyzerá súmerný obrázok.', bezChyby: 'bez chyby', chyby: 'chýb: {n}', pole: 'políčko {k}: {f}' },
-  cs: { popis: 'Dobarvi druhou stranu tak, aby byl obrázek souměrný jako v zrcadle.', farby: 'Ťukáním se barvy střídají.', hotovo: 'Hotovo',
+  cs: { popis: 'Dobarvi druhou stranu tak, aby byl obrázek souměrný jako v zrcadle.', jedna: 'Ťukni na políčko a vybarví se.', farby: 'Vyber barvu a ťukej na políčka.', hotovo: 'Hotovo',
     nap: 'Každé políčko má svůj obraz přesně naproti, stejně daleko od čáry.', vys: 'Takhle vypadá souměrný obrázek.', bezChyby: 'bez chyby', chyby: 'chyb: {n}', pole: 'políčko {k}: {f}' },
-  en: { popis: 'Colour the other side so that the picture is symmetrical, like in a mirror.', farby: 'Tapping changes the colour.', hotovo: 'Done',
+  en: { popis: 'Colour the other side so that the picture is symmetrical, like in a mirror.', jedna: 'Tap a square to colour it.', farby: 'Choose a colour, then tap the squares.', hotovo: 'Done',
     nap: 'Each square has its twin straight across, the same distance from the line.', vys: 'This is the symmetrical picture.', bezChyby: 'no mistakes', chyby: 'mistakes: {n}', pole: 'square {k}: {f}' },
 };
 
@@ -51,7 +52,7 @@ export default {
     } while (new Set(v.filter(Boolean)).size < Math.min(2, k));
     const data = { r, c, os, k, v, j };
     return {
-      zadanie: k > 1 ? `${T[j].popis} ${T[j].farby}` : T[j].popis,
+      zadanie: `${T[j].popis} ${k > 1 ? T[j].farby : T[j].jedna}`,
       odpoved: riesenie(data).join(''),
       odpovedText: '',
       napoveda: T[j].nap,
@@ -65,10 +66,18 @@ export default {
   zobraz(kontajner, uloha, priOdpovedi) {
     const d = uloha.data, t = T[d.j];
     const stav = Array(d.r * d.c).fill(0);
-    const html = mriezka(d, bunky(d.v, 'su-dane', false), bunky(stav, 'su-moje', true));
+    const paleta = d.k > 1 ? `<div class="t-paleta su-paleta" role="group">${Array.from({ length: d.k }, (_, i) => `<button type="button" class="t-farba" data-f="${i + 1}"><i style="background:${FARBY[i + 1]}"></i><span>${MENA[d.j][i + 1]}</span></button>`).join('')}</div>` : '';
+    const html = mriezka(d, bunky(d.v, 'su-dane', false), bunky(stav, 'su-moje', true)) + paleta;
     const k = karta(kontajner, { popis: uloha.zadanie, trieda: 't-su', html, hotovo: t.hotovo });
     const tl = k.$$('.su-moje');
-    let zamknute = false;
+    let zamknute = false, vybrana = 1;
+    const farbyTl = k.$$('.t-farba');
+    const oznac = () => farbyTl.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.f) === vybrana)));
+    oznac();
+    k.$('.su-paleta')?.addEventListener('click', (e) => {
+      const b = e.target.closest('.t-farba');
+      if (b) { vybrana = Number(b.dataset.f); oznac(); }
+    });
     const prekresli = (i) => {
       tl[i].style.setProperty('--f', FARBY[stav[i]]);
       tl[i].setAttribute('aria-label', t.pole.replace('{k}', i + 1).replace('{f}', MENA[d.j][stav[i]]));
@@ -78,7 +87,7 @@ export default {
       const b = e.target.closest('.su-moje');
       if (!b || zamknute) return;
       const i = Number(b.dataset.i);
-      stav[i] = (stav[i] + 1) % (d.k + 1);
+      stav[i] = stav[i] === vybrana ? 0 : vybrana;
       tl.forEach((x) => x.classList.remove('su-zle'));
       prekresli(i);
       k.tlacidlo.disabled = !stav.some(Boolean);
@@ -88,15 +97,16 @@ export default {
       zamknute = true; k.tlacidlo.disabled = true;
       priOdpovedi([...stav]);
     });
+    const skryPaletu = () => { if (k.$('.su-paleta')) k.$('.su-paleta').hidden = true; };
     return {
       napoveda(veta, text) {
         riesenie(d).forEach((f, i) => tl[i].classList.toggle('su-zle', f !== stav[i]));
         k.rada(veta, text);
         zamknute = false; k.tlacidlo.disabled = false;
       },
-      spravne(veta) { k.skryHotovo(); tl.forEach((b) => { b.disabled = true; }); k.dobre(veta); },
+      spravne(veta) { k.skryHotovo(); skryPaletu(); tl.forEach((b) => { b.disabled = true; }); k.dobre(veta); },
       ukazOdpoved(_t, vysvetlenie) {
-        k.skryHotovo();
+        k.skryHotovo(); skryPaletu();
         riesenie(d).forEach((f, i) => { stav[i] = f; prekresli(i); tl[i].disabled = true; tl[i].classList.remove('su-zle'); });
         k.riesenie(vysvetlenie);
       },

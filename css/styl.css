@@ -420,3 +420,11 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 .tvary-moznosti.sest .moznost { min-width: 0; min-height: 0; }
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) { .tvary-moznosti.sest .moznost svg { max-width: 110px; } }
 @media (max-width: 600px) { .tvary-moznosti.sest { gap: 8px; } .tvary-moznosti.sest .moznost svg { max-width: 80px; } }
+
+/* Tablet na výšku: aj najťažšie váhy a tvary sa zmestia celé, posledný rad tlačidiel netreba hľadať rolovaním */
+@media (min-width: 601px) and (max-aspect-ratio: 1/1) and (max-height: 1060px) {
+  .vaha { width: min(240px, 21vh); }
+  .tvary-moznosti.sest .moznost svg { max-width: 12vh; }
+  .vahy-rad:has(> :nth-child(4)) { max-width: 520px; }
+  .bludisko { --pole: clamp(16px, min(calc((100vw - 72px) / var(--n)), calc((100vh - 300px) / var(--n))), 56px); }
+}

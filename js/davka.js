@@ -212,14 +212,18 @@ const akoVidi = (typId, u) => (OBRAZ[typId]
 // (nedavne: odtlačok → dátum, opakovanie.js). Keď už videl všetky, príde tá, ktorú videl najdávnejšie.
 function vytvorInu(typId, seed, uroven, kon, videne, nedavne) {
   let prva = null, najstarsia = null;
-  for (let pokus = 0; pokus < 40; pokus++) {
-    const v = vytvorUlohu(typId, pokus ? `${seed}|${pokus}` : seed, uroven, pokus ? { ...kon, k: kon.k + 100 + pokus } : kon);
-    v.kluc = odtlacok(akoVidi(typId, v.uloha));
-    prva ||= v;
-    if (videne.has(v.kluc)) continue;
-    const kedy = nedavne?.get(v.kluc);
-    if (!kedy) return v;
-    if (!najstarsia || kedy < najstarsia.kedy) najstarsia = { v, kedy };
+  // Kto si dáva veľa úloh navyše, minie na svojej úrovni všetky obrázky: potom príde úloha zo susednej (najprv ľahšej).
+  for (const u of [0, -1, 1, -2, 2].map((r) => uroven + r).filter((x) => x >= 1 && x <= 10)) {
+    for (let pokus = 0; pokus < (u === uroven ? 40 : 12); pokus++) {
+      const s = u === uroven ? (pokus ? `${seed}|${pokus}` : seed) : `${seed}|u${u}|${pokus}`;
+      const v = vytvorUlohu(typId, s, u, pokus ? { ...kon, k: kon.k + 100 + pokus } : kon);
+      v.kluc = odtlacok(akoVidi(typId, v.uloha));
+      prva ||= v;
+      if (videne.has(v.kluc)) continue;
+      const kedy = nedavne?.get(v.kluc);
+      if (!kedy) return v;
+      if (!najstarsia || kedy < najstarsia.kedy) najstarsia = { v, kedy };
+    }
   }
   return najstarsia?.v || prva;
 }
@@ -252,15 +256,16 @@ export function poradieExtra(datum, davka = davkaDna(datum), oddych = []) {
 }
 
 export function extraUloha(datum, k, urovne, nedavne = null, davka = davkaDna(datum), oddych = []) {
-  const typy = poradieExtra(datum, davka, oddych);
-  const typId = typy[k % typy.length];
-  const uroven = urovne[typId] ?? 1;
-  if (datum < ZACIATOK_V18) return vytvorUlohu(typId, `${datum}|extra|${k}`, uroven, { den: cisloDna(datum), k: 10 + k });
-  const videne = new Set();
-  davka.forEach((t, i) => { if (t === typId) videne.add(ulohaDna(datum, i, urovne, nedavne, davka).kluc); });
+  const vsetky = poradieExtra(datum, davka, oddych);
+  if (datum < ZACIATOK_V18) return vytvorUlohu(vsetky[k % vsetky.length], `${datum}|extra|${k}`, urovne[vsetky[k % vsetky.length]] ?? 1, { den: cisloDna(datum), k: 10 + k });
+  const dnesne = (typId) => new Set(davka.flatMap((t, i) => (t === typId ? [ulohaDna(datum, i, urovne, nedavne, davka).kluc] : [])));
+  const vytvor = (typId, j, videne) => vytvorInu(typId, `${datum}|extra|${j}`, urovne[typId] ?? 1, kontext(typId, datum, 10 + j), videne, nedavne);
+  // Druh, z ktorého už za posledných 10 dní videl všetko (napr. skladačka má 8 obrázkov), sa medzi úlohami navyše vynechá.
+  const nove = nedavne?.size ? vsetky.filter((t, j) => { const v = dnesne(t), x = vytvor(t, j, v).kluc; return !nedavne.has(x) && !v.has(x); }) : vsetky;
+  const typy = nove.length ? nove : vsetky, typId = typy[k % typy.length], videne = dnesne(typId);
   let vysledok;
   for (let j = k % typy.length; j <= k; j += typy.length) {
-    vysledok = vytvorInu(typId, `${datum}|extra|${j}`, uroven, kontext(typId, datum, 10 + j), videne, nedavne);
+    vysledok = vytvor(typId, j, videne);
     videne.add(vysledok.kluc);
   }
   return vysledok;

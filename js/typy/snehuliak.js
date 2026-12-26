@@ -12,7 +12,10 @@ const o = (w = 2) => `stroke="${C}" stroke-width="${w}" stroke-linejoin="round" 
 const HNEDA = '#8B5E3C';
 const sal = (f) => `<path d="M69 57l9 20-10 3-6-20z" fill="${f}" ${o()}/><path d="M43 51q17 8 34 0l1 8q-18 9-36 0z" fill="${f}" ${o()}/>`;
 const gombiky = (y) => y.map((v) => `<circle cx="60" cy="${v}" r="3.6" fill="${C}"/>`).join('');
-const palciak = (x, y, f, z) => `<g transform="translate(${x} ${y}) scale(${z} 1)"><path d="M-7 8V-3q0-9 7-9t7 9l5-4q4 1 2 6l-7 8v1z" fill="${f}" ${o()}/><rect x="-8" y="7" width="16" height="6" rx="2" fill="#fff" ${o(1.6)}/></g>`;
+// palčiak: prsty hore, manžeta dole; `uhol` ho natočí v smere ruky, `z` = −1 je zrkadlový (palec na druhej strane)
+const palciak = (x, y, f, z, uhol = 0) => `<g transform="translate(${x} ${y}) rotate(${uhol}) scale(${z} 1)"><path d="M-7 8V-3q0-9 7-9t7 9l5-4q4 1 2 6l-7 8v1z" fill="${f}" ${o()}/><rect x="-8" y="7" width="16" height="6" rx="2" fill="#fff" ${o(1.6)}/></g>`;
+/** Obe rukavice navlečené na konce rúk: [x, y, uhol] ľavej ruky, pravá je zrkadlová. Palce smerujú hore. */
+const rukavice = ([x, y, uhol], f) => palciak(x, y, f, 1, -uhol) + palciak(120 - x, y, f, -1, uhol);
 
 // Veci (poradie nemeniť, ide do náhľadu): na jednom mieste (hlava, krk…) môže byť naraz iba jedna.
 // kresba(ruky) v súradniciach postavy 120×150, `rez` = výrez na tlačidlo.
@@ -26,8 +29,8 @@ export const VECI_SN = [
   { miesto: 'telo', rez: '44 60 32 32', kresba: () => gombiky([70, 82]) },
   { miesto: 'telo', rez: '44 60 32 38', kresba: () => gombiky([68, 79, 90]) },
   { miesto: 'boky', rez: '84 6 36 52', kresba: () => `<path d="M102 142V34" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/><path d="M96 36h12l5-26q-11 6-22 0z" fill="#E9B45C" ${o()}/><path d="M98 32l-2-18M102 32V15M106 32l2-18" stroke="#B97A42" stroke-width="1.6"/>` },
-  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#D9534F', kresba: ([l, p]) => palciak(l[0], l[1], '#D9534F', -1) + palciak(p[0], p[1], '#D9534F', 1) },
-  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#3E9D63', kresba: ([l, p]) => palciak(l[0], l[1], '#3E9D63', -1) + palciak(p[0], p[1], '#3E9D63', 1) },
+  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#D9534F', kresba: (r) => rukavice(r, '#D9534F') },
+  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#3E9D63', kresba: (r) => rukavice(r, '#3E9D63') },
 ];
 // [na tlačidle, vo vete „Daj snehuliakovi …“]
 const M = (sk, cs, en, sk4 = sk, cs4 = cs, en4 = en) => ({ sk: [sk, sk4], cs: [cs, cs4], en: [en, en4] });
@@ -88,16 +91,17 @@ const T = {
 // Od apríla do októbra je na dvore strašiak. `den` = poradové číslo dňa od 1. 1. 1970.
 export const jeLeto = (den) => { const m = new Date((Number(den) || 0) * 86400000).getUTCMonth(); return Number.isFinite(m) && m >= 3 && m <= 9; };
 
-const RUKY = [[[13, 50], [106, 50]], [[11, 60], [109, 60]]];
+// kde sú rukavice (ľavá: stred dlane a sklon ruky od zvislice)
+const RUKY = [[12.5, 52.5, 59], [11, 64, 90]];
 const tvar = `<circle cx="54" cy="37" r="2.2" fill="${C}"/><circle cx="66" cy="37" r="2.2" fill="${C}"/>`;
 const TELA = [
   // snehuliak
-  () => `<ellipse cx="60" cy="144" rx="56" ry="6" fill="#D3E5F3"/><path d="M42 70L15 54M22 58l-3-9M78 70l27-16M98 58l3-9" fill="none" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/>
+  (holeRuky) => `<ellipse cx="60" cy="144" rx="56" ry="6" fill="#D3E5F3"/><path d="M42 70L15 54M78 70l27-16${holeRuky ? 'M22 58l-3-9M98 58l3-9' : ''}" fill="none" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/>
     <circle cx="60" cy="113" r="31" fill="#fff" ${o(2.4)}/><circle cx="60" cy="74" r="23" fill="#fff" ${o(2.4)}/><circle cx="60" cy="40" r="16" fill="#fff" ${o(2.4)}/>${tvar}
     ${[[52, 46], [56, 49], [61, 50], [66, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${C}"/>`).join('')}`,
   // strašiak v záhrade
-  () => `<ellipse cx="60" cy="144" rx="56" ry="6" fill="#BFDCA6"/><path d="M60 60v84M12 64h96" stroke="${HNEDA}" stroke-width="6" stroke-linecap="round"/>
-    ${[[8, 60], [6, 66], [10, 70], [112, 60], [114, 66], [110, 70]].map(([x, y]) => `<path d="M${x < 60 ? 18 : 102} 65L${x} ${y}" stroke="#E9B45C" stroke-width="2.4" stroke-linecap="round"/>`).join('')}
+  (holeRuky) => `<ellipse cx="60" cy="144" rx="56" ry="6" fill="#BFDCA6"/><path d="M60 60v84M12 64h96" stroke="${HNEDA}" stroke-width="6" stroke-linecap="round"/>
+    ${(holeRuky ? [[8, 60], [6, 66], [10, 70], [112, 60], [114, 66], [110, 70]] : []).map(([x, y]) => `<path d="M${x < 60 ? 18 : 102} 65L${x} ${y}" stroke="#E9B45C" stroke-width="2.4" stroke-linecap="round"/>`).join('')}
     ${[44, 50, 56, 64, 70, 76].map((x) => `<path d="M${x} 112l${x < 60 ? -3 : 3} 14" stroke="#E9B45C" stroke-width="2.6" stroke-linecap="round"/>`).join('')}
     <path d="M44 55h32l27 3v14l-24 1 3 42H38l3-42-24-1V58z" fill="#CBB9DB" ${o(2.4)}/><circle cx="60" cy="40" r="16" fill="#F3E2B8" ${o(2.4)}/>${tvar}
     <path d="M52 46q8 7 16 0" fill="none" ${o(2)}/>`,
@@ -108,7 +112,7 @@ export function postavaSvg(veci, leto, trieda = 'sn-svg') {
   // poradie kreslenia: metla za rukavicami, šál nad gombíkmi
   const vrstvy = ['boky', 'telo', 'krk', 'nos', 'hlava', 'ruky'];
   const zoradene = [...veci].sort((a, b) => vrstvy.indexOf(VECI_SN[a].miesto) - vrstvy.indexOf(VECI_SN[b].miesto));
-  return `<svg class="t-svg ${trieda}" viewBox="-6 0 132 151" aria-hidden="true">${TELA[leto ? 1 : 0]()}${zoradene.map((i) => VECI_SN[i].kresba(r)).join('')}</svg>`;
+  return `<svg class="t-svg ${trieda}" viewBox="-6 0 132 151" aria-hidden="true">${TELA[leto ? 1 : 0](!veci.some((i) => VECI_SN[i].miesto === 'ruky'))}${zoradene.map((i) => VECI_SN[i].kresba(r)).join('')}</svg>`;
 }
 const ikona = (i) => {
   const v = VECI_SN[i];

@@ -36,6 +36,8 @@ const T = {
 const mod7 = (x) => ((x % 7) + 7) % 7;
 const rovnaky = (a, b) => a[0] === b[0] && a[1] === b[1];
 const otoceny = (a, b) => a[0] === b[1] && a[1] === b[0];
+// Kameň je v rade ešte raz (hoci otočený): správny kameň taký byť nesmie, v skutočnom domine je každý iba raz.
+const vRade = (rad, i) => rad.some((k, x) => x !== i && (rovnaky(k, rad[i]) || otoceny(k, rad[i])));
 const rovnomerne = (cisla) => cisla.every((v, i) => i < 2 || v - cisla[i - 1] === cisla[1] - cisla[0]);
 
 export default {
@@ -51,20 +53,28 @@ export default {
     const polky = () => t.vysPolky.replace('{l}', rad.map((k) => k[0]).join(', ')).replace('{r}', rad.map((k) => k[1]).join(', '));
     if (u <= 2) {
       const pocet = u === 1 ? 3 : 4;
-      const cisla = [rng.cislo(0, 6)];
-      for (let i = 0; i < pocet; i++) cisla.push(rng.cislo(0, 6));
-      rad = Array.from({ length: pocet }, (_, i) => [cisla[i], cisla[i + 1]]);
+      let cisla;
+      do {
+        cisla = Array.from({ length: pocet + 1 }, () => rng.cislo(0, 6));
+        rad = Array.from({ length: pocet }, (_, i) => [cisla[i], cisla[i + 1]]);
+      } while (rad.some((_, i) => vRade(rad, i)));
       chyba = pocet - 1; popis = t.nadvaz; nap = t.napNadvaz; vys = t.vysNadvaz.replace('{x}', cisla[pocet - 1]);
     } else if (u <= 5) {
-      const a = rng.cislo(0, u === 4 ? 2 : 3), b = rng.cislo(3, 6), k = rng.cislo(0, 6);
-      rad = Array.from({ length: 4 }, (_, i) => (u === 3 ? [k, a + i] : u === 4 ? [a + i, a + i + 1] : [a + i, b - i]));
-      chyba = 3; vys = polky();
+      chyba = 3;
+      do {
+        const a = rng.cislo(0, 3), b = rng.cislo(0, 3), k = rng.cislo(0, 6), naopak = rng.cislo(0, 1);
+        rad = Array.from({ length: 4 }, (_, i) => (u === 3 ? [k, a + i] : u === 4 ? [a + i, b + i] : naopak ? [6 - b - i, a + i] : [a + i, 6 - b - i]));
+      } while (vRade(rad, chyba));
+      vys = polky();
     } else if (u <= 9) {
       const kroky = { 6: [1, 1], 7: [2, 1], 8: [1, 2], 9: [2, -1] }[u];
       let a, b;
-      do { a = rng.cislo(0, 6); b = rng.cislo(0, 6); } while (u === 6 && Math.max(a, b) < 4); // nech sa 6 → 0 naozaj stane
-      rad = Array.from({ length: 4 }, (_, i) => [mod7(a + kroky[0] * i), mod7(b + kroky[1] * i)]);
-      chyba = u === 8 ? 2 : 3; nap = u === 6 ? t.napDoNuly : `${t.napRast} ${t.napDoNuly}`; vys = polky();
+      chyba = u === 8 ? 2 : 3;
+      do {
+        a = rng.cislo(0, 6); b = rng.cislo(0, 6);
+        rad = Array.from({ length: 4 }, (_, i) => [mod7(a + kroky[0] * i), mod7(b + kroky[1] * i)]);
+      } while ((u === 6 && Math.max(a, b) < 4) || vRade(rad, chyba)); // nech sa 6 → 0 naozaj stane
+      nap = u === 6 ? t.napDoNuly : `${t.napRast} ${t.napDoNuly}`; vys = polky();
     } else {
       const s = rng.cislo(2, 8);
       do {
@@ -78,7 +88,8 @@ export default {
     const vhodny = (k) => !moznosti.some((m) => rovnaky(m, k) || otoceny(m, k))
       // nadväznosť: skutočný kameň sa dá otočiť, preto zlé možnosti to číslo nemajú vôbec
       && (u > 2 || !k.includes(rad[chyba - 1][1]))
-      && (u !== 10 || k[0] + k[1] !== spravny[0] + spravny[1]);
+      // rad: zlá možnosť nesmie sedieť ani na súčet bodiek, ani byť kameň, ktorý v rade už je (testovanie 26. 12.: 4|4 pri súčte 8)
+      && (u <= 2 || (k[0] + k[1] !== spravny[0] + spravny[1] && !rad.some((r) => rovnaky(r, k) || otoceny(r, k))));
     for (let pokus = 0; moznosti.length < pocetM; pokus++) {
       const blizky = pokus < 40 && u > 2;
       const k = blizky

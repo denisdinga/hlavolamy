@@ -3,22 +3,22 @@
 // Každá váha pridá práve jedno nové ovocie, takže sa dá postupne dopočítať a odpoveď je jednoznačná.
 //
 // Úrovne (a, b = počet jabĺk):
-//  1 🍐 = a🍎, otázka 2 hrušky            6 🍌 = 🍐🍐 + b🍎, otázka 🍌🍐 alebo 🍌🍌
+//  1 🍐 = 2–4 🍎, otázka 2 hrušky         6 🍌 = 🍐🍐 + b🍎, otázka 🍌🍐 alebo 🍌🍌
 //  2 🍐 = a🍎, otázka 2–3 hrušky          7 tri váhy: 🍐 = a🍎, 🍌 = 🍐 + b🍎, 🍊 = 🍌🍐, otázka 🍊
 //  3 🍐 = a🍎, otázka hrušky + jablká     8 tri váhy, otázka 🍊🍌 alebo 🍊🍊
 //  4 dve váhy: 🍌 = 🍐 + b🍎, otázka 🍌    9 🍌 + b🍎 = 🍐🍐 (odčítanie), otázka 🍌🍌 alebo 🍌🍐
-//  5 dve váhy, otázka 🍌🍐 alebo 🍌🍌      10 tri váhy s odčítaním, otázka 🍊🍊
+//  5 dve váhy, otázka 🍌🍐 alebo 🍌🍌      10 tri váhy s odčítaním, otázka 🍊🍊 a k tomu nič, 🍐 alebo 🍌
 // Na miske je najviac 4 kúsky ovocia.
 
 import { zobrazCiselnuUlohu, POLICKO } from '../klavesnica.js';
 
 const JABLKO = '🍎';
-const OVOCIE = ['🍐', '🍌', '🍊', '🍋', '🍑'];
+const OVOCIE = ['🍐', '🍌', '🍊', '🍋', '🍑', '🍍', '🍉'];
 const krat = (n, x) => Array(n).fill(x);
 
 function navrh(rng, u) {
   // indexy: 0 = jablko, 1 = A, 2 = C, 3 = D
-  const a = u >= 9 ? rng.cislo(3, 4) : u === 2 || u === 3 ? rng.cislo(2, 4) : rng.cislo(2, 3);
+  const a = u >= 9 ? rng.cislo(3, 4) : u <= 3 ? rng.cislo(2, 4) : rng.cislo(2, 3);
   const b = rng.cislo(1, 2);
   const A = [[1], krat(a, 0)];
   switch (u) {
@@ -31,7 +31,7 @@ function navrh(rng, u) {
     case 7: return { vahy: [A, [[2], [1, ...krat(b, 0)]], [[3], [2, 1]]], ciel: [3] };
     case 8: return { vahy: [A, [[2], [1, ...krat(b, 0)]], [[3], [2, 1]]], ciel: rng.vyber([[3, 2], [3, 3]]) };
     case 9: return { vahy: [A, [[2, ...krat(b, 0)], [1, 1]]], ciel: rng.vyber([[2, 2], [2, 1]]) };
-    default: return { vahy: [A, [[2, ...krat(b, 0)], [1, 1]], [[3, 2], [1, 1, 1]]], ciel: [3, 3] };
+    default: return { vahy: [A, [[2, ...krat(b, 0)], [1, 1]], [[3, 2], [1, 1, 1]]], ciel: rng.vyber([[3, 3], [3, 3, 1], [3, 3, 2]]) };
   }
 }
 
