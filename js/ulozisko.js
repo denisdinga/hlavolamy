@@ -2,7 +2,7 @@
 // Odoslanie zlyhá ticho; neodoslané výsledky sa skúsia znova pri ďalšom otvorení.
 import { BACKEND_URL, VERZIA } from './nastavenia.js';
 import { ZACIATOCNE_UROVNE, KOLOTOC } from './davka.js';
-import { nedavneUlohy, pridajVidenu } from './opakovanie.js';
+import { nedavneUlohy, pridajVidenu, spojVidene } from './opakovanie.js';
 
 // Dvaja na jednom zariadení: deň, úrovne a videné úlohy má každý svoje. Spoločná je iba fronta výsledkov, v nej je hráč zapísaný.
 const K = { hrac: 'hl.hrac', fronta: 'hl.fronta' };
@@ -33,14 +33,18 @@ export function dnes() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Parametre z odkazu v e-maile: h=hráč, k=kľúč, o=oslovenie, d=dátum úrovní, u=úrovne (typ:číslo,…),
+export const denPred = (d) => new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+
+// Parametre z odkazu v e-maile: h=hráč, k=kľúč, r=jeho vlastný kľúč na čítanie (nacitajDen), o=oslovenie, d=dátum úrovní, u=úrovne (typ:číslo,…),
 // n=úrovne typov z kolotoča skrátene (jedna číslica na typ v poradí KOLOTOC, 0 = úroveň 10), x=typy, ktoré si oddychujú
 export function nacitajZOdkazu() {
   const p = new URLSearchParams(location.search);
   const hrac = citaj(K.hrac, { h: 'h1', k: '', o: 'dedko' });
   presunStare(hrac.h);
+  if (p.get('h') && p.get('h').slice(0, 40) !== hrac.h) hrac.r = ''; // vlastný kľúč patrí jednému hráčovi
   if (p.get('h')) hrac.h = p.get('h').slice(0, 40);
   if (p.get('k')) hrac.k = p.get('k').slice(0, 80);
+  if (p.get('r')) hrac.r = p.get('r').slice(0, 40);
   if (p.get('o')) hrac.o = p.get('o').slice(0, 30);
   zapis(K.hrac, hrac);
   kto = hrac.h;
@@ -66,14 +70,42 @@ export function nacitajZOdkazu() {
   return { hrac, urovne, oddych: Array.isArray(urovne._oddych) ? urovne._oddych : [] };
 }
 
-export function stavDna(datum) {
-  const s = citaj(moj('den'), null);
-  return s && s.datum === datum ? s : { datum, hotove: [], extra: 0 };
+/** Postup v deň `datum`. Včerajšok sa odkladá bokom, aby sa dal do polnoci dokončiť: dnešok by ho inak prepísal. */
+export function stavDna(datum, dnesok = datum) {
+  const s = citaj(moj('den'), null), v = citaj(moj('vcera'), null);
+  // čo sa medzitým dokončilo zo včera, je novšie a neprepíše sa
+  if (s?.datum === denPred(dnesok) && !(v?.datum === s.datum && v.hotove.length >= s.hotove.length)) zapis(moj('vcera'), s);
+  const moje = datum === dnesok ? s : citaj(moj('vcera'), null);
+  return moje?.datum === datum ? moje : { datum, hotove: [], extra: 0 };
 }
-export const ulozStavDna = (s) => zapis(moj('den'), s);
+export const ulozStavDna = (s, vcerajsi = false) => zapis(moj(vcerajsi ? 'vcera' : 'den'), s);
 
-// Úlohy z posledných dní (iba odtlačky), aby sa tá istá nezopakovala.
-export const nedavne = (datum) => nedavneUlohy(citaj(moj('videne'), {}), datum);
+/** K postupu na tomto zariadení doplní, čo je hotové na inom. Vráti true, keď niečo pribudlo. */
+export function doplnHotove(stav, zoznam) {
+  const znak = (x) => `${x.extra ? 1 : 0}|${x.poradie}`, mam = new Set(stav.hotove.map(znak)), predtym = mam.size;
+  for (const x of zoznam || []) {
+    if (mam.has(znak(x))) continue;
+    mam.add(znak(x));
+    stav.hotove.push({ poradie: x.poradie, vysledok: x.vysledok, extra: Boolean(x.extra) });
+  }
+  stav.extra = Math.max(stav.extra || 0, stav.hotove.filter((x) => x.extra).length);
+  return mam.size > predtym;
+}
+
+/** Čo je dnes a včera hotové a čo človek videl za 10 dní na hociktorom zariadení. Bez kľúča v odkaze, bez siete a pri chybe null. */
+export async function nacitajDen({ h, r }, den) {
+  if (!BACKEND_URL || !r) return null;
+  const stop = new AbortController(), casovac = setTimeout(() => stop.abort(), 20_000);
+  try {
+    const odpoved = await fetch(`${BACKEND_URL}?${new URLSearchParams({ akcia: 'den', h, r, d: den })}`, { signal: stop.signal, cache: 'no-store' });
+    const data = await odpoved.json();
+    return data.den === den && Array.isArray(data.hotove) ? data : null;
+  } catch { return null; } finally { clearTimeout(casovac); }
+}
+
+// Úlohy z posledných dní (iba odtlačky), aby sa tá istá nezopakovala. `dokedy`: pri dokončovaní včerajška platia aj dnešné.
+// zoServera = čo človek videl na iných zariadeniach (nacitajDen → videne).
+export const nedavne = (datum, dokedy = datum, zoServera = null) => nedavneUlohy(spojVidene(citaj(moj('videne'), {}), zoServera, datum, dokedy), datum, dokedy);
 export const zapamatajUlohu = (datum, kluc) => { if (kluc) zapis(moj('videne'), pridajVidenu(citaj(moj('videne'), {}), datum, kluc)); };
 
 export function pridajDoFronty(zaznam) {

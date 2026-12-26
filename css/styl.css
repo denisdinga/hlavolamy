@@ -74,6 +74,10 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 .tl-druhotne { background: var(--list); color: var(--atrament); border: 3px solid var(--atrament); }
 .tl-druhotne:active { background: var(--mriezka); }
 .tl:disabled { opacity: .5; cursor: default; }
+.zaver .tl + .tl { margin-top: 20px; }
+/* „Včerajšie úlohy“ môžu pribudnúť až po odpovedi servera: obal bez výšky, aby sa hlavné tlačidlo pri tom nepohlo pod prstom */
+.pod-hlavnym { height: 0; }
+.pod-hlavnym .tl { margin-top: 20px; }
 
 .dalej-obal { display: flex; justify-content: flex-end; margin-top: 20px; min-height: 76px; }
 
@@ -305,6 +309,8 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .dalej-obal { margin-top: 8px; min-height: 0; }
   .dalej-obal .tl { width: 100%; }
   .obrazovka.uvod, .obrazovka.zaver { min-height: 55vh; }
+  .zaver .tl + .tl, .pod-hlavnym .tl { margin-top: 14px; }
+  #iny-den { padding: 0 14px; } /* „Včerajšie úlohy (ešte 11)“ v jednom riadku aj na 360 px */
   h1 { font-size: 34px; margin-bottom: 12px; } .veta { font-size: 20px; margin-bottom: 24px; }
   .pyramida { font-size: 17px; gap: 3px; } .pyr-riadok { gap: 3px; }
   .tehla, .tehla .odpoved { min-width: 2.3em; height: 1.6em; }
