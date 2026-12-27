@@ -42,8 +42,8 @@ const KRESBY_S = [
     + [26, 41, 56, 71].map((y) => ciara(`M18 ${y} L102 ${y}`, '#8A8F9C', 2)).join('')
     + [[26, [25, 36, 47, 58, 91], '#D9534F'], [41, [25, 36, 80, 91], '#3B6E9E'], [56, [25, 36, 47, 58, 69, 91], '#E9B45C'], [71, [25, 69, 80, 91], '#3E9D63']]
       .map(([y, xs, f]) => xs.map((x) => kruh(x, y, 5.4, f)).join('')).join(''),
-  // 6 kosa
-  () => ciara('M42 96 L86 14', tmave, 6) + ciara('M54 72 L40 66', tmave, 5) + ciara('M70 44 L57 36', tmave, 5)
+  // 6 kosa (jedna rúčka)
+  () => ciara('M42 96 L86 14', tmave, 6) + ciara('M62 59 L48 51.5', tmave, 5) + ciara('M45 57 L51 46', tmave, 6)
     + cesta('M85 14 Q48 -2 10 30 Q44 16 82 24Z', kov) + obd(80, 12, 10, 10, '#4A4F5E'),
   // 7 gramofón
   () => obd(16, 70, 68, 24, tmave, 3) + obd(24, 80, 26, 6, svetle) + `<ellipse cx="46" cy="68" rx="30" ry="7" fill="#2B1F33"/><ellipse cx="46" cy="68" rx="9" ry="2.4" fill="#D9534F"/>`

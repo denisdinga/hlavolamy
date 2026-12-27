@@ -75,10 +75,11 @@ svg.hk { width: clamp(52px, 11vw, 84px); height: auto; }
 .su { display: grid; gap: 4px; width: 100%; margin: 6px auto; }
 .su-v { grid-template-columns: repeat(var(--c), minmax(0, 1fr)) 6px repeat(var(--c), minmax(0, 1fr)); max-width: calc(var(--c) * 112px + 30px); }
 .su-h { grid-template-columns: repeat(var(--c), minmax(0, 1fr)); max-width: calc(var(--c) * 68px); }
-.su-os { display: block; background: var(--modra); border-radius: 3px; }
+.su { --su-ciara: #1F78C8; } /* modrá: nekryje sa s oranžovou, fialovou ani zelenou výplňou */
+.su-os { display: block; background: var(--su-ciara); border-radius: 3px; }
 .su-h .su-os { grid-column: 1 / -1; height: 6px; }
 .su-b { display: block; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; background: var(--f); border: 2px solid var(--okraj); border-radius: 6px; }
-button.su-moje { cursor: pointer; border: 3px dashed var(--modra); }
+button.su-moje { cursor: pointer; border: 3px dashed var(--su-ciara); background-clip: padding-box; } /* čiarky sú mimo výplne */
 .su-zle { outline: 4px solid #D9534F; outline-offset: -4px; }
 
 /* Vzor */
@@ -131,32 +132,47 @@ svg.vm-svg, svg.md-svg, svg.vm-maly { display: block; width: 100%; height: auto;
 .t-farba i { width: 40px; height: 40px; border: 2px solid #2B1F33; border-radius: 50%; }
 .t-farba[aria-pressed="true"] { border: 5px solid var(--modra); background: var(--jantar-svetly); }
 
-/* Spoj bodky */
+/* Spoj bodky: číslo je v krúžku, na ktorý sa ťuká; spojená bodka sa zmenší a hotový obrázok sa vyfarbí */
 .bd-obal { width: 100%; max-width: 520px; }
-svg.bd-svg { display: block; width: 100%; height: auto; aspect-ratio: 1; max-height: 56vh; background: #FFFDF8; border: 2px solid var(--okraj); border-radius: 16px; touch-action: manipulation; }
-.bd-ciara { fill: none; stroke: #4A2C5A; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
-.bd-cely .bd-ciara { fill: #F9D9B5; }
+svg.bd-svg { display: block; width: 100%; height: auto; aspect-ratio: 1; max-height: 56vh; background: #FFFDF8; border: 2px solid var(--okraj); border-radius: 16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bd-ciara { fill: none; stroke: var(--modra); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.bd-tah { display: none; stroke: #E8894A; stroke-width: 1.6; stroke-linecap: round; }
+.bd-taha .bd-tah { display: inline; }
 .bd-b { cursor: pointer; }
-.bd-kruh { fill: #2B1F33; }
-.bd-b text { fill: #2B1F33; stroke: #FFFDF8; stroke-width: 1.3px; paint-order: stroke; font-size: 5.6px; font-weight: 800; text-anchor: middle; }
+.bd-kruh { fill: #fff; stroke: var(--modra); stroke-width: .9; }
+.bd-b text { fill: var(--atrament); font-weight: 800; text-anchor: middle; }
 .bd-b:focus-visible { outline: none; }
-.bd-b:focus-visible .bd-kruh { fill: #E8894A; r: 3px; }
-.bd-hotova .bd-kruh { fill: #3E9D63; }
-.bd-hotova text { opacity: .45; }
-.bd-dalsia .bd-kruh { fill: #E8894A; r: 3.6px; }
-.bd-dalsia text { fill: #B35A1F; font-size: 7px; }
-.bd-zle .bd-kruh { fill: #D9534F; r: 3px; }
+.bd-b:focus-visible .bd-kruh { stroke: #E8894A; stroke-width: 2.2; }
+.bd-hotova { cursor: default; }
+.bd-hotova .bd-kruh { fill: #3E9D63; stroke: none; }
+.bd-hotova text { display: none; }
+.bd-dalsia .bd-kruh { fill: #FFD9B3; stroke: #D9702B; stroke-width: 2.2; }
+.bd-zle .bd-kruh { fill: #F9D5D1; stroke: #C0392B; stroke-width: 1.8; }
+.bd-cely :is(.bd-b, .bd-ciara, .bd-tah) { display: none; }
 
-/* Skladačka */
-.sk-vzor { display: flex; justify-content: center; margin-bottom: 4px; }
-svg.sk-maly { width: clamp(112px, 24vw, 170px); height: auto; border: 2px solid var(--okraj); border-radius: 10px; }
-.sk-plocha { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px; width: 100%; max-width: 460px; aspect-ratio: 1; margin: 6px auto; }
-.sk-d { position: relative; min-width: 0; min-height: 0; padding: 0; border: 3px solid var(--okraj); border-radius: 8px; overflow: hidden; background: #fff; cursor: pointer; }
-.sk-d svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sk-vybrany { border: 6px solid #E8894A; transform: scale(1.05); z-index: 2; }
-.sk-ok { border-color: #3E9D63; }
-.sk-cela { gap: 0; }
-.sk-cela .sk-d { border: 0; border-radius: 0; cursor: default; }
+/* Skladačka: vzor je fotka v paneli s nápisom, skladá sa až pod ním. Dieliky ležia tesne pri sebe, delí ich iba čiara (.sk-ciary). */
+.sk-vzor { display: flex; align-items: center; justify-content: space-between; gap: 10px 22px; box-sizing: border-box; max-width: 100%; margin: 4px 0 18px; padding: 10px 14px 10px 18px; border-radius: 16px; background: var(--mriezka); text-align: left; }
+.sk-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 22px; line-height: 1.25; }
+.sk-text strong { font-size: 24px; }
+.sk-text .tl { min-width: 0; margin-top: 6px; padding: 0 20px; font-size: inherit; white-space: nowrap; }
+.sk-foto { position: relative; flex: none; }
+svg.sk-maly { display: block; width: clamp(96px, 20vw, 150px); height: auto; border: 5px solid #fff; border-radius: 4px; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
+.sk-skryty svg.sk-maly { visibility: hidden; }
+.sk-skryty .sk-foto::before { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; border: 3px dashed var(--okraj); border-radius: 8px; font-size: 44px; font-weight: 800; }
+.sk-hotovo { justify-content: center; text-align: center; text-wrap: balance; }
+.sk-hotovo .spatna-vazba.spatna-vazba { align-self: center; min-height: 0; margin: 0; }
+.sk-plocha { --sk-ram: var(--modra); position: relative; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); width: 100%; max-width: 460px; aspect-ratio: 1; margin: 6px auto; border-radius: 1px; box-shadow: 0 0 0 4px var(--sk-ram); }
+.sk-d { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.sk-d svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sk-d:focus-visible { z-index: 2; }
+.sk-vybrany { z-index: 3; transform: scale(1.05); box-shadow: 0 0 0 5px #E8894A, 0 8px 22px rgb(0 0 0 / .45); }
+svg.sk-ciary { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sk-ciary path { fill: none; stroke-linecap: square; }
+.sk-svy { stroke: #fff; stroke-width: 1.6; }
+.sk-dobre { stroke: #3E9D63; stroke-width: 3.4; }
+.sk-cela { --sk-ram: #3E9D63; }
+.sk-cela .sk-ciary { display: none; }
+.sk-cela .sk-d { cursor: default; }
 
 /* Osemsmerovka */
 .os-tema { margin: 0 0 4px; font-size: 22px; }
@@ -363,7 +379,8 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .sn-b { min-height: 72px; padding: 4px 2px; font-size: 14px; }
   svg.sn-ikona { height: 34px; }
   .sn-obr { width: min(168px, 42vw); }
-  .t-ob .t-list { padding-left: 10px; padding-right: 10px; } /* cesta čo najväčšia, prst je širší ako myš */
+  :is(.t-ob, .t-bd, .t-sk) .t-list { padding-left: 10px; padding-right: 10px; } /* plocha čo najväčšia, prst je širší ako myš */
+  .sk-vzor { width: 100%; gap: 10px 12px; padding: 8px 10px 8px 14px; margin-bottom: 14px; }
 }
 
 /* ================= Veľké písmo a dotyk: tablet a počítač =================
@@ -404,7 +421,10 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   svg.vm-svg, svg.md-svg, svg.vm-maly { max-height: 38vh; }
   svg.kt-vaza { max-height: 27vh; }
   svg.sn-svg, svg.sn-maly { max-height: 25vh; }
-  .sk-vzor svg.sk-maly { width: 140px; }
+  svg.sk-maly { width: 140px; }
+  .bd-obal { max-width: min(690px, 58vh); }
+  svg.bd-svg { max-height: none; }
+  .sk-plocha { max-width: min(600px, 48vh); }
   svg.so-obr { max-height: 27vh; }
   /* osemsmerovka: „Pomôž mi“ vedľa odpovede appky, téma vedľa slov */
   .t-os > .t-list { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 20px; }
@@ -546,6 +566,16 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .t-kt .t-list { grid-template-columns: 1.45fr 1fr; column-gap: 8px; }
   .t-kt .t-list > .t-pomoc .tl { padding: 0 6px; font-size: 18px; letter-spacing: -.01em; }
 
+  /* Spoj bodky a Skladačka: plocha čo najväčšia, ale tak, aby bolo po dokončení naraz vidno obrázok, vetu aj „Ďalej“ */
+  :is(.t-bd, .t-sk) .spatna-vazba:empty { min-height: 0; margin: 0; }
+  svg.bd-svg { max-height: max(250px, calc(100 * var(--v) - 270px)); }
+  .t-sk { --sk-foto: clamp(78px, calc(13 * var(--v)), 116px); }
+  .sk-vzor { margin-bottom: 12px; font-size: 20px; }
+  .sk-text { font-size: 20px; } .sk-text strong { font-size: 22px; }
+  .sk-text .tl { min-height: 58px; padding: 0 14px; }
+  svg.sk-maly { width: var(--sk-foto); }
+  .sk-plocha { max-width: max(240px, calc(100 * var(--v) - 262px - var(--sk-foto))); margin: 4px auto; }
+
   /* Nezmestí sa celá? js/telefon.js pridá „tesne“ a povie, aký vysoký smie byť obrázok (--vyska) alebo o koľko px
      majú byť riadky spolu nižšie (--menej). max() = pod túto veľkosť nejde, radšej sa stránka trochu posunie. */
   .tesne .kl, .tesne .klavesnica-ops .kl-op, .tesne .moznost-text { min-height: 64px; }
@@ -583,4 +613,5 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .t-paleta { gap: 5px; }
   .sn-b, .tesny-text .sn-b { min-height: 62px; font-size: 15px; } .pc-b .mp-meno, .tesny-text .pc-b .mp-meno { font-size: 15px; }
   .kt-kvet { min-height: 52px; } svg.kv { height: 40px; }
+  .sk-vzor { gap: 8px; padding: 8px 8px 8px 10px; } .sk-text .tl { padding: 0 9px; }
 }
