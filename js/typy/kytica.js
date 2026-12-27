@@ -193,10 +193,10 @@ export default {
       zamknute = true; kresli();
       priOdpovedi([...vaza]);
     });
-    const hotove = () => { k.skryHotovo(); spat.parentElement.hidden = true; k.$$('.kt-kvet').forEach((x) => { x.disabled = true; }); };
+    const hotove = () => { k.skryHotovo(); k.zhasni(spat.parentElement); k.$$('.kt-kvet').forEach((x) => { x.disabled = true; }); };
     return {
-      napoveda(veta, text) {
-        k.rada(veta, `${text ? `${text} ` : ''}${t.mas.replace('{z}', popisVazy() || t.prazdna)}`);
+      napoveda(veta) {
+        k.rada(veta, t.mas.replace('{z}', popisVazy() || t.prazdna)); // stačí povedať, čo je vo váze, zvyšok je v zadaní
         zamknute = false; kresli();
       },
       spravne(veta) { hotove(); k.dobre(volne ? t.pekne : veta); },
@@ -206,6 +206,12 @@ export default {
         kresli(); hotove(); k.riesenie(vysvetlenie);
       },
     };
+  },
+
+  /** Najdlhšia rada, aká môže prísť po omyle (hlavny.js jej drží miesto): vo váze môže byť z každého druhu niečo. */
+  rada({ data: { ponuka, pocty, j } }) {
+    if (!pocty) return ''; // voľná kytica je vždy správna
+    return T[j].mas.replace('{z}', zoznam(j, Array.from({ length: DRUHOV }, (_, d) => (ponuka.includes(d) ? 3 : 0))));
   },
 
   popisOdpovede(vstup, uloha) {

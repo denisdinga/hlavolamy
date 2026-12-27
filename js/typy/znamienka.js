@@ -47,7 +47,10 @@ export function vsetkyKombinacie(k) {
   return out;
 }
 
+const riesenie = (vysvetlenie) => `Správne je <strong>${vysvetlenie}</strong>`;
+
 export default {
+  riesenie: (uloha) => riesenie(uloha.vysvetlenie), // iná veta s riešením než pri ostatných číselných úlohách, hlavny.js pre ňu drží miesto
   id: 'znamienka',
   nazov: 'Doplň znamienka',
   urovne: 10,
@@ -139,7 +142,7 @@ export default {
       ukazOdpoved(spravna, vysvetlenie) {
         ops = uloha.odpoved.split(''); zamknute = true; prekresli();
         slotyEl.forEach(s => s.classList.add('ukazana'));
-        vazba.className = 'spatna-vazba ukazana'; vazba.innerHTML = `Správne je <strong>${vysvetlenie}</strong>`;
+        vazba.className = 'spatna-vazba ukazana'; vazba.innerHTML = riesenie(vysvetlenie);
       },
     };
   },

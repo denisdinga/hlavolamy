@@ -176,7 +176,7 @@ export default {
       zamknute = true; k.tlacidlo.disabled = true;
       priOdpovedi([...farby]);
     });
-    const hotove = () => { k.skryHotovo(); k.$('.t-paleta').hidden = true; obr.querySelectorAll('[tabindex]').forEach((x) => x.removeAttribute('tabindex')); };
+    const hotove = () => { k.skryHotovo(); k.zhasni(k.$('.t-paleta')); obr.querySelectorAll('[tabindex]').forEach((x) => x.removeAttribute('tabindex')); };
     return {
       napoveda(veta, text) {
         const ciel = uloha.odpoved.split(',').map(Number);

@@ -3,6 +3,8 @@ import { davkaDna, ulohaDna, extraUloha, TYPY } from './davka.js';
 import { dnes, denPred, nacitajZOdkazu, stavDna, ulozStavDna, doplnHotove, nacitajDen, pridajDoFronty, odosli, nedavne, zapamatajUlohu } from './ulozisko.js';
 import { formatuj } from './rng.js';
 import { strazTelefon } from './telefon.js';
+import { pridajSpodok, ukazDalej } from './spodok.js';
+import { vetaRiesenia } from './klavesnica.js';
 
 const obsah = document.getElementById('obsah');
 const bodky = document.getElementById('bodky');
@@ -216,10 +218,8 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     pridajDoFronty(zaznam);
     odosli(hrac.k);
     if (!extra) kresliBodky(-1);
-    dalej.hidden = false;
-    dalej.textContent = extra ? 'Späť' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej';
-    dalej.focus({ preventScroll: true });
-    dalej.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    plocha.classList.add('dorieseno'); // na telefóne sa schová číselná klávesnica, na jej mieste je „Ďalej“
+    ukazDalej(dalej, extra ? 'Späť' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej');
   };
 
   dalej.addEventListener('click', () => (extra ? zaver() : dalsia()));
@@ -244,8 +244,15 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     ovladanie.ukazOdpoved(uloha.odpovedText ?? formatuj(uloha.odpoved), uloha.vysvetlenie);
     ukonci('ukazane');
   });
-  // obrázkové úlohy: „Ďalej“ patrí do karty, na miesto „Hotovo“
-  plocha.querySelector('.t-list, .m-list')?.append(dalej.parentElement);
+  // Miesto na vetu a na „Ďalej“ od začiatku, aby po poslednom ťuknutí nič neposkočilo (js/spodok.js). V obrázkových úlohách a na telefóne
+  // je „Ďalej“ v karte pod vetou, na mieste „Hotovo“, na počítači a tablete na šírku vedľa vety, pri číslach a v bludisku pod klávesnicou alebo pod tlačidlami.
+  plocha.querySelector('.ciselna, .bludisko-obal')?.append(dalej.parentElement);
+  const vys = uloha.vysvetlenie || '', nap = typ.rada ? typ.rada(uloha) : uloha.napoveda;
+  pridajSpodok(plocha, dalej.parentElement, {
+    riadok: '<strong>Správne, teraz to sedí.</strong>',
+    rada: typ.vysledok ? typ.rada?.(uloha) && `<strong>${typ.rada(uloha)}</strong>` : `<strong>Skúsme ešte raz.</strong>${nap ? `<br>${nap}` : ''}`,
+    koniec: [plocha.querySelector('.ciselna') ? typ.riesenie?.(uloha) ?? vetaRiesenia(uloha.odpovedText ?? formatuj(uloha.odpoved), vys) : typ.vysledok || plocha.querySelector('.tvary') ? `<strong>Správne.</strong>${vys ? `<br>${vys}` : ''}` : vys],
+  }, () => !!plocha.querySelector('.t-list, .m-list'));
   strazTelefon(plocha, () => ukoncena);
 }
 

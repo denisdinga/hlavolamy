@@ -202,7 +202,7 @@ const OBRAZ = {
   sumernost: (d) => [d.os, d.v], prislovia: (d) => d.index, vymalovanka: (d) => d.o, stol: (d) => [d.poradie, d.obsah],
   kytica: (d) => d.vzor, mandala: () => '',
   skladacka: (d) => d.o, bodky: (d) => d.s, triedenie: (d) => d.skupiny, dvojice: (d) => [...d.lave].sort(), pocasie: (d) => d.s,
-  starodavne: (d) => d.v, obkresli: (d) => d.u, snehuliak: (d) => d.ciel,
+  starodavne: (d) => d.v, obkresli: (d) => [d.t, d.veci[d.h]], snehuliak: (d) => d.ciel,
 };
 const akoVidi = (typId, u) => (OBRAZ[typId]
   ? `${typId}|${u.zadanie}|${JSON.stringify(OBRAZ[typId](u.data))}${typId === 'mandala' ? `|${u.odpoved}` : ''}`

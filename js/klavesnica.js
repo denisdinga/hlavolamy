@@ -1,11 +1,14 @@
 // Spoločné zobrazenie pre číselné úlohy: zadanie + políčko odpovede + veľká klávesnica.
 // Používajú ho všetky typy, kde sa odpoveď píše (príklady, postupnosti, pamäť, pyramída, každodenné počty).
-// Voľby: maxZnakov (predvolene 6), extra: ',' alebo ':' (kláves pre eurá / čas).
+// Voľby: maxZnakov (predvolene 6), extra: ',' alebo ':' (kláves pre eurá / čas), sirka: na koľko znakov je políčko široké.
 
 // Znamienko nikdy na konci riadku bez čísla („+ ⏎ 8“): spojí „+ 8“ a „= 83“ nezlomiteľnou medzerou.
-const nezalamuj = (t) => String(t).replace(/([+−×÷=?]) (?=[\d?−])/g, '$1 ').replace(/(\d) (?=[+−×÷=])/g, '$1 ');
+export const nezalamuj = (t) => String(t).replace(/([+−×÷=?]) (?=[\d?−])/g, '$1 ').replace(/(\d) (?=[+−×÷=])/g, '$1 ');
 
-export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 6, extra = null }, priOdpovedi) {
+/** Veta s riešením. Volá ju aj hlavny.js, aby pre ňu bolo miesto od začiatku. */
+export const vetaRiesenia = (spravna, vysvetlenie) => `Správna odpoveď je <strong>${spravna}</strong>.<br>${nezalamuj(vysvetlenie)}`;
+
+export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 6, extra = null, sirka = extra ? 5 : Math.min(maxZnakov, 4) }, priOdpovedi) {
   kontajner.innerHTML = `
     <div class="ciselna">
       <div class="list">
@@ -29,6 +32,8 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
   const odpoved = kontajner.querySelector('.odpoved');
   const hotovo = kontajner.querySelector('[data-a="hotovo"]');
   const vazba = kontajner.querySelector('.spatna-vazba');
+  // Políčko je od začiatku široké na najdlhšiu možnú odpoveď (css: --zn): pri písaní sa nič neposúva a šírka nič neprezradí.
+  odpoved.style.setProperty('--zn', sirka >= 4 && !extra ? sirka + 0.3 : sirka); // aj s medzerou medzi tisícmi (3 072)
   let text = '';
   let zamknute = false;
 
@@ -71,7 +76,7 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
     // Kto píše číslice na klávesnici, už nevyberá Tabom: Enter potom potvrdí odpoveď.
     if ((/^\d$/.test(e.key) || e.key === 'Backspace') && klavesy.contains(document.activeElement)) document.activeElement.blur();
     if (/^\d$/.test(e.key)) stlac(e.key);
-    else if (extra && (e.key === extra || (extra === ',' && e.key === '.'))) stlac(extra);
+    else if (extra && (e.key === extra || (extra === ',' ? e.key === '.' : extra === ':' && '.,;'.includes(e.key)))) stlac(extra); // 16.45 = 16:45
     else if (e.key === 'Backspace') stlac('zmaz');
     // Enter na tlačidle vybranom klávesnicou (Tab) stlačí iba to tlačidlo, inak by sa za číslicou hneď odoslala odpoveď.
     else if (e.key === 'Enter') { if (!e.target.closest?.('button')) stlac('hotovo'); }
@@ -105,7 +110,7 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
       odpoved.textContent = spravna;
       odpoved.classList.add('ukazana');
       vazba.className = 'spatna-vazba ukazana';
-      vazba.innerHTML = `Správna odpoveď je <strong>${spravna}</strong>.<br>${nezalamuj(vysvetlenie)}`;
+      vazba.innerHTML = vetaRiesenia(spravna, vysvetlenie);
     },
   };
 }

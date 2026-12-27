@@ -57,11 +57,11 @@ const JAZYK_I = { sk: 0, cs: 1, en: 2 };
 const FARBY = ['#8F3A1F', '#1F5C38', '#1F4E86', '#57307A']; // biely nápis na nich má kontrast aspoň 7 : 1
 
 const T = {
-  sk: { popis: 'Roztrieď veci do košíkov.', kam: 'Kam to patrí?', nap: 'Pozri si názvy košíkov. Po dvoch omyloch sa správny košík zvýrazní.',
+  sk: { popis: 'Roztrieď veci do košíkov. Ťukni na košík, kam vec patrí.', kam: 'Kam to patrí?', sem: 'Ťukni sem', nap: 'Pozri si názvy košíkov. Po dvoch omyloch sa správny košík zvýrazní.',
     vys: 'Všetko je v správnych košíkoch.', bezChyby: 'bez chyby', chyby: 'omylov: {n}', kosik: 'košík' },
-  cs: { popis: 'Roztřiď věci do košíků.', kam: 'Kam to patří?', nap: 'Podívej se na názvy košíků. Po dvou omylech se správný košík zvýrazní.',
+  cs: { popis: 'Roztřiď věci do košíků. Ťukni na košík, kam věc patří.', kam: 'Kam to patří?', sem: 'Ťukni sem', nap: 'Podívej se na názvy košíků. Po dvou omylech se správný košík zvýrazní.',
     vys: 'Všechno je ve správných košících.', bezChyby: 'bez chyby', chyby: 'omylů: {n}', kosik: 'košík' },
-  en: { popis: 'Sort the things into the baskets.', kam: 'Where does it go?', nap: 'Look at the names of the baskets. After two slips the right one lights up.',
+  en: { popis: 'Sort the things into the baskets. Tap the basket where each one belongs.', kam: 'Where does it go?', sem: 'Tap here', nap: 'Look at the names of the baskets. After two slips the right one lights up.',
     vys: 'Everything is in the right basket.', bezChyby: 'no mistakes', chyby: 'slips: {n}', kosik: 'basket' },
 };
 
@@ -69,7 +69,7 @@ const T = {
 const delenie = (spolu, k) => Array.from({ length: k }, (_, i) => Math.floor(spolu / k) + (i < spolu % k ? 1 : 0));
 
 const kosikHtml = (g, veci, j, i) => `<span class="tr-meno">${SKUPINY[g][JAZYK_I[j]]}</span>
-  <span class="tr-veci">${veci.map((v) => `<span class="t-emoji" aria-label="${nazov(v, j)}">${emoji(v)}</span>`).join('')}</span>`;
+  <span class="tr-veci">${veci.map((v) => `<span class="t-emoji" aria-label="${nazov(v, j)}">${emoji(v)}</span>`).join('') || `<span class="tr-sem">${T[j].sem}</span>`}</span>`;
 
 export default {
   id: 'triedenie',
@@ -105,11 +105,11 @@ export default {
     const { skupiny, veci, j } = uloha.data;
     const t = T[j];
     const k = karta(kontajner, {
-      popis: uloha.zadanie, trieda: 't-tr',
+      popis: uloha.zadanie, trieda: 't-tr', veta: 'inde',
       html: `<div class="t-priebezne tr-teraz"><span class="tr-obr"></span><strong class="tr-nazov"></strong><p>${t.kam}</p></div>
         <div class="tr-kosiky tr-${skupiny.length}">${skupiny.map((g, i) => `<button type="button" class="tr-kos" data-i="${i}" style="--f:${FARBY[i]}"></button>`).join('')}</div>`,
     });
-    const tl = k.$$('.tr-kos');
+    const tl = k.$$('.tr-kos'), teraz = k.$('.tr-teraz'), obrEl = k.$('.tr-obr');
     const vlozene = skupiny.map(() => []);
     let krok = 0, omylov = 0, naVec = 0, zamknute = false;
     const kresli = () => tl.forEach((b, i) => {
@@ -118,8 +118,16 @@ export default {
     });
     const otazka = () => {
       const [v] = veci[krok];
-      k.$('.tr-obr').innerHTML = obr(v, j);
+      obrEl.innerHTML = obr(v, j);
       k.$('.tr-nazov').textContent = nazov(v, j);
+    };
+    // Vec do košíka preletí, nech vidno, čo ťuknutie urobilo. Percentá sú z veľkosti obrázka (platia pri každom zväčšení).
+    const prilet = (kos, z) => {
+      const vec = kos.querySelector('.tr-veci').lastElementChild;
+      if (!vec.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const na = vec.getBoundingClientRect();
+      const posun = [z.x + z.width / 2 - na.x - na.width / 2, z.y + z.height / 2 - na.y - na.height / 2];
+      vec.animate([{ transform: `translate(${(100 * posun[0]) / na.width}%, ${(100 * posun[1]) / na.height}%) scale(${z.height / na.height})` }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
     };
     kresli(); otazka();
     k.$('.tr-kosiky').addEventListener('click', (e) => {
@@ -136,10 +144,11 @@ export default {
       }
       tl.forEach((x) => x.classList.remove('tr-rada'));
       vlozene[i].push(v); naVec = 0; krok++;
-      kresli();
+      const odkial = obrEl.getBoundingClientRect();
+      kresli(); prilet(b, odkial);
       if (krok < veci.length) { otazka(); return; }
       zamknute = true;
-      k.$('.tr-teraz').hidden = true;
+      k.vetaNamiesto(teraz);
       tl.forEach((x) => { x.disabled = true; });
       priOdpovedi([omylov]);
     });

@@ -97,7 +97,7 @@ export default {
       zamknute = true; k.tlacidlo.disabled = true;
       priOdpovedi([...stav]);
     });
-    const skryPaletu = () => { if (k.$('.su-paleta')) k.$('.su-paleta').hidden = true; };
+    const skryPaletu = () => k.zhasni(k.$('.su-paleta'));
     return {
       napoveda(veta, text) {
         riesenie(d).forEach((f, i) => tl[i].classList.toggle('su-zle', f !== stav[i]));

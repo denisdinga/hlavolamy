@@ -122,16 +122,19 @@ export default {
     kontajner.innerHTML = `
       <div class="bludisko-obal">
         <div class="list list-bludisko">
-          <p class="popis">Ťahaj čiaru od šípky k hviezde — prstom alebo myšou.</p>
+          <div class="bl-hore">
+            <p class="popis">Ťahaj čiaru od šípky k hviezde — prstom alebo myšou.</p>
+            <p class="spatna-vazba" role="status"></p>
+            <p class="spatna-vazba merak" aria-hidden="true">Tadiaľ to nejde — je tam stena. Pokračuj od konca čiary.</p>
+          </div>
           <div class="bludisko-okno">
             <div class="bludisko" style="--n:${n}" tabindex="0" aria-label="Bludisko ${n} krát ${n}. Šípkami sa hýbeš.">
               <svg class="ciara" aria-hidden="true"><polyline points=""/><circle r="0"/></svg>
             </div>
           </div>
-          <p class="spatna-vazba" role="status"></p>
         </div>
         <div class="bludisko-tlacidla">
-          <button type="button" class="tl tl-druhotne" data-a="pomoc">Pomôž mi</button>
+          <button type="button" class="tl tl-druhotne" data-a="pomoc"><span>Pomôž mi</span><span class="merak" aria-hidden="true">Ukáž celú cestu</span></button>
           <button type="button" class="tl tl-druhotne" data-a="znova">Začať odznova</button>
           <button type="button" class="tl tl-druhotne" data-a="lupa" hidden>Celé bludisko</button>
         </div>
@@ -320,7 +323,7 @@ export default {
       const kroky = Math.max(3, Math.ceil(spravnaCesta.length / 3));
       cesta = spravnaCesta.slice(0, Math.min(spravnaCesta.length - 1, zhoda + kroky));
       hlaska('Ukázal som kúsok cesty. Pokračuj odtiaľto.');
-      tlPomoc.textContent = 'Ukáž celú cestu';
+      tlPomoc.firstElementChild.textContent = 'Ukáž celú cestu'; // šírka tlačidla je od začiatku na dlhší nápis, nič sa neposunie
       prekresli(); centruj();
     });
 

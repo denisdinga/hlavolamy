@@ -15,7 +15,7 @@ import { PRISLOVIA } from '../js/data/prislovia.js';
 import pamat from '../js/typy/pamat.js';
 import znamienka, { vsetkyKombinacie } from '../js/typy/znamienka.js';
 import pyramida, { postavPyramidu, daSaPoKrokoch } from '../js/typy/pyramida.js';
-import kazdodenne, { naCenty, naMinuty } from '../js/typy/kazdodenne.js';
+import kazdodenne, { cas, casSedi, naCenty, naMinuty } from '../js/typy/kazdodenne.js';
 import tvary from '../js/typy/tvary.js';
 
 const SEEDOV = 300;
@@ -229,11 +229,14 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('kd', u)) {
     const ciel = ((ul.data.zaciatok + ul.data.dlzka) % 1440 + 1440) % 1440;
     over(naMinuty(ul.odpovedText) === ciel, `${p}: čas sedí`);
     over(kazdodenne.over(ul, ul.odpovedText) && !kazdodenne.over(ul, '0:01'), `${p}: over`);
+    over(kazdodenne.over(ul, cas(ciel >= 780 ? ciel - 720 : ciel + 720)) === (ciel >= 780), `${p}: 4:45 platí za 16:45, naopak nie`);
     if (u <= 2) over(ul.data.dlzka % 30 === 0, `${p}: polhodiny`);
   }
 }
-over(naCenty('2,36') === 236 && naCenty('3') === 300 && naCenty('2,5') === 250 && naCenty('x') === null, 'naCenty');
+over(naCenty('2,36') === 236 && naCenty('3') === 300 && naCenty('2,5') === 250 && naCenty(',43') === 43 && naCenty('5,') === 500 && naCenty('x') === null && naCenty(',') === null && naCenty('') === null, 'naCenty');
 over(naMinuty('14:05') === 845 && naMinuty('1405') === 845 && naMinuty('9') === 540 && naMinuty('25:00') === null, 'naMinuty');
+over(['16:45', '16.45', '1645', '4:45', '4.45', '445', '04:45'].every((x) => casSedi(x, 1005)) && !['4:44', '5:45', '16:54', '', 'x'].some((x) => casSedi(x, 1005))
+  && !casSedi('16:45', 285) && !casSedi('0:15', 735) && casSedi('1', 780) && !casSedi('13', 60) && ['0:00', '24:00', '24', '12:00'].every((x) => casSedi(x, 1440)), 'casSedi: 12- aj 24-hodinový zápis');
 
 // ---------- Tvary ----------
 // Nezávislá geometria (iná implementácia než v generátore): všetkých 8 polôh tvaru cez maticu.

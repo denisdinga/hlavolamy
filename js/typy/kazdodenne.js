@@ -38,9 +38,9 @@ const trvanie = (min) => [Math.floor(min / 60) ? `${Math.floor(min / 60)} h` : 
 // vstup → centy / minúty (null ak sa nedá prečítať)
 export function naCenty(t) {
   const s = String(t ?? '').replace(/[\s€]/g, '').replace('.', ',');
-  if (!/^\d+(,\d{1,2})?$/.test(s)) return null;
-  const [e, c = '0'] = s.split(',');
-  return parseInt(e, 10) * 100 + parseInt(c.padEnd(2, '0'), 10);
+  if (!/\d/.test(s) || !/^\d*(,\d{0,2})?$/.test(s)) return null; // aj „,50“ a „5,“
+  const [e, c = ''] = s.split(',');
+  return parseInt(e || '0', 10) * 100 + parseInt(c.padEnd(2, '0'), 10);
 }
 export function naMinuty(t) {
   const s = String(t ?? '').replace(/\s/g, '').replace('.', ':');
@@ -50,6 +50,12 @@ export function naMinuty(t) {
   else if (/^\d{1,2}$/.test(s)) { h = +s; m = 0; }
   else return null;
   return h < 24 && m < 60 ? h * 60 + m : null;
+}
+/** Čas dňa: 4:45 je iba iný zápis 16:45, ručičkové hodiny ukazujú to isté (testovanie 27. 12.). Naopak nie: 19:15 nie je 7:15 ráno.
+ *  Polnoc je 0:00, 24:00 aj 12:00. */
+export function casSedi(vstup, spravne) {
+  const m = naMinuty(String(vstup ?? '').replace(/^\s*24(?=\D|\d\d|$)/, '0')), s = ((spravne % 1440) + 1440) % 1440;
+  return m !== null && (m === s || (s >= 13 * 60 && m === s - 720) || (s < 60 && m === s + 720));
 }
 
 // [počet položiek, krok ceny v centoch, posledná položka sú kusy]
@@ -137,7 +143,7 @@ export default {
 
   over(uloha, vstup) {
     if (uloha.data.druh === 'peniaze') return naCenty(vstup) === uloha.odpoved;
-    return naMinuty(vstup) === ((uloha.odpoved % 1440) + 1440) % 1440;
+    return casSedi(vstup, uloha.odpoved);
   },
 
   zobraz(kontajner, uloha, priOdpovedi) {

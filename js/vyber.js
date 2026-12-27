@@ -8,11 +8,11 @@ export function zobrazVyber(kontajner, { popis, zadanieHtml, moznosti, spravna }
       <div class="list list-vyber">
         ${popis ? `<p class="popis">${popis}</p>` : ''}
         <p class="zadanie zadanie-text">${zadanieHtml}</p>
-        <p class="spatna-vazba" role="status"></p>
       </div>
       <div class="vyber-moznosti" role="group" aria-label="Možnosti">
         ${moznosti.map((m, i) => `<button type="button" class="moznost-text" data-i="${i}">${m}</button>`).join('')}
       </div>
+      <p class="spatna-vazba" role="status"></p>
     </div>`;
   const vazba = kontajner.querySelector('.spatna-vazba');
   const tlacidla = [...kontajner.querySelectorAll('.moznost-text')];

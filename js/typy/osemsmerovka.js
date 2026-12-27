@@ -128,7 +128,7 @@ export default {
       html: `<p class="os-tema">${t.tema}: <b>${TEMY[j][tema][0]}</b></p>
         <ul class="os-slova">${hladane.map((h, i) => `<li data-s="${i}">${h.s}</li>`).join('')}</ul>
         <div class="os-mriezka" style="--n:${n}">${riadky.flatMap((r, y) => [...r].map((p, x) => `<button type="button" class="os-p" data-x="${x}" data-y="${y}" aria-label="${t.polo.replace('{r}', y + 1).replace('{s}', x + 1).replace('{p}', p)}">${p}</button>`)).join('')}</div>
-        <div class="t-pomoc"><button type="button" class="tl tl-druhotne os-pomoc">${t.pomoc}</button></div>`,
+        <div class="t-pomoc v-spodku"><button type="button" class="tl tl-druhotne os-pomoc">${t.pomoc}</button></div>`,
     });
     const polia = k.$$('.os-p'), pomoc = k.$('.os-pomoc');
     const pole = (x, y) => polia[y * n + x];
@@ -165,7 +165,7 @@ export default {
       k.$(`.os-slova li[data-s="${hladane.indexOf(m)}"]`).classList.add('os-hotove');
       if (najdene.size < hladane.length) return;
       zamknute = true;
-      pomoc.parentElement.hidden = true;
+      k.zhasni(pomoc.parentElement);
       priOdpovedi([omylov]);
     });
     pomoc.addEventListener('click', () => {

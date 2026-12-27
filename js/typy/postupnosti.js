@@ -135,10 +135,12 @@ export default {
   over(uloha, vstup) { return naCislo(vstup) === uloha.odpoved; },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const cisla = uloha.data.cleny.map(c => `<span class="clen">${f(c)}<span class="ciarka">,</span></span>`).join('');
+    const { cleny } = uloha.data;
+    const cisla = cleny.map(c => `<span class="clen">${f(c)}<span class="ciarka">,</span></span>`).join('');
+    const em = cleny.reduce((s, c) => s + f(c).length * 0.65 + 0.27, 2.8); // aký dlhý je celý riadok aj s políčkom (v em): písmo sa mu prispôsobí v css
     return zobrazCiselnuUlohu(kontajner, {
       popis: 'Ktoré číslo príde ďalej?',
-      zadanieHtml: `<span class="rad">${cisla}${POLICKO}</span>`,
+      zadanieHtml: `<span class="rad" style="--em:${em.toFixed(2)};--n:${cleny.length}">${cisla}${POLICKO}</span>`,
     }, priOdpovedi);
   },
 };

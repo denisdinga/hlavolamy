@@ -196,12 +196,12 @@ export default {
         <div class="list list-tvary">
           <p class="popis">${popis}</p>
           <div class="tvar-vzor">${druh === 'otocenie' ? svgTvar(vzor, mierka, 'tvar tvar-vzorovy') : svgDoska(doska)}</div>
-          <p class="spatna-vazba" role="status"></p>
         </div>
         <div class="tvary-moznosti${moznosti.length > 4 ? ' sest' : ''}" role="group" aria-label="Možnosti">
           ${moznosti.map((t, i) => `<button type="button" class="moznost" data-i="${i}" aria-label="Možnosť ${PISMENA[i]}">
             ${svgTvar(t, mierka, 'tvar')}<span class="pismeno">${PISMENA[i]}</span></button>`).join('')}
         </div>
+        <p class="spatna-vazba" role="status"></p>
       </div>`;
     const vazba = kontajner.querySelector('.spatna-vazba');
     const tlacidla = [...kontajner.querySelectorAll('.moznost')];

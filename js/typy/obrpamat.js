@@ -71,23 +71,25 @@ export default {
     const t = T[j];
     const k = karta(kontajner, {
       popis: t.pozri, trieda: 't-op',
-      html: `<div class="op-rad"></div>
-        <div class="vyber-volby op-volby" hidden>${moznosti.map((i, n) => `<button type="button" class="m-bunka op-b" data-i="${n}">${obr(i, j)}<span class="mp-meno">${nazov(i, j)}</span></button>`).join('')}</div>`,
+      // obrázky aj možnosti sú na tom istom mieste (css .op-telo), karta sa medzi nimi nezväčší ani nezmenší
+      html: `<div class="op-telo"><div class="op-rad"></div>
+        <div class="op-volby zhasnute">${moznosti.map((i, n) => `<button type="button" class="m-bunka op-b" data-i="${n}">${obr(i, j)}<span class="mp-meno">${nazov(i, j)}</span></button>`).join('')}</div></div>`,
     });
     const pas = k.$('.op-rad'), volby = k.$('.op-volby'), tl = k.$$('.op-b');
     let zamknute = true, posledna = -1;
     const ukaz = () => {
       zamknute = true;
-      k.popis.textContent = t.pozri;
-      pas.innerHTML = rad(zobrazene, j); pas.hidden = false;
-      volby.hidden = true;
+      k.zadanie(t.pozri, otazka);
+      pas.innerHTML = rad(zobrazene, j); pas.classList.remove('zhasnute');
+      volby.classList.add('zhasnute');
       // čas podľa počtu obrázkov (3 → 8 s, 8 → 15 s)
-      odpocet(pas.parentElement, Math.round(1.5 * zobrazene.length + 3), skry);
+      odpocet(k.vazba.closest('.list'), Math.round(1.5 * zobrazene.length + 3), skry);
     };
     const skry = () => {
-      // Obrázky sa zo stránky odstránia (aby ich „Úlohy dňa“ nebrali ako súčasť otázky).
-      pas.innerHTML = ''; pas.hidden = true; volby.hidden = false;
-      k.popis.textContent = otazka;
+      // Obrázky sa zo stránky odstránia, ostanú po nich iba prázdne políčka, aby karta nezmenila výšku.
+      pas.innerHTML = '<span class="op-obr"></span>'.repeat(zobrazene.length); pas.classList.add('zhasnute');
+      volby.classList.remove('zhasnute');
+      k.zadanie(otazka, t.pozri);
       if (k.vazba.classList.contains('napoveda')) k.sprava('', '');
       zamknute = false;
     };

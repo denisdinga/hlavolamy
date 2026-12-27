@@ -1,4 +1,5 @@
-// Typ úlohy: Čo k sebe patrí. Ťukne sa vec vľavo a potom jej dvojica vpravo (alebo naopak).
+// Typ úlohy: Čo k sebe patrí. Ťukne sa vec vľavo a potom jej dvojica vpravo (alebo naopak). Každá strana má vlastnú farbu, číslo a nadpis
+// a zvýraznená je tá, na ktorú sa má ťuknúť teraz (testovanie 27. 12.: strany treba oddeliť na prvý pohľad).
 // Nedá sa pokaziť: nesprávna dvojica sa len nespojí, po dvoch omyloch pri tej istej veci sa správna zvýrazní.
 //
 // Úrovne (dvojíc): 1 3 obrázky  2 4 obrázky  3 5 obrázkov  4 5 obrázkov (menej jasné)  5 5 slov z domácnosti
@@ -76,11 +77,11 @@ export const UROVNE = [
 const NESPOLU = [[3, 12], [38, 46]];
 
 const T = {
-  sk: { popis: 'Nájdi, čo k sebe patrí. Ťukni vľavo a potom vpravo.', navyse: 'Niečo vpravo nepatrí k ničomu.',
+  sk: { popis: 'Nájdi, čo k sebe patrí.', ako: 'Ťukni vľavo a potom vpravo.', navyse: 'Niečo vpravo nepatrí k ničomu.', nadpis: ['Vyber jedno', 'Nájdi pár'],
     nap: 'Začni tým, čo vieš naisto.', vys: 'Všetky dvojice sedia.', bezChyby: 'bez chyby', chyby: 'omylov: {n}' },
-  cs: { popis: 'Najdi, co k sobě patří. Ťukni vlevo a potom vpravo.', navyse: 'Něco vpravo nepatří k ničemu.',
+  cs: { popis: 'Najdi, co k sobě patří.', ako: 'Ťukni vlevo a potom vpravo.', navyse: 'Něco vpravo nepatří k ničemu.', nadpis: ['Vyber jedno', 'Najdi pár'],
     nap: 'Začni tím, co víš určitě.', vys: 'Všechny dvojice sedí.', bezChyby: 'bez chyby', chyby: 'omylů: {n}' },
-  en: { popis: 'Find the pairs that belong together. Tap on the left, then on the right.', navyse: 'Something on the right has no partner.',
+  en: { popis: 'Find the pairs that belong together.', ako: 'Tap on the left, then on the right.', navyse: 'Something on the right has no partner.', nadpis: ['Pick one', 'Find its pair'],
     nap: 'Start with the ones you are sure of.', vys: 'All the pairs match.', bezChyby: 'no mistakes', chyby: 'slips: {n}' },
 };
 
@@ -102,7 +103,7 @@ export default {
     const lave = vyber.slice(0, n);
     const prave = rng.zamiesaj([...lave, ...vyber.slice(n, n + navyse)]);
     return {
-      zadanie: navyse ? `${t.popis} ${t.navyse}` : t.popis,
+      zadanie: `${t.popis} ${navyse ? t.navyse : t.ako}`, // kde je niečo navyše, tam už človek vie, ako sa spája, a pripomenú to aj nadpisy
       odpoved: lave.join(','),
       odpovedText: '',
       napoveda: t.nap,
@@ -117,14 +118,18 @@ export default {
     const { lave, prave, j } = uloha.data;
     const t = T[j];
     const obrazky = Boolean(DVOJICE_T[lave[0]].e);
-    const stlpec = (zoznam, s) => `<div class="dv-stlpec">${zoznam.map((d) => `<button type="button" class="dv-b" data-s="${s}" data-d="${d}" aria-pressed="false">${strana(DVOJICE_T[d], s, j)}</button>`).join('')}</div>`;
+    const stlpec = (zoznam, s) => `<div class="dv-strana" data-s="${s}"><p class="dv-nadpis t-priebezne"><b>${s + 1}</b><span>${t.nadpis[s]}</span></p>
+        <div class="dv-stlpec">${zoznam.map((d) => `<button type="button" class="dv-b" data-s="${s}" data-d="${d}" aria-pressed="false">${strana(DVOJICE_T[d], s, j)}</button>`).join('')}</div></div>`;
+    // telefón a osem možností vpravo: veta na konci príde na miesto zadania, riadky tak môžu byť vyššie
+    const hore = prave.length > 5 && matchMedia('(max-width: 600px)').matches;
     const k = karta(kontajner, {
-      popis: uloha.zadanie, trieda: `t-dv${obrazky ? '' : ' dv-slova'}`,
-      html: `<div class="dv">${stlpec(lave, 0)}${stlpec(prave, 1)}</div>`,
+      popis: uloha.zadanie, trieda: `t-dv${obrazky ? '' : ' dv-slova'}`, veta: hore ? 'inde' : '',
+      html: `<div class="dv${prave.length > 5 ? ' dv-vela' : ''}" data-caka="0" style="--r:${prave.length}">${stlpec(lave, 0)}${stlpec(prave, 1)}</div>`,
     });
     const tl = k.$$('.dv-b');
     let vybrany = null, omylov = 0, spojene = 0, zamknute = false;
     const omylyNa = new Map();
+    const teraz = (s) => { k.$('.dv').dataset.caka = s; }; // na ktorú stranu sa má ťuknúť
     const odznac = () => tl.forEach((b) => { b.classList.remove('dv-vybrany'); if (!b.disabled) b.setAttribute('aria-pressed', 'false'); });
     k.$('.dv').addEventListener('click', (e) => {
       const b = e.target.closest('.dv-b');
@@ -132,6 +137,7 @@ export default {
       if (!vybrany || vybrany.dataset.s === b.dataset.s) { // prvý ťuk alebo zmena výberu na tej istej strane
         odznac();
         vybrany = b; b.classList.add('dv-vybrany'); b.setAttribute('aria-pressed', 'true');
+        teraz(b.dataset.s === '0' ? 1 : 0);
         return;
       }
       const [lavy, pravy] = b.dataset.s === '0' ? [b, vybrany] : [vybrany, b];
@@ -142,7 +148,7 @@ export default {
         b.classList.add('dv-zle');
         setTimeout(() => b.classList.remove('dv-zle'), 600);
         if (m >= 2) tl.find((x) => x.dataset.s === '1' && x.dataset.d === lavy.dataset.d)?.classList.add('dv-rada');
-        odznac(); vybrany = null;
+        odznac(); vybrany = null; teraz(0);
         return;
       }
       spojene++;
@@ -152,10 +158,10 @@ export default {
         x.disabled = true;
         x.insertAdjacentHTML('beforeend', `<b class="dv-cislo">${spojene}</b>`);
       });
-      vybrany = null;
-      if (spojene === lave.length) { zamknute = true; tl.forEach((x) => { x.disabled = true; }); priOdpovedi([omylov]); }
+      vybrany = null; teraz(0);
+      if (spojene === lave.length) { zamknute = true; teraz(''); tl.forEach((x) => { x.disabled = true; }); priOdpovedi([omylov]); }
     });
-    const sprava = (druh, veta) => k.sprava(druh, `<strong>${veta}</strong><br>${uloha.vysvetlenie}`);
+    const sprava = (druh, veta) => { if (hore) k.vetaNamiesto(k.popis); k.sprava(druh, `<strong>${veta}</strong><br>${uloha.vysvetlenie}`); };
     return {
       napoveda(veta, text) { k.rada(veta, text); },
       spravne(veta) { sprava('spravne', veta); },

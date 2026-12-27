@@ -67,7 +67,7 @@ const T = {
     daj: ['Daj snehuliakovi {z}.', 'Daj strašiakovi {z}.'],
     vzor: ['Obleč snehuliaka rovnako ako na obrázku.', 'Obleč strašiaka rovnako ako na obrázku.'],
     pozri: ['Zapamätaj si, ako vyzerá snehuliak.', 'Zapamätaj si, ako vyzerá strašiak.'], potom: 'Teraz ho obleč rovnako.',
-    hotovo: 'Hotovo', nap: 'Pozri sa, čo mu ešte chýba a čo má navyše. Ďalším ťuknutím sa vec zloží.', vys: ['Snehuliak má mať: {z}.', 'Strašiak má mať: {z}.'],
+    hotovo: 'Hotovo', nap: 'Niečo chýba alebo je navyše. Vec sa zloží ďalším ťuknutím.', vys: ['Snehuliak má mať: {z}.', 'Strašiak má mať: {z}.'],
     pekne: ['Pekný snehuliak!', 'Pekný strašiak!'], nic: 'nič', a: ' a ',
   },
   cs: {
@@ -75,7 +75,7 @@ const T = {
     daj: ['Dej sněhulákovi {z}.', 'Dej strašákovi {z}.'],
     vzor: ['Obleč sněhuláka stejně jako na obrázku.', 'Obleč strašáka stejně jako na obrázku.'],
     pozri: ['Zapamatuj si, jak vypadá sněhulák.', 'Zapamatuj si, jak vypadá strašák.'], potom: 'Teď ho obleč stejně.',
-    hotovo: 'Hotovo', nap: 'Podívej se, co mu ještě chybí a co má navíc. Dalším ťuknutím se věc sundá.', vys: ['Sněhulák má mít: {z}.', 'Strašák má mít: {z}.'],
+    hotovo: 'Hotovo', nap: 'Něco chybí nebo je navíc. Věc se sundá dalším ťuknutím.', vys: ['Sněhulák má mít: {z}.', 'Strašák má mít: {z}.'],
     pekne: ['Pěkný sněhulák!', 'Pěkný strašák!'], nic: 'nic', a: ' a ',
   },
   en: {
@@ -83,7 +83,7 @@ const T = {
     daj: ['Give the snowman {z}.', 'Give the scarecrow {z}.'],
     vzor: ['Dress the snowman like the one in the picture.', 'Dress the scarecrow like the one in the picture.'],
     pozri: ['Remember how the snowman looks.', 'Remember how the scarecrow looks.'], potom: 'Now dress it the same way.',
-    hotovo: 'Done', nap: 'Check what is missing and what is extra. Tap a thing again to take it off.', vys: ['The snowman should have: {z}.', 'The scarecrow should have: {z}.'],
+    hotovo: 'Done', nap: 'Something is missing or extra. Tap a thing again to take it off.', vys: ['The snowman should have: {z}.', 'The scarecrow should have: {z}.'],
     pekne: ['A lovely snowman!', 'A lovely scarecrow!'], nic: 'nothing', a: ' and ',
   },
 };
@@ -195,17 +195,17 @@ export default {
     };
     const skry = () => {
       zamknute = false;
-      k.popis.textContent = t.potom;
+      k.zadanie(t.potom, uloha.zadanie);
       ponukaEl.hidden = false;
-      k.tlacidlo.parentElement.hidden = false;
+      k.tlacidlo.parentElement.classList.remove('zhasnute');
       if (k.vazba.classList.contains('napoveda')) k.sprava('', '');
       kresli();
     };
     const ukaz = () => { // vzor spamäti: vidno ho iba pár sekúnd (3 veci 8 s, 5 vecí 12 s)
       zamknute = true;
-      k.popis.textContent = uloha.zadanie;
+      k.zadanie(uloha.zadanie, t.potom);
       ponukaEl.hidden = true;
-      k.tlacidlo.parentElement.hidden = true;
+      k.tlacidlo.parentElement.classList.add('zhasnute');
       obr.innerHTML = postavaSvg(ciel, leto);
       odpocet(k.$('.sn-odpocet'), 2 * ciel.length + 2, skry);
     };
@@ -223,7 +223,7 @@ export default {
       zamknute = true; kresli();
       priOdpovedi([...ma]);
     });
-    const hotove = () => { k.skryHotovo(); ponukaEl.hidden = true; };
+    const hotove = () => { k.skryHotovo(); k.zhasni(ponukaEl); };
     return {
       napoveda(veta, text) {
         if (druh === 'pamat') ukaz(); else { zamknute = false; kresli(); }

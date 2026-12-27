@@ -1,5 +1,5 @@
-// Typ úlohy: Skladačka. Obrázok je rozhádzaný na dieliky; ťukni na dva a vymenia sa.
-// Nedá sa pokaziť: skladá sa, kým obrázok nesedí.
+// Typ úlohy: Skladačka. Obrázok je rozhádzaný na dieliky. Dielik sa dá potiahnuť na iné miesto (vymení sa s tým, čo tam leží),
+// alebo stačí ťuknúť na dva. Nedá sa pokaziť: skladá sa, kým obrázok nesedí.
 //
 // Dieliky ležia tesne pri sebe bez rámov (pripomienka 27. 12. 2026), delí ich iba tenká čiara. Medzi dvoma, ktoré k sebe
 // naozaj patria, čiara zmizne a obrázok splynie. Vzor je zvlášť v paneli s nápisom, aby nevyzeral ako ďalší dielik.
@@ -12,11 +12,12 @@ import { karta, cele, celePole } from '../karta.js';
 import { SCENKY } from '../data/scenky.js';
 
 const UROVNE = [[2, 2, 1, true], [2, 2, 0, true], [2, 3, 0, true], [3, 3, 3, true], [3, 3, 0, true], [3, 3, 0, false], [3, 4, 0, true], [3, 4, 0, false], [4, 4, 0, true], [4, 4, 0, false]];
+const TAH = 0.35; // kratší pohyb než táto časť dielika je ťuknutie, pri ktorom sa prst šmykol
 const JAZYK_I = { sk: 0, cs: 1, en: 2 };
 const T = {
-  sk: { popis: 'Zlož obrázok: ťukni na dva dieliky a vymenia sa.', nap: 'Začni rohmi a okrajmi.', ukaz: 'Ukáž obrázok', vzor: 'Vzor', takto: 'Takto má vyzerať hotový obrázok.', hotovo: 'Obrázok je zložený: {n}.', vymeny: 'výmen: {n}', dielik: 'dielik {k}' },
-  cs: { popis: 'Slož obrázek: ťukni na dva dílky a vymění se.', nap: 'Začni rohy a okraji.', ukaz: 'Ukaž obrázek', vzor: 'Vzor', takto: 'Takhle má vypadat hotový obrázek.', hotovo: 'Obrázek je složený: {n}.', vymeny: 'výměn: {n}', dielik: 'dílek {k}' },
-  en: { popis: 'Put the picture together: tap two pieces to swap them.', nap: 'Start with the corners and edges.', ukaz: 'Show the picture', vzor: 'Example', takto: 'This is how the finished picture looks.', hotovo: 'The picture is finished: {n}.', vymeny: 'swaps: {n}', dielik: 'piece {k}' },
+  sk: { popis: 'Zlož obrázok: potiahni dielik na miesto alebo ťukni na dva.', nap: 'Začni rohmi a okrajmi.', ukaz: 'Ukáž obrázok', vzor: 'Vzor', takto: 'Takto má vyzerať hotový obrázok.', hotovo: 'Obrázok je zložený: {n}.', vymeny: 'výmen: {n}', dielik: 'dielik {k}' },
+  cs: { popis: 'Slož obrázek: přetáhni dílek na místo nebo ťukni na dva.', nap: 'Začni rohy a okraji.', ukaz: 'Ukaž obrázek', vzor: 'Vzor', takto: 'Takhle má vypadat hotový obrázek.', hotovo: 'Obrázek je složený: {n}.', vymeny: 'výměn: {n}', dielik: 'dílek {k}' },
+  en: { popis: 'Put the picture together: drag a piece into place or tap two.', nap: 'Start with the corners and edges.', ukaz: 'Show the picture', vzor: 'Example', takto: 'This is how the finished picture looks.', hotovo: 'The picture is finished: {n}.', vymeny: 'swaps: {n}', dielik: 'piece {k}' },
 };
 
 /** Koľko výmen treba: počet dielikov mínus počet cyklov. */
@@ -103,7 +104,7 @@ export default {
     const najmenej = minVymen(perm);
     const kusy = stav.map((_, i) => dielik(o, r, c, i));
     const k = karta(kontajner, {
-      popis: uloha.zadanie, trieda: 't-sk',
+      popis: uloha.zadanie, trieda: 't-sk', veta: 'inde',
       html: `<div class="sk-vzor${vzor ? '' : ' sk-skryty'}">
           <div class="sk-text t-priebezne"><strong>${t.vzor}</strong>${vzor ? `<span>${t.takto}</span>` : `<button type="button" class="tl tl-druhotne sk-ukaz">${t.ukaz}</button>`}</div>
           <div class="sk-foto">${cely(o, 'sk-maly')}</div>
@@ -123,39 +124,89 @@ export default {
       k.$('.sk-dobre').setAttribute('d', dobre);
     };
     // Vymenené dieliky sa na nové miesto presunú, nech vidno, čo sa stalo. Hýbe sa iba kresba, tlačidlo stojí, takže aj rýchle
-    // ďalšie ťuknutie trafí správny dielik. Percentá sú z veľkosti dielika (všetky sú rovnaké).
-    const presun = (z, na) => {
+    // ďalšie ťuknutie trafí správny dielik. Percentá sú z veľkosti dielika (všetky sú rovnaké). [px, py] = kde ho pustil prst.
+    const presun = (z, na, [px, py] = [0, 0], zIndex = 2) => {
       const kresba = tl[na].firstElementChild;
       if (!kresba.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const dx = ((z % c) - (na % c)) * 100, dy = (Math.floor(z / c) - Math.floor(na / c)) * 100;
-      kresba.animate([{ transform: `translate(${dx}%, ${dy}%)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: 260, easing: 'ease-out' });
+      const dx = ((z % c) - (na % c) + px) * 100, dy = (Math.floor(z / c) - Math.floor(na / c) + py) * 100;
+      kresba.animate([{ transform: `translate(${dx}%, ${dy}%)`, zIndex }, { transform: 'none', zIndex }], { duration: 260, easing: 'ease-out' });
     };
     const dokonci = () => { // vzor už netreba: na jeho mieste sa ukáže veta, takže obrázok neposkočí a na telefóne ju nezakryje „Ďalej“
       zamknute = true;
       plocha.classList.add('sk-cela');
       tl.forEach((x) => { x.disabled = true; });
-      Object.assign(panel.style, { minWidth: `${panel.offsetWidth}px`, minHeight: `${panel.offsetHeight}px` });
-      panel.classList.add('sk-hotovo');
-      panel.replaceChildren(k.vazba);
+      k.vetaNamiesto(panel);
     };
     tl.forEach((_, i) => kresli(i));
     kresliCiary();
-    plocha.addEventListener('click', (e) => {
-      const b = e.target.closest('.sk-d');
-      if (!b || zamknute) return;
-      const i = Number(b.dataset.i);
-      if (prvy === null) { prvy = i; tl[i].classList.add('sk-vybrany'); return; }
-      const z = prvy;
-      prvy = null;
-      tl[z].classList.remove('sk-vybrany');
-      if (z === i) return;
+    const odznac = () => { if (prvy !== null) tl[prvy].classList.remove('sk-vybrany'); prvy = null; };
+    const vymenit = (z, i, posun) => {
       [stav[z], stav[i]] = [stav[i], stav[z]];
       vymen++;
       kresli(z); kresli(i); kresliCiary();
-      presun(z, i); presun(i, z);
+      presun(i, z); presun(z, i, posun, 3);
       if (stav.some((x, p) => x !== p)) return;
       dokonci();
       priOdpovedi([vymen, najmenej]);
+    };
+    const tukni = (i) => {
+      const z = prvy;
+      odznac();
+      if (z === null) { prvy = i; tl[i].classList.add('sk-vybrany'); } else if (z !== i) vymenit(z, i);
+    };
+
+    // Ťah: kresba dielika ide za prstom, ale neopustí plochu, a miesto, kam dopadne, má rám. Ráta sa v dielikoch (1 = celý dielik),
+    // takže nezáleží na tom, ako je úloha zmenšená.
+    let tah = null, dotyk = 0; // dotyk = kedy sa naposledy dotkol prst alebo myš
+    const medzi = (x, od, po) => Math.min(po, Math.max(od, x));
+    const poloha = (e) => {
+      const o = plocha.getBoundingClientRect(), s = tah.i % c, a = Math.floor(tah.i / c);
+      const x = medzi(((e.clientX - tah.x) / o.width) * c, -s, c - 1 - s), y = medzi(((e.clientY - tah.y) / o.height) * r, -a, r - 1 - a);
+      let ciel = (a + Math.round(y)) * c + s + Math.round(x);
+      if (ciel === tah.i && Math.hypot(x, y) >= TAH) { // stred dielika je ešte doma, prst už môže byť nad susedným
+        ciel = medzi(Math.floor(((e.clientY - o.top) / o.height) * r), 0, r - 1) * c + medzi(Math.floor(((e.clientX - o.left) / o.width) * c), 0, c - 1);
+      }
+      return { posun: [x, y], ciel };
+    };
+    const oramuj = (ciel) => tl.forEach((x, i) => x.classList.toggle('sk-ciel', i === ciel));
+    const pusti = () => { // koniec ťahu: kresba sa vráti pod tlačidlo
+      const { i } = tah;
+      tah = null;
+      oramuj(null);
+      tl[i].classList.remove('sk-tahany');
+      tl[i].firstElementChild.style.transform = '';
+    };
+    plocha.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('.sk-d');
+      if (!b || zamknute || !e.isPrimary || e.button) return;
+      if (tah) pusti();
+      dotyk = Date.now();
+      tah = { i: Number(b.dataset.i), x: e.clientX, y: e.clientY, daleko: false };
+      plocha.setPointerCapture(e.pointerId);
+    });
+    plocha.addEventListener('pointermove', (e) => {
+      if (!tah || !e.isPrimary) return;
+      const { posun: [x, y], ciel } = poloha(e), b = tl[tah.i];
+      if (!b.classList.contains('sk-tahany')) {
+        if (Math.hypot(e.clientX - tah.x, e.clientY - tah.y) < 8) return;
+        b.classList.add('sk-tahany');
+      }
+      if (!tah.daleko && Math.hypot(x, y) >= TAH) { tah.daleko = true; odznac(); } // už je to naozaj ťah, nie druhé ťuknutie
+      b.firstElementChild.style.transform = `translate(${x * 100}%, ${y * 100}%) scale(1.05)`;
+      oramuj(ciel === tah.i ? null : ciel);
+    });
+    plocha.addEventListener('pointerup', (e) => {
+      if (!tah || !e.isPrimary) return;
+      dotyk = Date.now();
+      const { i, daleko } = tah, { posun, ciel } = poloha(e);
+      pusti();
+      if (ciel !== i) { odznac(); vymenit(i, ciel, posun); return; }
+      if (daleko) presun(i, i, posun, 3); else tukni(i);
+    });
+    ['pointercancel', 'lostpointercapture'].forEach((x) => plocha.addEventListener(x, () => { if (tah) pusti(); }));
+    plocha.addEventListener('click', (e) => { // klávesnica a čítačka obrazovky pošlú iba „click“
+      const b = e.target.closest('.sk-d');
+      if (b && !zamknute && Date.now() - dotyk > 700) tukni(Number(b.dataset.i));
     });
     let cas;
     k.$('.sk-ukaz')?.addEventListener('click', () => { // obrázok sa na chvíľu ukáže na mieste otáznika

@@ -42,7 +42,7 @@ export default {
     const ovl = zobrazCiselnuUlohu(kontajner, {
       popis: pospiatky ? 'Zapamätaj si čísla. Potom ich napíš <b>pospiatky</b> (od konca).' : 'Zapamätaj si čísla. Potom ich napíš.',
       zadanieHtml: `<span class="pamat-cisla"></span>${POLICKO}`,
-      maxZnakov: cisla.length,
+      maxZnakov: cisla.length, sirka: cisla.length,
     }, priOdpovedi);
     const pole = kontajner.querySelector('.pamat-cisla');
     const odpoved = kontajner.querySelector('.odpoved');

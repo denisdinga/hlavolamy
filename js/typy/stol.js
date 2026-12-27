@@ -91,13 +91,16 @@ export default {
 
   vysledok(vstup) { return vstup[0] <= 1 ? 'prvy' : 'druhy'; },
 
+  /** Rada, ktorá príde po zlom „Hotovo“ (hlavny.js jej drží miesto). */
+  rada: ({ data }) => (data.zle.length ? T[data.j].nap : ''),
+
   zobraz(kontajner, uloha, priOdpovedi) {
     const { poradie, obsah, zle, miesta, j } = uloha.data;
     const t = T[j];
     const hladanie = zle.length > 0;
     const polozene = hladanie ? [...obsah] : Array(8).fill(-1);
     const k = karta(kontajner, {
-      popis: uloha.zadanie, trieda: 't-st',
+      popis: uloha.zadanie, trieda: 't-st', veta: hladanie ? '' : 'inde',
       html: `${hladanie ? '' : '<div class="t-priebezne st-otazka"><div class="st-nova"></div><p></p></div>'}
         <div class="st-plocha"><div class="st-obr"></div>${(hladanie ? miesta.filter((m) => obsah[m] >= 0) : miesta).map((m) => `<button type="button" class="st-m" data-m="${m}" style="${miestoStyl(m)}"></button>`).join('')}</div>`,
       hotovo: hladanie ? t.hotovo : '',
@@ -153,7 +156,7 @@ export default {
       polozene[m] = v; naVec = 0; krok++;
       kresli();
       if (krok < poradie.length) { otazka(); return; }
-      k.$('.st-otazka').hidden = true;
+      k.vetaNamiesto(k.$('.st-otazka'));
       koniec();
     });
     if (hladanie) {

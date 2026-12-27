@@ -234,7 +234,7 @@ export default {
           ${b.map(([x, y], i) => `<g class="bd-b" data-i="${i}" role="button" tabindex="0" aria-label="${t.bodka.replace('{k}', cisloBodky(i, n, krok))}">
             <circle class="bd-kruh" cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" dy=".36em" font-size="${zaokruhli(r * 1.16)}">${cisloBodky(i, n, krok)}</text></g>`).join('')}
         </svg></div>
-        <div class="t-pomoc"><button type="button" class="tl tl-druhotne bd-pomoc">${t.pomoc}</button></div>`,
+        <div class="t-pomoc v-spodku"><button type="button" class="tl tl-druhotne bd-pomoc">${t.pomoc}</button></div>`,
     });
     const svgEl = k.$('.bd-svg'), ciara_ = k.$('.bd-ciara'), tahEl = k.$('.bd-tah'), body_ = k.$$('.bd-b'), pomoc = k.$('.bd-pomoc');
     let dalsi = 0, omylov = 0, zaSebou = 0, zamknute = false;
@@ -257,7 +257,7 @@ export default {
       zamknute = true;
       k.$('.bd-obrazok').innerHTML = hotovy(s);
       svgEl.classList.add('bd-cely');
-      pomoc.parentElement.hidden = true;
+      k.zhasni(pomoc.parentElement);
       priOdpovedi([omylov]);
     };
 

@@ -238,7 +238,7 @@ export default {
       priOdpovedi([...farby]);
     });
     const ciel = () => najblizsie(uloha, farby);
-    const hotove = () => { k.skryHotovo(); k.$('.t-paleta').hidden = true; obr.querySelectorAll('[tabindex]').forEach((x) => x.removeAttribute('tabindex')); };
+    const hotove = () => { k.skryHotovo(); k.zhasni(k.$('.t-paleta')); obr.querySelectorAll('[tabindex]').forEach((x) => x.removeAttribute('tabindex')); };
     return {
       napoveda(veta, text) {
         const c = ciel();

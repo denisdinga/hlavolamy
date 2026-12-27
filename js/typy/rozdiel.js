@@ -8,12 +8,12 @@ import { cele } from '../karta.js';
 
 const UROVNE = [[2, 2], [2, 3], [3, 3], [3, 3], [3, 4], [4, 4], [4, 4], [4, 4], [3, 4], [4, 4]];
 const T = {
-  sk: { popis: 'Porovnaj obe skupiny. V druhej sa jeden obrázok zmenil, ťukni naň.', otoc: 'Porovnaj obe skupiny. V druhej sa jeden obrázok otočil na druhú stranu, ťukni naň.',
-    nap: 'Porovnávaj po riadkoch, jeden obrázok za druhým.', zmena: 'Zmenil sa obrázok: {a} → {b}.', otocil: 'Otočil sa obrázok {a}.' },
-  cs: { popis: 'Porovnej obě skupiny. Ve druhé se jeden obrázek změnil, ťukni na něj.', otoc: 'Porovnej obě skupiny. Ve druhé se jeden obrázek otočil na druhou stranu, ťukni na něj.',
-    nap: 'Porovnávej po řádcích, jeden obrázek za druhým.', zmena: 'Změnil se obrázek: {a} → {b}.', otocil: 'Otočil se obrázek {a}.' },
-  en: { popis: 'Compare the two groups. One picture in the second group has changed. Tap it.', otoc: 'Compare the two groups. One picture in the second group is facing the other way. Tap it.',
-    nap: 'Compare them row by row, one picture at a time.', zmena: 'One picture changed: {a} → {b}.', otocil: 'The {a} is facing the other way.' },
+  sk: { popis: 'V druhej skupine sa jeden obrázok zmenil. Ťukni naň.', otoc: 'V druhej skupine sa jeden obrázok otočil na druhú stranu. Ťukni naň.',
+    nap: 'Porovnávaj po riadkoch, jeden obrázok za druhým.', zmena: 'Zmenilo sa: {a} → {b}.', otocil: 'Otočil sa obrázok {a}.' },
+  cs: { popis: 'Ve druhé skupině se jeden obrázek změnil. Ťukni na něj.', otoc: 'Ve druhé skupině se jeden obrázek otočil na druhou stranu. Ťukni na něj.',
+    nap: 'Porovnávej po řádcích, jeden obrázek za druhým.', zmena: 'Změnilo se: {a} → {b}.', otocil: 'Otočil se obrázek {a}.' },
+  en: { popis: 'One picture in the second group has changed. Tap it.', otoc: 'One picture in the second group is facing the other way. Tap it.',
+    nap: 'Compare them row by row, one picture at a time.', zmena: 'Changed: {a} → {b}.', otocil: 'The {a} is facing the other way.' },
 };
 const bunka = (i, j, zrkadlo) => `<span class="t-emoji${zrkadlo ? ' t-zrkadlo' : ''}" role="img" aria-label="${nazov(i, j)}">${emoji(i)}</span>`;
 const tabulka = (pole, c, j, zrkadlo) => `<span class="rz-tab" style="--c:${c}">${pole.map((i, k) => `<span class="rz-b">${bunka(i, j, k === zrkadlo)}</span>`).join('')}</span>`;

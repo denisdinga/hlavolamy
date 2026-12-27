@@ -1,230 +1,238 @@
-// Typ úlohy: Obkresli prstom. Prstom (alebo myšou) sa ide po ceste od jedného obrázka k druhému.
-// Dá sa aj ťukať po kúskoch. Nedá sa pokaziť: keď prst zíde z cesty, čiara počká; „Dokresli za mňa“ pomôže.
+// Typ úlohy: Zamotané čiary (id `obkresli`; do 27. 12. 2026 sa prstom obkresľovala cesta). Hore sú veci, dole zástrčky (kohútiky, vlaky…) s písmenami, medzi nimi zamotané čiary.
+// Otázka je vždy jedna: „Ktorá zástrčka patrí k lampe?“ Prstom alebo myšou sa dá ísť po čiare, ostáva za ním stopa ako po zvýrazňovači.
+// Odpovedá sa ťuknutím na písmeno, alebo sa k nemu prst po čiare od krúžku dovedie. (Do 27. 12. 2026 sa tu iba obkresľovala cesta, bez otázky a bez cieľa.)
 //
-// Úrovne (tvar, šírka cesty): 1 rovná 16  2 oblúk 16  3 esíčko 14  4 dve vlny 13  5 cik-cak (4) 13  6 cik-cak (5) 12
-//   7 špirála 11  8 dlhšia špirála 10  9 slučky 10  10 dlhá cesta v štyroch radoch 9
-// Výsledok: do 3 zídení z cesty „prvy“, viac „druhy“, s „Dokresli za mňa“ „ukazane“.
+// Úrovne sú v UROVNE: viac čiar, viac krížení a viac krížení na tej hľadanej.
 import { jazyk } from '../memo-ui.js';
-import { karta, cele } from '../karta.js';
+import { podlaKola } from '../kolobeh.js';
+import { karta, cele, celePole } from '../karta.js';
 
-const param = (f, n = 400) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
-/** Natiahne tvar do rámu [x0,x1]×[y0,y1]. */
-const doRamu = (body, x0, x1, y0, y1) => {
-  const xs = body.map((b) => b[0]), ys = body.map((b) => b[1]);
-  const [ax, bx, ay, by] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  return body.map(([x, y]) => [x0 + ((x - ax) / (bx - ax)) * (x1 - x0), y0 + ((y - ay) / (by - ay)) * (y1 - y0)]);
-};
-const spirala = (otacky, r0, r1) => param((t) => { const a = 2 * Math.PI * otacky * t + Math.PI, r = r0 - (r0 - r1) * t; return [50 + 1.42 * r * Math.cos(a), 35 + r * Math.sin(a)]; });
-// štyri riadky so zákrutami (najdlhšia a najužšia cesta)
-const had = () => {
-  const b = [[9, 9]], r = 26 / 3;
-  for (let i = 0; i < 3; i++) {
-    const vpravo = i % 2 === 0, cx = vpravo ? 82 : 18, cy = 9 + r + 2 * r * i;
-    for (let k = 0; k <= 24; k++) { const a = -Math.PI / 2 + (Math.PI * k) / 24; b.push([cx + (vpravo ? 1 : -1) * r * Math.cos(a), cy + r * Math.sin(a)]); }
-  }
-  b.push([9, 61]);
-  return b;
-};
+// [čiar, krížení od, do, z toho na hľadanej čiare aspoň]. Pri dvoch čiarach sa počet strieda, inak by odpoveď bola vždy na tej istej strane.
+export const UROVNE = [[2, 1, 2, 1], [2, 3, 4, 3], [3, 3, 4, 2], [3, 5, 6, 3], [4, 5, 6, 3], [4, 7, 8, 4], [4, 9, 10, 5], [5, 9, 10, 5], [5, 11, 12, 6], [5, 13, 14, 7]];
 
-// [šírka cesty, body] – poradie = úrovne 1–10 (nemeniť, ide do náhľadu)
-export const TVARY = [
-  [16, () => [[12, 35], [88, 35]]],
-  [16, () => param((t) => [12 + 76 * t, 52 - 34 * Math.sin(Math.PI * t)])],
-  [14, () => param((t) => [10 + 80 * t, 35 + 19 * Math.sin(2 * Math.PI * t)])],
-  [13, () => param((t) => [9 + 82 * t, 35 + 19 * Math.sin(4 * Math.PI * t)])],
-  [13, () => [[9, 56], [30, 14], [50, 56], [70, 14], [91, 56]]],
-  [12, () => [[8, 56], [25, 14], [42, 56], [58, 14], [75, 56], [92, 14]]],
-  [11, () => spirala(1.5, 30, 8)],
-  [10, () => spirala(2, 29.5, 5)],
-  [10, () => doRamu(param((t) => { const a = Math.PI + 4 * Math.PI * t; return [a - 3 * Math.sin(a), -3 * Math.cos(a)]; }), 9, 91, 12, 57)],
-  [9, had],
+const PISMENA = 'ABCDE';
+const JAZYK_I = { sk: 0, cs: 1, en: 2 };
+// Témy (poradie nemeniť, ide do náhľadu): [čo je dole, otázky, vety s odpoveďou, veci hore: [obrázok, sk, cs, en]]
+export const TEMY = [
+  ['🔌', ['Ktorá zástrčka patrí {x}?', 'Která zástrčka patří {x}?', 'Which plug belongs to {x}?'],
+    ['Zástrčka {p} patrí {x}.', 'Zástrčka {p} patří {x}.', 'Plug {p} belongs to {x}.'],
+    [['💡', 'k lampe', 'k lampě', 'the lamp'], ['📺', 'k televízoru', 'k televizi', 'the TV'], ['📻', 'k rádiu', 'k rádiu', 'the radio'],
+      ['☎️', 'k telefónu', 'k telefonu', 'the telephone'], ['💻', 'k počítaču', 'k počítači', 'the computer']]],
+  ['🚰', ['Ktorý kohútik polieva {x}?', 'Který kohoutek zalévá {x}?', 'Which tap waters {x}?'],
+    ['Kohútik {p} polieva {x}.', 'Kohoutek {p} zalévá {x}.', 'Tap {p} waters {x}.'],
+    [['🌻', 'slnečnicu', 'slunečnici', 'the sunflower'], ['🌹', 'ružu', 'růži', 'the rose'], ['🌷', 'tulipán', 'tulipán', 'the tulip'],
+      ['🌳', 'strom', 'strom', 'the tree'], ['🌵', 'kaktus', 'kaktus', 'the cactus']]],
+  ['🚂', ['Ktorý vlak ide {x}?', 'Který vlak jede {x}?', 'Which train goes {x}?'],
+    ['Vlak {p} ide {x}.', 'Vlak {p} jede {x}.', 'Train {p} goes {x}.'],
+    [['🏖️', 'k moru', 'k moři', 'to the seaside'], ['🏔️', 'do hôr', 'do hor', 'to the mountains'], ['🏙️', 'do mesta', 'do města', 'to the city'],
+      ['🌲', 'do lesa', 'do lesa', 'to the forest'], ['🏭', 'do továrne', 'do továrny', 'to the factory']]],
+  ['🧶', ['Z ktorého klbka {x}?', 'Ze kterého klubka {x}?', 'Which ball of wool made {x}?'],
+    ['Z klbka {p} {x}.', 'Z klubka {p} {x}.', 'Ball {p} made {x}.'],
+    [['🧣', 'je šál', 'je šála', 'the scarf'], ['🧤', 'sú rukavice', 'jsou rukavice', 'the gloves'], ['🧦', 'sú ponožky', 'jsou ponožky', 'the socks'],
+      ['🧸', 'je macko', 'je medvídek', 'the teddy bear'], ['👒', 'je klobúk', 'je klobouk', 'the hat']]],
+  ['🚶', ['Ktorá cesta vedie {x}?', 'Která cesta vede {x}?', 'Which path leads {x}?'],
+    ['Cesta {p} vedie {x}.', 'Cesta {p} vede {x}.', 'Path {p} leads {x}.'],
+    [['🏰', 'na hrad', 'na hrad', 'to the castle'], ['⛪', 'ku kostolu', 'ke kostelu', 'to the church'], ['🏫', 'do školy', 'do školy', 'to the school'],
+      ['🏠', 'k domu', 'k domu', 'to the house'], ['⛲', 'k fontáne', 'k fontáně', 'to the fountain']]],
+  ['⛵', ['Ktorá loď pláva {x}?', 'Která loď pluje {x}?', 'Which boat sails {x}?'],
+    ['Loď {p} pláva {x}.', 'Loď {p} pluje {x}.', 'Boat {p} sails {x}.'],
+    [['🏝️', 'na ostrov', 'na ostrov', 'to the island'], ['🌋', 'k sopke', 'k sopce', 'to the volcano'], ['🐳', 'k veľrybe', 'k velrybě', 'to the whale'],
+      ['🌉', 'k mostu', 'k mostu', 'to the bridge'], ['⚓', 'do prístavu', 'do přístavu', 'to the harbour']]],
 ];
-
-/** Body rozložené po rovnakých krokoch dĺžky (podľa nich sa sleduje, kam až prst došiel). */
-export function prevzorkuj(body, krok = 1.2) {
-  const von = [body[0]];
-  let zvysok = krok;
-  for (let i = 1; i < body.length; i++) {
-    let [x0, y0] = body[i - 1];
-    const [x1, y1] = body[i];
-    let d = Math.hypot(x1 - x0, y1 - y0);
-    while (d >= zvysok) {
-      const f = zvysok / d;
-      x0 += (x1 - x0) * f; y0 += (y1 - y0) * f;
-      von.push([x0, y0]);
-      d -= zvysok; zvysok = krok;
-    }
-    zvysok -= d;
-  }
-  const posl = body[body.length - 1], o = von[von.length - 1];
-  if (Math.hypot(posl[0] - o[0], posl[1] - o[1]) > 0.2) von.push(posl);
-  return von;
-}
-export const cesta = (u, zx, zy) => prevzorkuj(TVARY[u][1]()).map(([x, y]) => [zx ? 100 - x : x, zy ? 70 - y : y]);
-
-// [začiatok, cieľ, sk, cs, en] (poradie nemeniť)
-export const DVOJICE_CIEST = [
-  ['🐝', '🌻', 'od včely ku kvetu', 'od včely ke květině', 'from the bee to the flower'],
-  ['🐭', '🧀', 'od myšky k syru', 'od myšky k sýru', 'from the mouse to the cheese'],
-  ['🚗', '🏠', 'od auta k domu', 'od auta k domu', 'from the car to the house'],
-  ['🐕', '🦴', 'od psíka ku kosti', 'od pejska ke kosti', 'from the dog to the bone'],
-  ['🐇', '🥕', 'od zajačika k mrkve', 'od zajíčka k mrkvi', 'from the rabbit to the carrot'],
-  ['🦔', '🍎', 'od ježka k jablku', 'od ježka k jablku', 'from the hedgehog to the apple'],
-  ['🐿️', '🌰', 'od veveričky k oriešku', 'od veverky k oříšku', 'from the squirrel to the nut'],
-  ['✉️', '📮', 'od listu k schránke', 'od dopisu ke schránce', 'from the letter to the postbox'],
-  ['🐈', '🥛', 'od mačky k mlieku', 'od kočky k mléku', 'from the cat to the milk'],
-  ['🚂', '🚉', 'od vlaku k stanici', 'od vlaku k nádraží', 'from the train to the station'],
-  ['🐦', '🌳', 'od vtáčika k stromu', 'od ptáčka ke stromu', 'from the bird to the tree'],
-  ['⛵', '🏝️', 'od loďky k ostrovu', 'od loďky k ostrovu', 'from the boat to the island'],
-];
-const JAZYK_I = { sk: 2, cs: 3, en: 4 };
 
 const T = {
-  sk: { popis: (f) => `Obkresli cestu ${f}. Ťahaj prstom alebo myšou.`, pomoc: 'Dokresli za mňa', nap: 'Choď pomaly. Čiara pokračuje od oranžovej bodky.',
-    vys: 'Celá cesta je obkreslená.', spat: 'Vráť prst k oranžovej bodke.', bez: 'bez zídenia z cesty', zislo: 'zídení z cesty: {n}', spomocou: 'dokreslené s pomocou' },
-  cs: { popis: (f) => `Obkresli cestu ${f}. Táhni prstem nebo myší.`, pomoc: 'Dokresli za mě', nap: 'Jdi pomalu. Čára pokračuje od oranžové tečky.',
-    vys: 'Celá cesta je obkreslená.', spat: 'Vrať prst k oranžové tečce.', bez: 'bez sjetí z cesty', zislo: 'sjetí z cesty: {n}', spomocou: 'dokresleno s pomocí' },
-  en: { popis: (f) => `Trace the road ${f}. Drag with your finger or the mouse.`, pomoc: 'Finish it for me', nap: 'Go slowly. The line continues from the orange dot.',
-    vys: 'The whole road is traced.', spat: 'Bring your finger back to the orange dot.', bez: 'never left the road', zislo: 'left the road: {n}', spomocou: 'finished with help' },
+  sk: { ako: 'Choď po čiare a ťukni na písmeno.', nap: 'Začni pri krúžku a choď po čiare prstom až dole.' },
+  cs: { ako: 'Jdi po čáře a ťukni na písmeno.', nap: 'Začni u kroužku a jdi po čáře prstem až dolů.' },
+  en: { ako: 'Follow the line and tap the letter.', nap: 'Start at the circle and follow the line with your finger all the way down.' },
 };
+const otazka = (t, c, j) => TEMY[t][1][JAZYK_I[j]].replace('{x}', TEMY[t][3][c][1 + JAZYK_I[j]]);
+const veta = (t, c, p, j) => TEMY[t][2][JAZYK_I[j]].replace('{p}', PISMENA[p]).replace('{x}', TEMY[t][3][c][1 + JAZYK_I[j]]);
 
-const bodyD = (b) => `M${b.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L')}`;
-const znacka = ([x, y], e, trieda) => `<text class="${trieda}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
-/** Kresba cesty; `dokial` = koľko bodov je už obkreslených. */
-export function cestaSvg(u, p, zx, zy, dokial = 0, trieda = 'ob-svg') {
-  const b = cesta(u, zx, zy);
-  const w = TVARY[u][0];
-  const [a, z] = DVOJICE_CIEST[p];
-  return `<svg class="t-svg ${trieda}" viewBox="0 0 100 70" aria-hidden="true">
-    <path class="ob-cesta" d="${bodyD(b)}" stroke-width="${w}"/>
-    <path class="ob-stred" d="${bodyD(b)}"/>
-    <polyline class="ob-ciara" stroke-width="${(w * 0.42).toFixed(1)}" points="${b.slice(0, dokial).map((x) => x.map((n) => n.toFixed(2)).join(',')).join(' ')}"/>
-    <circle class="ob-bod" cx="${b[Math.max(0, dokial - 1)][0].toFixed(2)}" cy="${b[Math.max(0, dokial - 1)][1].toFixed(2)}" r="${(w * 0.36).toFixed(1)}"/>
-    ${znacka(b[0], a, 'ob-zac')}${znacka(b[b.length - 1], z, 'ob-ciel')}
-  </svg>`;
+/** Dráhy čiar: pre každú čiaru jej miesto (0 = vľavo) na začiatku a po každom rade krížení. Rad = [s, …]: vymení sa s a s + 1. */
+export function drahy(n, rady) {
+  const kto = Array.from({ length: n }, (_, i) => i);
+  const von = kto.map((i) => [i]);
+  for (const rad of rady) {
+    for (const s of rad) [kto[s], kto[s + 1]] = [kto[s + 1], kto[s]];
+    kto.forEach((c, d) => von[c].push(d));
+  }
+  return von;
 }
+
+/** Náhodné kríženia po radoch. V jednom rade sa môžu krížiť aj dve dvojice naraz, inak by bol obrázok samé tesné kľučky. Tie isté dve čiary
+ *  sa hneď znova krížia iba občas (pri dvoch čiarach vždy). */
+function zamotaj(rng, n, krizeni) {
+  const vsetky = Array.from({ length: n - 1 }, (_, s) => s);
+  const dvojice = vsetky.flatMap((a) => vsetky.filter((b) => b > a + 1).map((b) => [a, b]));
+  const rady = [];
+  for (let zostava = krizeni; zostava > 0;) {
+    const predosly = rady[rady.length - 1] || [];
+    const znova = (rad) => rad.filter((s) => predosly.includes(s)).length;
+    const smie = n === 2 || rng.cislo(1, 4) === 1 ? 1 : 0;
+    const vyber = zostava > 1 && dvojice.length && rng.cislo(1, 5) > 1 ? dvojice : vsetky.map((s) => [s]);
+    const dobre = vyber.filter((rad) => znova(rad) <= smie);
+    const rad = rng.vyber(dobre.length ? dobre : vsetky.map((s) => [s]).filter((x) => !znova(x)));
+    rady.push(rad); zostava -= rad.length;
+  }
+  return rady;
+}
+const krizeniNa = (draha) => draha.slice(1).filter((d, i) => d !== draha[i]).length;
+
+// ---------- Kresba (100 × 100, na výšku aj šírku sa natiahne podľa miesta) ----------
+const chvenie = (a, b, c) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return 2 * (x - Math.floor(x)) - 1; }; // „náhoda“, ktorá je vždy rovnaká
+const KRAJ = 5;
+/** Kde je dráha d na hranici radu r (z R radov). */
+const bod = (n, R, r, d) => {
+  const s = 100 / n, vnutri = r > 0 && r < R ? 1 : 0;
+  return [(d + 0.5) * s + vnutri * chvenie(r, d, n) * s * 0.2, KRAJ + ((100 - 2 * KRAJ) * (r + vnutri * chvenie(d, r, 7) * 0.15)) / R];
+};
+const c1 = (n) => n.toFixed(1);
+/** Hladká čiara: úseky [rad, a, b, sklon v a, sklon v b]. Bod má iba tam, kde mení dráhu, a kde pokračuje tým istým smerom, tam sa nezalomí. */
+function useky(n, draha) {
+  const R = draha.length - 1;
+  const b = draha.map((d, r) => [r, d]).filter(([r, d]) => r === 0 || r === R || draha[r - 1] !== d || draha[r + 1] !== d).map(([r, d]) => [r, bod(n, R, r, d)]);
+  const smer = b.slice(1).map(([, [x, y]], i) => (x - b[i][1][0]) / (y - b[i][1][1]));
+  const sklon = b.map((_, i) => (i && i < smer.length && smer[i - 1] * smer[i] > 0 ? (2 * smer[i - 1] * smer[i]) / (smer[i - 1] + smer[i]) : 0));
+  return smer.map((_, i) => [b[i][0], b[i][1], b[i + 1][1], sklon[i], sklon[i + 1]]);
+}
+const riadiace = ([, [x0, y0], [x1, y1], s0, s1]) => { const v = (y1 - y0) / 3; return [[x0, y0], [x0 + s0 * v, y0 + v], [x1 - s1 * v, y1 - v], [x1, y1]]; };
+const naUseku = (u, t) => {
+  const k = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3], r = riadiace(u);
+  return [0, 1].map((o) => r.reduce((s, x, i) => s + x[o] * k[i], 0));
+};
+const ciaraD = (n, draha) => {
+  const u = useky(n, draha), [x0, y0] = u[0][1], [x1] = u[u.length - 1][2];
+  return `M${c1(x0)} 0 L${c1(x0)} ${c1(y0)}${u.map((x) => ` C${riadiace(x).slice(1).map((b) => b.map(c1).join(' ')).join(' ')}`).join('')} L${c1(x1)} 100`;
+};
+/** Všetky čiary. V každom krížení jedna čiara prechádza ponad druhú (okolo nej je medzera), nech vidno, kadiaľ ktorá pokračuje. */
+function siet(n, rady) {
+  const cesty = drahy(n, rady), kusy = cesty.map((d) => useky(n, d));
+  const von = cesty.map((d, c) => `<path class="ob-ciara" data-c="${c}" d="${ciaraD(n, d)}"/>`);
+  rady.forEach((rad, r) => rad.forEach((s) => {
+    const dve = [s, s + 1].map((d) => cesty.findIndex((x) => x[r] === d));
+    if (chvenie(r, s, 3) > 0) dve.reverse();
+    const [hore, dole] = dve.map((c) => kusy[c].find((u) => u[0] === r));
+    let t = 0.5; // miesto kríženia (v rovnakej výške majú obe čiary rovnaké x)
+    for (let k = 1, d = 1; k < 40; k++) {
+      const [x, y] = naUseku(hore, k / 40), naDole = Math.min(1, Math.max(0, (y - dole[1][1]) / (dole[2][1] - dole[1][1])));
+      const o = Math.abs(x - naUseku(dole, naDole)[0]) / Math.abs(hore[2][0] - hore[1][0]);
+      if (o < d) { d = o; t = k / 40; }
+    }
+    const kus = (od, po) => `M${Array.from({ length: 11 }, (_, i) => naUseku(hore, od + ((po - od) * i) / 10).map(c1).join(' ')).join(' L')}`;
+    von.push(`<path class="ob-medzera" d="${kus(Math.max(0.05, t - 0.24), Math.min(0.95, t + 0.24))}"/><path class="ob-ciara" data-c="${dve[0]}" d="${kus(Math.max(0, t - 0.3), Math.min(1, t + 0.3))}"/>`);
+  }));
+  return von.join('');
+}
+const svg = (obsah, trieda = '') => `<svg class="ob-svg ${trieda}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${obsah}</svg>`;
+const vec = (e) => `<span class="t-emoji">${e}</span>`;
 
 export default {
   id: 'obkresli',
-  nazov: 'Obkresli prstom',
+  nazov: 'Zamotané čiary',
   urovne: 10,
 
   vytvor(rng, uroven, kontext) {
-    const u = Math.min(10, Math.max(1, uroven)) - 1;
+    const u = Math.min(10, Math.max(1, uroven));
     const j = jazyk(kontext);
-    const t = T[j];
-    const p = rng.cislo(0, DVOJICE_CIEST.length - 1);
-    const zx = u >= 2 && rng.cislo(0, 1) === 1;
-    const zy = rng.cislo(0, 1) === 1;
+    const [n, od, po, naHladanej] = UROVNE[u - 1];
+    const t = Number.isInteger(kontext?.kolo) || Number.isInteger(kontext?.den) ? podlaKola(TEMY.map((_, i) => i), kontext) : rng.cislo(0, TEMY.length - 1);
+    const veci = rng.zamiesaj(TEMY[t][3].map((_, i) => i)).slice(0, n);
+    let rady, vhodne;
+    do {
+      rady = zamotaj(rng, n, rng.cislo(od, po));
+      vhodne = drahy(n, rady).map((d, c) => [c, krizeniNa(d)]).filter(([, k]) => k >= naHladanej).map(([c]) => c);
+    } while (!vhodne.length);
+    const h = rng.vyber(vhodne);
+    const ok = drahy(n, rady)[h].at(-1);
     return {
-      zadanie: t.popis(DVOJICE_CIEST[p][JAZYK_I[j]]),
-      odpoved: '',
-      odpovedText: '',
-      napoveda: t.nap,
-      vysvetlenie: t.vys,
-      data: { u, p, zx, zy, j },
+      zadanie: `<strong>${otazka(t, veci[h], j)}</strong><br>${T[j].ako}`,
+      odpoved: ok,
+      odpovedText: PISMENA[ok],
+      napoveda: T[j].nap,
+      vysvetlenie: veta(t, veci[h], ok, j),
+      data: { t, veci, h, rady, j },
     };
   },
 
-  // vstup = [koľkokrát prst zišiel z cesty, 1 ak pomohlo „Dokresli za mňa“]
-  vysledok(vstup) { return vstup[1] ? 'ukazane' : vstup[0] <= 3 ? 'prvy' : 'druhy'; },
+  over(uloha, vstup) { return vstup === uloha.odpoved; },
+
+  /** Najdlhšia rada (spodok.js jej drží miesto). */
+  rada: (uloha) => {
+    const { t, veci, rady, h, j } = uloha.data;
+    return `${drahy(veci.length, rady).map((d, c) => (c === h ? '' : veta(t, veci[c], d.at(-1), j))).sort((a, b) => b.length - a.length)[0]} ${uloha.napoveda}`;
+  },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const { u, p, zx, zy, j } = uloha.data;
-    const t = T[j];
-    const b = cesta(u, zx, zy);
-    const w = TVARY[u][0];
+    const { t, veci, h, rady, j } = uloha.data;
+    const n = veci.length, cesty = drahy(n, rady), ciel = (p) => cesty.findIndex((d) => d.at(-1) === p); // ktorá čiara končí pri písmene p
     const k = karta(kontajner, {
       popis: uloha.zadanie, trieda: 't-ob',
-      html: `<div class="ob-obal">${cestaSvg(u, p, zx, zy, 1)}</div>
-        <div class="t-pomoc"><button type="button" class="tl tl-druhotne" data-a="pomoc">${t.pomoc}</button></div>`,
+      html: `<div class="ob-obal" style="--n:${n};--h:${h}">
+          <div class="ob-hore">${veci.map((v, i) => `<span class="ob-vec${i === h ? ' ob-hladana' : ''}">${vec(TEMY[t][3][v][0])}</span>`).join('')}</div>
+          <div class="ob-siet">${svg(siet(n, rady))}${svg(`<polyline class="ob-stopa"/><path class="ob-spravna" d="${ciaraD(n, cesty[h])}"/>`, 'ob-nad')}</div>
+          <div class="ob-dole">${veci.map((_, p) => `<button type="button" class="ob-b" data-i="${p}">${vec(TEMY[t][0])}<b>${PISMENA[p]}</b></button>`).join('')}</div>
+        </div>`,
     });
-    const svg = k.$('svg');
-    const ciara = svg.querySelector('.ob-ciara');
-    const bod = svg.querySelector('.ob-bod');
-    const tl = k.$('[data-a="pomoc"]');
-    const OKNO = 8; // o koľko bodov dopredu sa dá naraz postúpiť (≈ 10 jednotiek)
-    const dosah = Math.max(w / 2 + 1.5, 7);
-    let i = 0, mimo = 0, von = false, kreslim = null, hotovo = false, casovac = 0;
+    const plocha = k.$('.ob-siet'), stopa = k.$('.ob-stopa'), tl = k.$$('.ob-b');
+    let hotovo = false, zle = null, kreslim = false, body = [];
+    const odpovedz = (p) => { if (!hotovo && !tl[p].disabled) { zle = p; priOdpovedi(p); } };
+    k.$('.ob-dole').addEventListener('click', (e) => { const b = e.target.closest('.ob-b'); if (b) odpovedz(Number(b.dataset.i)); });
 
-    const prekresli = () => {
-      ciara.setAttribute('points', b.slice(0, i + 1).map((x) => x.map((n) => n.toFixed(2)).join(',')).join(' '));
-      bod.setAttribute('cx', b[i][0].toFixed(2)); bod.setAttribute('cy', b[i][1].toFixed(2));
-    };
-    const koniec = (pomoc) => {
-      hotovo = true; kreslim = null;
-      clearInterval(casovac);
-      tl.parentElement.hidden = true;
-      svg.classList.add('ob-hotove');
-      if (pomoc) k.riesenie(uloha.vysvetlenie);
-      priOdpovedi([mimo, pomoc ? 1 : 0]);
-    };
-    const poloha = (e) => {
-      const bodSvg = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-      return [bodSvg.x, bodSvg.y];
-    };
-    /** Posunie čiaru za prstom (iba po ceste a najviac o kúsok dopredu). Vráti, či sa pohla. */
-    const posun = ([x, y]) => {
-      let novy = i;
-      for (let n = i + 1; n <= Math.min(b.length - 1, i + OKNO); n++) if (Math.hypot(b[n][0] - x, b[n][1] - y) <= dosah) novy = n;
-      if (novy === i) return false;
-      i = novy; prekresli();
-      return true;
-    };
-    const naCeste = ([x, y]) => b.some(([cx, cy]) => Math.hypot(cx - x, cy - y) <= w / 2 + 3);
-    svg.addEventListener('pointerdown', (e) => {
-      if (hotovo || casovac) return;
+    // Stopa prsta: nič nehodnotí, iba ukazuje, kade už človek išiel. Kto prst zdvihne a pokračuje, stopa sa nestratí.
+    const poloha = (e) => { const r = plocha.getBoundingClientRect(); return [(100 * (e.clientX - r.left)) / r.width, (100 * (e.clientY - r.top)) / r.height]; };
+    const kresli = () => stopa.setAttribute('points', body.map((b) => b.map(c1).join(',')).join(' '));
+    plocha.addEventListener('pointerdown', (e) => {
+      if (hotovo) return;
       e.preventDefault();
-      svg.setPointerCapture(e.pointerId);
-      kreslim = poloha(e); von = false;
-      // ťuknutie inde sa neráta ako zídenie z cesty, iba sa povie, odkiaľ pokračovať
-      const priBodke = Math.hypot(b[i][0] - kreslim[0], b[i][1] - kreslim[1]) <= dosah;
-      if (posun(kreslim) || priBodke) k.sprava('', ''); else k.sprava('napoveda', t.spat);
-      if (i === b.length - 1) koniec(false);
+      plocha.setPointerCapture(e.pointerId);
+      const b = poloha(e), o = body[body.length - 1];
+      if (!o || Math.hypot(b[0] - o[0], b[1] - o[1]) > 14) body = [];
+      body.push(b); kreslim = true; kresli();
     });
-    svg.addEventListener('pointermove', (e) => {
+    plocha.addEventListener('pointermove', (e) => {
       if (!kreslim || hotovo) return;
-      // rýchly ťah: medzi dvoma hláseniami prsta sa ide po malých krokoch, nech čiara nezaostane
-      const [x0, y0] = kreslim, ciel = poloha(e);
-      const krokov = Math.max(1, Math.ceil(Math.hypot(ciel[0] - x0, ciel[1] - y0) / 3));
-      for (let n = 1; n <= krokov; n++) posun([x0 + ((ciel[0] - x0) * n) / krokov, y0 + ((ciel[1] - y0) * n) / krokov]);
-      kreslim = ciel;
-      if (i === b.length - 1) { koniec(false); return; }
-      // zídenie z cesty sa ráta raz, kým sa prst nevráti
-      const jeNaCeste = naCeste(ciel);
-      if (!jeNaCeste && !von) { von = true; mimo++; k.sprava('napoveda', t.spat); }
-      else if (jeNaCeste && von) { von = false; k.sprava('', ''); }
+      const b = poloha(e), o = body[body.length - 1];
+      if (Math.hypot(b[0] - o[0], b[1] - o[1]) < 1) return;
+      body.push([Math.min(100, Math.max(0, b[0])), Math.min(100, Math.max(0, b[1]))]); kresli();
     });
-    const pusti = () => { kreslim = null; if (von) { von = false; k.sprava('', ''); } };
-    svg.addEventListener('pointerup', pusti);
-    svg.addEventListener('pointercancel', pusti);
-    tl.addEventListener('click', () => {
-      if (hotovo || casovac) return;
-      tl.disabled = true;
-      casovac = setInterval(() => {
-        if (!svg.isConnected) { clearInterval(casovac); return; }
-        i = Math.min(b.length - 1, i + 2);
-        prekresli();
-        if (i === b.length - 1) koniec(true);
-      }, 30);
+    plocha.addEventListener('pointerup', (e) => { // prst dovedený od krúžku až k písmenu = odpoveď; kto skúša inú čiaru alebo ide zdola, iba kreslí
+      if (!kreslim) return;
+      kreslim = false;
+      const [x, y] = poloha(e), zvysok = ((100 - y) / 100) * plocha.clientHeight;
+      const odKruzku = body[0][1] < 30 && Math.floor((body[0][0] * n) / 100) === h;
+      if (odKruzku && zvysok < 24 && zvysok > -100 && x >= 0 && x < 100) odpovedz(Math.floor((x * n) / 100));
     });
+    plocha.addEventListener('pointercancel', () => { kreslim = false; });
 
+    const koniec = (trieda) => {
+      hotovo = true;
+      body = []; kresli();
+      k.el.classList.add('ob-hotove');
+      tl.forEach((b) => { b.disabled = true; });
+      tl[uloha.odpoved].classList.add(trieda);
+    };
     return {
-      napoveda(veta, text) { k.rada(veta, text); },
-      spravne(veta) { k.sprava('spravne', `<strong>${veta}</strong><br>${uloha.vysvetlenie}`); },
-      ukazOdpoved() { k.riesenie(uloha.vysvetlenie); },
+      napoveda(v, text) { // vyskúšaná čiara zbledne a povie sa, kam vedie: ostane menej možností
+        const c = ciel(zle);
+        tl[zle].disabled = true;
+        k.$$(`.ob-ciara[data-c="${c}"]`).forEach((x) => x.classList.add('ob-bleda'));
+        k.rada(v, text ? `${veta(t, veci[c], zle, j)} ${text}` : '');
+      },
+      spravne(v) { koniec('ok'); k.sprava('spravne', `<strong>${v}</strong>`); },
+      ukazOdpoved() { koniec('ukazana'); k.riesenie(uloha.vysvetlenie); },
     };
   },
 
-  popisOdpovede: (vstup, uloha) => {
-    const t = T[uloha.data.j];
-    if (vstup[1]) return t.spomocou;
-    return Number(vstup[0]) ? t.zislo.replace('{n}', vstup[0]) : t.bez;
-  },
-  popisSpravnej: () => '',
-  obrazok: (uloha) => ({ u: uloha.data.u, p: uloha.data.p, zx: uloha.data.zx, zy: uloha.data.zy }),
-  nahlad(x) {
-    if (cele(x.u, 0, TVARY.length - 1) === null || cele(x.p, 0, DVOJICE_CIEST.length - 1) === null) return '';
-    return cestaSvg(x.u, x.p, x.zx === true, x.zy === true, cesta(x.u, x.zx === true, x.zy === true).length, 'ob-svg nh-ob');
+  popisOdpovede: (vstup) => PISMENA[vstup] ?? '',
+  obrazok: (uloha, vstupy) => ({ t: uloha.data.t, c: uloha.data.veci, h: uloha.data.h, r: uloha.data.rady, tl: vstupy.filter(Number.isInteger).slice(0, 4) }),
+  nahlad(x) { // úlohy spred 27. 12. 2026 (obkresľovanie cesty) náhľad nemajú
+    if (cele(x.t, 0, TEMY.length - 1) === null || !celePole(x.c, 0, 4, 5) || x.c.length < 2) return '';
+    const n = x.c.length, h = cele(x.h, 0, n - 1);
+    if (h === null || !Array.isArray(x.r) || x.r.length > 20 || !x.r.every((r) => celePole(r, 0, n - 2, 2))) return '';
+    const cesta = drahy(n, x.r)[h], ok = cesta.at(-1);
+    const stav = (p) => (p === ok ? 'ok' : Array.isArray(x.tl) && x.tl.includes(p) ? 'zle' : '');
+    return `<div class="nh-ob"><div class="nh-ob-r">${x.c.map((v, i) => `<span${i === h ? ' class="nh-ob-h"' : ''}>${vec(TEMY[x.t][3][v][0])}</span>`).join('')}</div>${
+      svg(`${siet(n, x.r)}<path class="ob-spravna" d="${ciaraD(n, cesta)}"/>`)}<div class="nh-ob-r">${
+      x.c.map((_, p) => `<span class="nh-m ${stav(p)}">${vec(TEMY[x.t][0])}<b>${PISMENA[p]}${{ ok: ' ✓', zle: ' ✗', '': '' }[stav(p)]}</b></span>`).join('')}</div></div>`;
   },
 };
