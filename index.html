@@ -6,8 +6,14 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#F4F6F8">
   <title>Dnešné úlohy</title>
-  <link rel="stylesheet" href="css/styl.css">
-  <link rel="stylesheet" href="css/obrazkove.css">
+  <!-- Obrazovka načítavania má štýl priamo tu a ostatné štýly sú až pod ňou: ukáže sa aj vtedy, keď sa nič ďalšie nenačíta. -->
+  <style>
+    body { margin: 0; background: #F4F6F8; color: #14233C; font-family: Lexend, system-ui, sans-serif; }
+    .nacitavam { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 16px; text-align: center; }
+    .nacitavam p { margin: 0; max-width: 26ch; font-size: 26px; line-height: 1.4; }
+    .nacitavam button { min-height: 76px; padding: 0 40px; border: 0; border-radius: 14px; background: #1F4E8C; color: #fff; font: 700 28px Lexend, system-ui, sans-serif; }
+    .nacitavam [hidden] { display: none; }
+  </style>
 </head>
 <body>
   <header class="hore">
@@ -15,8 +21,36 @@
     <div id="bodky" class="bodky" role="img"></div>
   </header>
   <main id="obsah" class="obsah">
-    <noscript><p class="veta">Táto stránka potrebuje zapnutý JavaScript.</p></noscript>
+    <div class="nacitavam" role="status"><p>Úlohy sa načítavajú…</p><button type="button" hidden>Skúsiť znova</button></div>
+    <noscript><style>.nacitavam { display: none; }</style><p class="veta">Táto stránka potrebuje zapnutý JavaScript.</p></noscript>
   </main>
-  <script type="module" src="js/hlavny.js"></script>
+  <script>
+    // Appka je jeden súbor (spolu.js). Keď sa nenačíta, dvakrát sa to skúsi znova samo, potom sa ukáže veta a tlačidlo, nikdy nie prázdna stránka.
+    (function () {
+      var pokus = 0, okno = document.querySelector('.nacitavam'), tlacidlo = okno.querySelector('button');
+      function bezi() { return !document.querySelector('.nacitavam'); } // appka obrazovku načítavania prepíše
+      function povedz(veta) {
+        if (bezi()) return;
+        okno.querySelector('p').textContent = veta;
+        tlacidlo.hidden = false;
+      }
+      function nejde() { povedz('Úlohy sa nepodarilo načítať. Skontroluj internet a ťukni na tlačidlo.'); }
+      tlacidlo.addEventListener('click', function () { location.reload(); });
+      window.nenacitane = function () {
+        if (bezi()) return;
+        if (++pokus > 2) return nejde();
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.type = 'module'; s.src = 'spolu.js?pokus=' + pokus; s.onerror = window.nenacitane;
+          document.body.appendChild(s);
+        }, pokus * 1500);
+      };
+      window.addEventListener('error', function (e) { if (e.message) nejde(); }); // chyba pri štarte appky
+      setTimeout(function () { povedz('Načítava sa to dlhšie ako zvyčajne. Chvíľku počkaj alebo ťukni na tlačidlo.'); }, 15000);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styl.css">
+  <link rel="stylesheet" href="css/obrazkove.css">
+  <script type="module" src="spolu.js" onerror="nenacitane()"></script>
 </body>
 </html>
