@@ -4,20 +4,16 @@
 //         8 tvar po 2 a farba po 3  9 skupinky, ktoré rastú  10 tvar po 3, farba po 2, veľkosť po 2
 import { zobrazMriezku, sDoplnenim, jazyk } from '../memo-ui.js';
 import { cele, celePole } from '../karta.js';
+import { hex, nazovFarby, rozneFarby } from '../farby-kresby.js';
 
-// Prvok = [tvar, farba, malý, otočenie po 90°]
-const FARBY = ['#E8894A', '#4A2C5A', '#2F7D4F', '#2F6DB5'];
+// Prvok = [tvar, farba, malý, otočenie po 90°]. Číslo farby (ide aj do náhľadu výsledku, preto iba dopĺňať na konci) → farba z farby-kresby.js.
+const FARBY = [2, 5, 7, 6, 3, 1, 4, 8];
 const CESTY = ['M24 5a19 19 0 1 0 0 38a19 19 0 1 0 0-38Z', 'M9 9h30v30H9Z', 'M24 6L43 41H5Z',
   'M24 4l6 13 14 2-10 10 3 15-13-7-13 7 3-15L4 19l14-2Z', 'M24 3L43 24 24 45 5 24Z', 'M24 4L42 24H31v20H17V24H6Z'];
 const TVARY = {
   sk: [['kruh', 0], ['štvorec', 0], ['trojuholník', 0], ['hviezda', 1], ['kosoštvorec', 0], ['šípka', 1]],
   cs: [['kruh', 0], ['čtverec', 0], ['trojúhelník', 0], ['hvězda', 1], ['kosočtverec', 0], ['šipka', 1]],
   en: [['circle', 0], ['square', 0], ['triangle', 0], ['star', 0], ['diamond', 0], ['arrow', 0]],
-};
-const PRIDAVNE = {
-  sk: [['oranžový', 'oranžová'], ['fialový', 'fialová'], ['zelený', 'zelená'], ['modrý', 'modrá']],
-  cs: [['oranžový', 'oranžová'], ['fialový', 'fialová'], ['zelený', 'zelená'], ['modrý', 'modrá']],
-  en: [['orange'], ['purple'], ['green'], ['blue']],
 };
 const SMERY = { sk: ['hore', 'doprava', 'dole', 'doľava'], cs: ['nahoru', 'doprava', 'dolů', 'doleva'], en: ['up', 'right', 'down', 'left'] };
 const MALY = { sk: ['malý', 'malá'], cs: ['malý', 'malá'], en: ['small'] };
@@ -35,14 +31,14 @@ const T = {
 
 export function nazovPrvku([t, f, m, r], j) {
   const [meno, rod] = TVARY[j][t];
-  const farba = PRIDAVNE[j][f][rod] ?? PRIDAVNE[j][f][0];
+  const farba = rod || j === 'en' ? nazovFarby(FARBY[f], j) : nazovFarby(FARBY[f], j).replace(/á$/, 'ý'); // modrá šípka, modrý kruh
   const maly = m ? `${MALY[j][rod] ?? MALY[j][0]} ` : '';
   return t === 5 ? `${maly}${farba} ${meno} ${SMERY[j][r]}` : `${maly}${farba} ${meno}`;
 }
 export const prvokSvg = (p, j = 'sk') => {
   const [t, f, m, r] = p;
   const s = m ? 0.62 : 1;
-  return `<svg class="t-svg vz" viewBox="0 0 48 48" role="img" aria-label="${nazovPrvku(p, j)}"><path d="${CESTY[t]}" fill="${FARBY[f]}" transform="translate(24 24) rotate(${r * 90}) scale(${s}) translate(-24 -24)"/></svg>`;
+  return `<svg class="t-svg vz" viewBox="0 0 48 48" role="img" aria-label="${nazovPrvku(p, j)}"><path d="${CESTY[t]}" fill="${hex(FARBY[f])}" stroke="#2B1F33" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="translate(24 24) rotate(${r * 90}) scale(${s}) translate(-24 -24)"/></svg>`;
 };
 const rovnaky = (a, b) => a.every((v, i) => v === b[i]);
 const radHtml = (rad, j) => `<div class="vz-rad">${rad.map((p) => (p ? `<span class="vz-p">${prvokSvg(p, j)}</span>` : '<span class="vz-p vz-otaznik">?</span>')).join('')}</div>`;
@@ -56,7 +52,7 @@ export default {
     const u = Math.min(10, Math.max(1, uroven));
     const j = jazyk(kontext);
     const t = rng.zamiesaj([0, 1, 2, 3, 4]);
-    const f = rng.zamiesaj([0, 1, 2, 3]);
+    const f = rozneFarby(rng, 4).map((x) => FARBY.indexOf(x));
     const P = (i) => [t[i], f[i], 0, 0];
     let cely, chyba, nap = T[j].opakuje, vys = T[j].vys;
     const podla = (vzor, dlzka) => Array.from({ length: dlzka }, (_, i) => P(vzor[i % vzor.length]));
@@ -115,7 +111,7 @@ export default {
   popisOdpovede: (vstup, uloha) => (uloha.data.moznosti[vstup] ? nazovPrvku(uloha.data.moznosti[vstup], uloha.data.j) : ''),
   obrazok: (uloha, vstupy) => ({ r: uloha.data.rad, m: uloha.data.moznosti, ok: uloha.odpoved, tl: vstupy.filter(Number.isInteger).slice(0, 4) }),
   nahlad(x) {
-    const prvok = (p) => celePole(p, 0, 5, 4) && p.length === 4 && cele(p[1], 0, 3) !== null && cele(p[2], 0, 1) !== null && cele(p[3], 0, 3) !== null;
+    const prvok = (p) => celePole(p, 0, 7, 4) && p.length === 4 && p[0] < TVARY.sk.length && cele(p[1], 0, FARBY.length - 1) !== null && cele(p[2], 0, 1) !== null && cele(p[3], 0, 3) !== null;
     if (!Array.isArray(x.r) || x.r.length > 10 || !x.r.every((p) => p === null || prvok(p)) || !Array.isArray(x.m) || x.m.length > 4 || !x.m.every(prvok)) return '';
     const ok = cele(x.ok, 0, x.m.length - 1);
     const stav = (k) => (k === ok ? 'ok' : Array.isArray(x.tl) && x.tl.includes(k) ? 'zle' : '');

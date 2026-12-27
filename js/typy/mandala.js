@@ -7,14 +7,17 @@
 import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
-import { hex, nazovFarby, platnaFarba, paletaHtml, ODTIENE, FARBY_K } from '../farby-kresby.js';
+import { hex, nazovFarby, platnaFarba, paletaHtml, rozneFarby, znackaZle, ODTIENE, FARBY_K } from '../farby-kresby.js';
 
 const CASTI = [3, 3, 3, 3, 3, 4, 4, 5, 5, 5];
 const PRIDAVNE = {
-  sk: { modra: ['modrá', 'modrú'], zelena: ['zelená', 'zelenú'], fialova: ['fialová', 'fialovú'], oranzova: ['oranžová', 'oranžovú'] },
-  cs: { modra: ['modrá', 'modrou'], zelena: ['zelená', 'zelenou'], fialova: ['fialová', 'fialovou'], oranzova: ['oranžová', 'oranžovou'] },
-  en: { modra: ['blue'], zelena: ['green'], fialova: ['purple'], oranzova: ['orange'] },
+  sk: { modra: ['modrá', 'modrú'], zelena: ['zelená', 'zelenú'], fialova: ['fialová', 'fialovú'], cervena: ['červená', 'červenú'], hneda: ['hnedá', 'hnedú'] },
+  cs: { modra: ['modrá', 'modrou'], zelena: ['zelená', 'zelenou'], fialova: ['fialová', 'fialovou'], cervena: ['červená', 'červenou'], hneda: ['hnědá', 'hnědou'] },
+  en: { modra: ['blue'], zelena: ['green'], fialova: ['purple'], cervena: ['red'], hneda: ['brown'] },
 };
+// Dva rady odtieňov v jednom obrázku iba také, kde sa dobre líšia tmavé aj svetlé odtiene (bledomodrá a bledofialová sú skoro rovnaké).
+export const RADY_SPOLU = [['modra', 'zelena'], ['modra', 'oranzova'], ['modra', 'cervena'], ['modra', 'hneda'], ['fialova', 'zelena'], ['fialova', 'oranzova'],
+  ['tyrkysova', 'oranzova'], ['tyrkysova', 'cervena'], ['tyrkysova', 'hneda']];
 // Úroveň 1 je vždy voľná, zakaždým s iným námetom (inak by prišla stále tá istá úloha).
 const NAMETY = {
   sk: ['podľa chuti', 'farbami jari', 'ako západ slnka', 'farbami jesene', 'ako rozkvitnutú lúku', 'svojimi obľúbenými farbami', 'ako more', 'farbami leta',
@@ -101,6 +104,8 @@ const BALON = (y) => { // guľa, ktorá sa pod stredom plynulo zužuje ku košu
 const TMAVA = '#2B1F33';
 
 // Poradie nemeniť (číslo tvaru ide do náhľadu), iba dopĺňať. 0–3 = kvet. `zhora` = časti idú zhora nadol, inak od okraja do stredu.
+// `uzky` = výrez bez prázdnych okrajov po stranách: vysoký tvar sa aj na telefóne zmestí vedľa vzoru a je rovnako veľký.
+const UZKY = '-92 -124 184 248';
 const TVARY = [
   ...LUPENE.map((_, i) => ({ co: 0, casti: (k) => kvet(k, i) })),
   { co: 1, casti: (k) => Array.from({ length: k }, (_, i) => { const a = 118 / 2 ** Math.floor(i / 2); return lomena(i % 2 ? [[0, -a], [a, 0], [0, a], [-a, 0]] : [[-a, -a], [a, -a], [a, a], [-a, a]]); }) },
@@ -108,19 +113,19 @@ const TVARY = [
   { co: 3, casti: (k) => mensie(k, 1, 0.27).map((s) => { const b = (x, y) => `${c1(x * s)} ${c1(y * s - 10)}`; return `M${b(0, 122)}C${b(-34, 88)} ${b(-120, 36)} ${b(-120, -32)}C${b(-120, -78)} ${b(-86, -104)} ${b(-54, -104)}C${b(-26, -104)} ${b(-8, -88)} ${b(0, -66)}C${b(8, -88)} ${b(26, -104)} ${b(54, -104)}C${b(86, -104)} ${b(120, -78)} ${b(120, -32)}C${b(120, 36)} ${b(34, 88)} ${b(0, 122)}Z`; }) },
   { co: 4, vb: '-136 -64 272 150', casti: (k) => mensie(k, 120, 30).map((R) => `M${-R} 62A${R} ${R} 0 0 1 ${R} 62Z`),
     nad: `<g fill="#fff" stroke="${TMAVA}" stroke-width="2.4">${[-84, 84].map((x) => `<path d="M${x - 34} 80a15 15 0 0 1 2-29a20 20 0 0 1 36-6a17 17 0 0 1 28 14a11 11 0 0 1-2 21z"/>`).join('')}</g>` },
-  { co: 5, zhora: true, casti: (k) => pasy(k, -114, 112, VAZA) },
-  { co: 6, zhora: true, casti: (k) => pasy(k, -120, 62, BALON),
+  { co: 5, uzky: UZKY, zhora: true, casti: (k) => pasy(k, -114, 112, VAZA) },
+  { co: 6, uzky: UZKY, zhora: true, casti: (k) => pasy(k, -120, 62, BALON),
     pod: `<path d="M-22 60L-17 90M22 60L17 90" stroke="${TMAVA}" stroke-width="2.4"/><rect x="-20" y="88" width="40" height="30" rx="5" fill="#C98B4B" stroke="${TMAVA}" stroke-width="2.4"/>` },
   { co: 7, zhora: true, casti: (k) => mensie(k, 114, 46).reverse().map((w, i) => { const v = 196 / k, y = -86 + i * v; return `M${-w} ${c1(y + v)}V${c1(y + 8)}q0-8 8-8H${w - 8}q8 0 8 8V${c1(y + v)}Z`; }),
     pod: `<path d="M-4 -86v-22h8v22z" fill="#8DB7E6" stroke="${TMAVA}" stroke-width="2"/><path d="M0 -122q8 9 0 15q-8-6 0-15z" fill="#F2A03D" stroke="${TMAVA}" stroke-width="1.6"/><path d="M-122 112H122" stroke="${TMAVA}" stroke-width="6" stroke-linecap="round"/>` },
 ];
 const NOVE = [4, 5, 6, 7, 8, 9, 10]; // tvary, z ktorých sa vyberá (po rade)
 
-export function svg(farby, { tvar = NOVE[0], klik = false, trieda = 'md-svg', zle = [], popis = '' } = {}) {
+export function svg(farby, { tvar = NOVE[0], klik = false, trieda = 'md-svg', zle = [], popis = '', tesne = false } = {}) {
   const v = TVARY[tvar];
-  const casti = v.casti(farby.length).map((d, i) => `<path class="md-kruh${zle.includes(i) ? ' vm-zle' : ''}" d="${d}" fill="${hex(farby[i] || 0)}"${klik ? ` data-k="${i}" role="button" tabindex="0" aria-label="${popis.replace('{k}', i + 1)}"` : ''}/>`);
-  const zlePoslednou = [...casti.filter((_, i) => !zle.includes(i)), ...casti.filter((_, i) => zle.includes(i))]; // čiarkovaný okraj nesmie zakryť susedná časť
-  return `<svg class="t-svg ${trieda}" viewBox="${v.vb || '-124 -124 248 248'}"${klik ? '' : ' aria-hidden="true"'}>${v.pod || ''}${(v.zhora ? zlePoslednou : casti).join('')}${v.nad ? `<g class="vm-ozdoby">${v.nad}</g>` : ''}</svg>`;
+  const cesty = v.casti(farby.length);
+  const casti = cesty.map((d, i) => `<path class="md-kruh" d="${d}" fill="${hex(farby[i] || 0)}"${klik ? ` data-k="${i}" role="button" tabindex="0" aria-label="${popis.replace('{k}', i + 1)}"` : ''}/>`);
+  return `<svg class="t-svg ${trieda}" viewBox="${(tesne && v.uzky) || v.vb || '-124 -124 248 248'}"${klik ? '' : ' aria-hidden="true"'}>${v.pod || ''}${casti.join('')}${zle.map((i) => znackaZle(cesty[i])).join('')}${v.nad ? `<g class="vm-ozdoby">${v.nad}</g>` : ''}</svg>`;
 }
 
 // Pravidlá s viacerými správnymi vyfarbeniami. Čísla farieb jedného radu odtieňov idú od najtmavšej po najsvetlejšiu.
@@ -156,9 +161,8 @@ export default {
     const k = CASTI[u - 1];
     const tvar = poRade(rng, NOVE, kontext);
     const smer = TVARY[tvar].zhora ? 1 : 0;
-    const farby3 = rng.zamiesaj([1, 2, 5, 6, 7, 4]).slice(0, 3);
-    // dve farby naraz (9, 10) iba z tých, ktoré sa dobre odlíšia aj podľa mena; jedna farba ide po rade zo všetkých
-    const [dvaA, fb] = rng.zamiesaj(Object.keys(PRIDAVNE.sk));
+    const farby4 = rozneFarby(rng, 4), farby3 = farby4.slice(0, 3);
+    const [dvaA, fb] = rng.zamiesaj(rng.vyber(RADY_SPOLU.filter((d) => d.every((f) => PRIDAVNE.sk[f])))); // 9, 10: dve farby menom
     const jedna = poRade(rng, Object.keys(ODTIENE), kontext);
     const fa = u >= 9 ? dvaA : jedna;
     const namet = poRade(rng, NAMETY[j], kontext);
@@ -167,11 +171,11 @@ export default {
     if (u === 1) { popis = t.volne.replace('{n}', namet); paleta = [1, 2, 3, 4, 5, 6, 7, 8]; }
     else if (u === 2) { popis = t.vzor; ciel = farby3; paleta = rng.zamiesaj(farby3); vzor = true; }
     else if (u === 4) {
-      ciel = farby3; paleta = rng.zamiesaj([...farby3, ...rng.zamiesaj([1, 2, 5, 6, 7, 4].filter((f) => !farby3.includes(f))).slice(0, 1)]);
+      ciel = farby3; paleta = rng.zamiesaj(farby4);
       popis = t.slova[smer].replace('{a}', nazovFarby(ciel[0], j)).replace('{b}', nazovFarby(ciel[1], j)).replace('{c}', nazovFarby(ciel[2], j));
     } else if (u === 3) {
       // dve tmavé a dve svetlé farby, nič medzi tým: každá je na prvý pohľad jasná (testovanie 26. 12.)
-      const druha = rng.vyber(Object.keys(ODTIENE).filter((f) => f !== fa));
+      const druha = rng.vyber(RADY_SPOLU.filter((d) => d.includes(fa)).map((d) => d.find((f) => f !== fa)));
       ciel = Array.from({ length: k }, (_, i) => od(i < 2 ? fa : druha, i % 2 === 0 ? 0 : 4));
       popis = t.striedaj[smer]; pravidlo = 'striedaj';
       paleta = rng.zamiesaj([fa, druha].flatMap((f) => [od(f, 0), od(f, 4)]));
@@ -206,10 +210,10 @@ export default {
     const { k: pocet, paleta, vzor, odtiene, tvar, j } = uloha.data;
     const t = T[j];
     const farby = Array(pocet).fill(0);
-    const kresli = (zle = []) => svg(farby, { tvar, klik: true, zle, popis: t.cast[TVARY[tvar].zhora ? 1 : 0] });
+    const kresli = (zle = []) => svg(farby, { tvar, klik: true, tesne: true, zle, popis: t.cast[TVARY[tvar].zhora ? 1 : 0] });
     const k = karta(kontajner, {
-      popis: uloha.zadanie, trieda: `t-md${vzor ? ' so-vzorom' : ''}`,
-      html: `<div class="vm-plocha">${vzor ? `<div class="vm-vzor">${svg(vzor, { tvar, trieda: 'vm-maly' })}</div>` : ''}<div class="vm-obr">${kresli()}</div></div>${paletaHtml(paleta, j, odtiene, t.odtien)}`,
+      popis: uloha.zadanie, trieda: `t-md${vzor ? ' so-vzorom' : ''}${TVARY[tvar].uzky ? ' md-uzky' : TVARY[tvar].vb ? ' md-siroky' : ''}`,
+      html: `<div class="vm-plocha">${vzor ? `<div class="vm-vzor">${svg(vzor, { tvar, tesne: true, trieda: 'vm-maly' })}</div>` : ''}<div class="vm-obr">${kresli()}</div></div>${paletaHtml(paleta, j, odtiene, t.odtien)}`,
       hotovo: t.hotovo,
     });
     let vybrana = paleta[0], zamknute = false;
@@ -223,7 +227,7 @@ export default {
       const i = Number(c.dataset.k);
       farby[i] = vybrana;
       c.setAttribute('fill', hex(vybrana));
-      obr.querySelectorAll('.vm-zle').forEach((x) => x.classList.remove('vm-zle'));
+      obr.querySelectorAll('.vm-zle').forEach((x) => x.remove());
       k.tlacidlo.disabled = !farby.every(Boolean);
     };
     obr.addEventListener('click', vyfarbi);

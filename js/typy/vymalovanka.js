@@ -6,7 +6,7 @@
 import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
-import { hex, nazovFarby, platnaFarba, paletaHtml } from '../farby-kresby.js';
+import { hex, nazovFarby, platnaFarba, paletaHtml, rozneFarby, znackaZle } from '../farby-kresby.js';
 import { KRESBY } from '../data/kresby.js';
 
 // Príklady (od 5. úrovne) sa píšu do veľkých častí. Na každej úrovni aspoň 5 obrázkov, aby sa ten istý nevrátil do 10 dní.
@@ -32,7 +32,6 @@ const T = {
     parne: 'even', neparne: 'odd', n3: 'multiples of 3', n4: 'multiples of 4', ine: 'other numbers', chyby: 'mistakes: {n}', volny: 'free colouring', cast: 'part {k}', podla: 'like the sample',
   },
 };
-const RODINY = [1, 6, 7, 5]; // žltá, modrá, zelená, fialová: dobre sa odlíšia
 const rozne = (rng, pocet, od, po, test = () => true) => {
   const s = new Set();
   while (s.size < pocet) { const x = rng.cislo(od, po); if (test(x)) s.add(x); }
@@ -53,7 +52,7 @@ const sucin = (rng, c) => {
 export function svg(o, farby, { napisy = null, klik = false, trieda = 'vm-svg', zle = [], popisCasti = '' } = {}) {
   const k = KRESBY[o];
   return `<svg class="t-svg ${trieda}" viewBox="0 0 ${k.w} ${k.h}"${klik ? '' : ' aria-hidden="true"'}>
-    ${k.pod ? `<g class="vm-ozdoby">${k.pod}</g>` : ''}${k.casti.map((c, i) => `<path class="vm-cast${zle.includes(i) ? ' vm-zle' : ''}" d="${c.d}" fill="${hex(farby[i] || 0)}"${klik ? ` data-c="${i}" role="button" tabindex="0" aria-label="${popisCasti.replace('{k}', i + 1)}${napisy ? `: ${napisy[i]}` : ''}"` : ''}/>`).join('')}
+    ${k.pod ? `<g class="vm-ozdoby">${k.pod}</g>` : ''}${k.casti.map((c, i) => `<path class="vm-cast" d="${c.d}" fill="${hex(farby[i] || 0)}"${klik ? ` data-c="${i}" role="button" tabindex="0" aria-label="${popisCasti.replace('{k}', i + 1)}${napisy ? `: ${napisy[i]}` : ''}"` : ''}/>`).join('')}${zle.map((i) => znackaZle(k.casti[i].d)).join('')}
     ${k.navyse ? `<g class="vm-ozdoby">${k.navyse}</g>` : ''}${napisy ? k.casti.map((c, i) => `<text class="vm-num${napisy.some((x) => x.length > 3) ? ' vm-dlhe' : ''}" x="${c.x}" y="${c.y}" dy=".35em">${napisy[i]}</text>`).join('') : ''}</svg>`;
 }
 
@@ -68,7 +67,7 @@ export default {
     const t = T[j];
     const o = poRade(rng, OBRAZKY_UROVNE[u - 1], kontext);
     const n = KRESBY[o].casti.length;
-    const farby3 = rng.zamiesaj(RODINY).slice(0, 3);
+    const farby3 = rozneFarby(rng, 3);
     const vseobecne = [1, 2, 3, 4, 5, 6, 7, 8];
     let popis, ciel = null, napisy = null, kluc = [], paleta = farby3;
     if (u === 1) { popis = t.volne; paleta = vseobecne; }
@@ -78,7 +77,7 @@ export default {
     } else {
       // Skupiny: každá má kľúč (číslo, výsledok, vlastnosť) a farbu; časti dostanú náhodnú skupinu (každá aspoň raz).
       const pocet = u === 4 || u === 8 ? 4 : u === 5 ? 2 : 3;
-      paleta = rng.zamiesaj(RODINY).slice(0, pocet);
+      paleta = rozneFarby(rng, pocet);
       let skupiny;
       do { skupiny = Array.from({ length: n }, () => rng.cislo(0, pocet - 1)); } while (new Set(skupiny).size < pocet);
       let texty, hodnoty;
@@ -162,7 +161,7 @@ export default {
       const i = Number(c.dataset.c);
       farby[i] = vybrana;
       c.setAttribute('fill', hex(vybrana));
-      obr.querySelectorAll('.vm-zle').forEach((x) => x.classList.remove('vm-zle'));
+      obr.querySelectorAll('.vm-zle').forEach((x) => x.remove());
       k.tlacidlo.disabled = !farby.every(Boolean);
     };
     obr.addEventListener('click', vyfarbi);

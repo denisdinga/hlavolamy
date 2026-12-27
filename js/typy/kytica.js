@@ -4,7 +4,7 @@
 //         8 spolu a o 2 viac  9 dvakrát toľko a o 1 viac  10 spolu, o 2 viac, toľko ako spolu
 import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
-import { karta, celePole } from '../karta.js';
+import { karta, cele, celePole } from '../karta.js';
 
 const DRUHOV = 6; // 0 ruža 1 slnečnica 2 margarétka 3 tulipán 4 fialka 5 nezábudka
 const MENA = {
@@ -83,13 +83,16 @@ export function miestaVoVaze(n) {
     return { x, y: vysky[rad] + Math.abs(x - 150) * 0.06, dole: 150 + ((x - 150) / 135) * HRDLO, rad };
   });
 }
+// Farba vázy a jej hrdla: v každej úlohe iná (do náhľadu výsledku ide číslo, preto iba dopĺňať na konci).
+const VAZY = [['#4A2C5A', '#3A2247'], ['#2B6CB0', '#1F5088'], ['#C2622F', '#9A4A20'], ['#1F7A80', '#155B60']];
 /** Váza s kyticou: všetky stonky sa zbiehajú do hrdla. */
-export function vazaSvg(kvety, trieda = 'kt-vaza') {
+export function vazaSvg(kvety, trieda = 'kt-vaza', ktora = 0) {
+  const [vaza, hrdlo] = VAZY[ktora] || VAZY[0];
   const miesta = miestaVoVaze(kvety.length).map((m, i) => ({ ...m, d: kvety[i] })).sort((a, b) => a.rad - b.rad);
   const stonky = miesta.map(({ x, y, dole }) => `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${(dole + (x - dole) * 0.35).toFixed(1)} ${((y + 140) / 2).toFixed(1)} ${dole.toFixed(1)} 140"/>`);
   const hlavy = miesta.map(({ d, x, y }) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(((x - 150) / 150) * 18).toFixed(1)}) translate(-30 -26)">${HLAVY[d]()}</g>`);
   return `<svg class="t-svg ${trieda}" viewBox="0 -22 300 262" aria-hidden="true"><g stroke="#3E7D46" stroke-width="4" fill="none">${stonky.join('')}</g>${hlavy.join('')}
-    <path d="M104 138h92l-12 88c-2 8-8 12-16 12h-36c-8 0-14-4-16-12z" fill="#4A2C5A"/><rect x="98" y="128" width="104" height="14" rx="7" fill="#3A2247"/>
+    <path d="M104 138h92l-12 88c-2 8-8 12-16 12h-36c-8 0-14-4-16-12z" fill="${vaza}"/><rect x="98" y="128" width="104" height="14" rx="7" fill="${hrdlo}"/>
     <path d="M118 160c14 10 50 10 64 0" stroke="#F7D154" stroke-width="4" fill="none"/></svg>`;
 }
 
@@ -148,7 +151,7 @@ export default {
       odpovedText: volne ? '' : zoznam(j, pocty, 0),
       napoveda: t.nap,
       vysvetlenie: volne ? t.pekne : t.vys.replace('{z}', zoznam(j, pocty, 0)),
-      data: { ponuka, vzor, pocty: volne ? null : pocty, j },
+      data: { ponuka, vzor, pocty: volne ? null : pocty, vaza: rng.cislo(0, VAZY.length - 1), j },
     };
   },
 
@@ -160,12 +163,12 @@ export default {
   },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const { ponuka, vzor, j } = uloha.data;
+    const { ponuka, vzor, vaza: ktora, j } = uloha.data;
     const t = T[j];
     const volne = uloha.odpoved === 'volne';
     const k = karta(kontajner, {
       popis: uloha.zadanie, trieda: `t-kt${vzor ? ' so-vzorom' : ''}`,
-      html: `<div class="kt-plocha">${vzor ? `<div class="kt-vzor">${vazaSvg(vzor, 'kt-maly')}</div>` : ''}<div class="kt-obr"></div></div>
+      html: `<div class="kt-plocha">${vzor ? `<div class="kt-vzor">${vazaSvg(vzor, 'kt-maly', ktora)}</div>` : ''}<div class="kt-obr"></div></div>
         <div class="kt-ponuka">${ponuka.map((d) => `<button type="button" class="kt-kvet" data-d="${d}">${kvetSvg(d, j)}<span>${MENA[j][d][0]}</span></button>`).join('')}</div>
         <div class="t-pomoc"><button type="button" class="tl tl-druhotne kt-spat" disabled>${t.vybrat}</button></div>`,
       hotovo: t.hotovo,
@@ -174,7 +177,7 @@ export default {
     const vaza = [];
     let zamknute = false;
     const kresli = () => {
-      obr.innerHTML = vazaSvg(vaza);
+      obr.innerHTML = vazaSvg(vaza, 'kt-vaza', ktora);
       obr.setAttribute('aria-label', t.mas.replace('{z}', popisVazy() || t.prazdna));
       spat.disabled = !vaza.length || zamknute;
       k.tlacidlo.disabled = zamknute || vaza.length < (volne ? 3 : 1);
@@ -221,9 +224,9 @@ export default {
     return zoznam(j, p, 0) || T[j].prazdna;
   },
   popisSpravnej: (uloha) => uloha.odpovedText,
-  obrazok: (uloha, vstupy) => ({ v: vstupy.filter(Array.isArray).pop() || [], volna: uloha.odpoved === 'volne' }),
+  obrazok: (uloha, vstupy) => ({ v: vstupy.filter(Array.isArray).pop() || [], z: uloha.data.vaza, volna: uloha.odpoved === 'volne' }),
   nahlad(x) {
     if (!celePole(x.v, 0, DRUHOV - 1, 18)) return '';
-    return vazaSvg(x.v, 'nh-kt');
+    return vazaSvg(x.v, 'nh-kt', cele(x.z, 0, VAZY.length - 1) ?? 0);
   },
 };

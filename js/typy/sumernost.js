@@ -3,13 +3,19 @@
 // rovnakou farbou políčko zmaže. Dvojité ťukanie na druhú farbu mýlilo (testovanie 26. 12.).
 //
 // Úrovne (riadky × stĺpce polovice, farieb, plných políčok): 1 3×2,1,2  2 3×3,1,3  3 4×3,1,4  4 4×4,1,6  5 4×4,2,6
-//   6 4×4,2,8  7 5×4,2,9  8 vodorovná os 3×5,2,10  9 6×4,2,12  10 6×4,3,14
+//   6 4×4,2,8  7 5×4,2,9  8 5×4,2,11  9 6×4,2,12  10 6×4,3,14
+// Čiara je vždy zvislá, obe polovice sú teda vedľa seba na každej obrazovke. Úroveň 8 mala do 27. 12. 2026 čiaru vodorovnú (os „h“)
+// a polovice pod sebou, čo na počítači a tablete zbytočne zmenšovalo políčka. Vodorovnú vie nakresliť už iba náhľad starších výsledkov.
 import { jazyk } from '../memo-ui.js';
 import { karta, cele } from '../karta.js';
+import { hex, nazovFarby, rozneFarby } from '../farby-kresby.js';
 
-const UROVNE = [[3, 2, 1, 2], [3, 3, 1, 3], [4, 3, 1, 4], [4, 4, 1, 6], [4, 4, 2, 6], [4, 4, 2, 8], [5, 4, 2, 9], [3, 5, 2, 10, 'h'], [6, 4, 2, 12], [6, 4, 3, 14]];
-const FARBY = ['#FFFFFF', '#E8894A', '#4A2C5A', '#3E8E5A'];
-const MENA = { sk: ['prázdne', 'oranžová', 'fialová', 'zelená'], cs: ['prázdné', 'oranžová', 'fialová', 'zelená'], en: ['empty', 'orange', 'purple', 'green'] };
+const UROVNE = [[3, 2, 1, 2], [3, 3, 1, 3], [4, 3, 1, 4], [4, 4, 1, 6], [4, 4, 2, 6], [4, 4, 2, 8], [5, 4, 2, 9], [5, 4, 2, 11], [6, 4, 2, 12], [6, 4, 3, 14]];
+// Číslo farby políčka (ide aj do náhľadu výsledku, preto iba dopĺňať na konci) → farba z farby-kresby.js. 0 = prázdne.
+// Každá úloha má iné farby (testovanie 27. 12.: stále iba oranžová a fialová).
+const FARBY = [0, 2, 5, 7, 6, 3, 1, 4, 8];
+const PRAZDNE = { sk: 'prázdne', cs: 'prázdné', en: 'empty' };
+const nazov = (f, j) => (f ? nazovFarby(FARBY[f], j) : PRAZDNE[j]);
 const T = {
   sk: { popis: 'Dofarbi druhú stranu tak, aby bol obrázok súmerný ako v zrkadle.', jedna: 'Ťukni na políčko a vyfarbí sa.', farby: 'Vyber farbu a ťukaj na políčka.', hotovo: 'Hotovo',
     nap: 'Každé políčko má svoj obraz presne oproti, rovnako ďaleko od čiary.', vys: 'Takto vyzerá súmerný obrázok.', bezChyby: 'bez chyby', chyby: 'chýb: {n}', pole: 'políčko {k}: {f}' },
@@ -25,8 +31,8 @@ const riesenie = ({ r, c, os, v }) => v.map((_, i) => v[obraz(i, r, c, os)]);
 const chyb = (data, vstup) => riesenie(data).filter((f, i) => f !== vstup[i]).length;
 
 const bunky = (pole, trieda, tl) => pole.map((f, i) => (tl
-  ? `<button type="button" class="su-b ${trieda}" data-i="${i}" style="--f:${FARBY[f]}"></button>`
-  : `<span class="su-b ${trieda}" style="--f:${FARBY[f]}"></span>`));
+  ? `<button type="button" class="su-b ${trieda}" data-i="${i}" style="--f:${hex(FARBY[f])}"></button>`
+  : `<span class="su-b ${trieda}" style="--f:${hex(FARBY[f])}"></span>`));
 // Mriežka s osou: zvislá os je stredný stĺpec, vodorovná stredný riadok.
 function mriezka(data, dane, druhe) {
   const { r, c, os } = data;
@@ -44,13 +50,14 @@ export default {
   vytvor(rng, uroven, kontext) {
     const u = Math.min(10, Math.max(1, uroven));
     const j = jazyk(kontext);
-    const [r, c, k, plne, os = 'v'] = UROVNE[u - 1];
+    const [r, c, k, plne] = UROVNE[u - 1];
+    const farby = rozneFarby(rng, k).map((f) => FARBY.indexOf(f));
     let v;
     do {
       v = Array(r * c).fill(0);
-      for (const i of rng.zamiesaj([...v.keys()]).slice(0, plne)) v[i] = rng.cislo(1, k);
+      for (const i of rng.zamiesaj([...v.keys()]).slice(0, plne)) v[i] = rng.vyber(farby);
     } while (new Set(v.filter(Boolean)).size < Math.min(2, k));
-    const data = { r, c, os, k, v, j };
+    const data = { r, c, os: 'v', farby, v, j };
     return {
       zadanie: `${T[j].popis} ${k > 1 ? T[j].farby : T[j].jedna}`,
       odpoved: riesenie(data).join(''),
@@ -66,11 +73,11 @@ export default {
   zobraz(kontajner, uloha, priOdpovedi) {
     const d = uloha.data, t = T[d.j];
     const stav = Array(d.r * d.c).fill(0);
-    const paleta = d.k > 1 ? `<div class="t-paleta su-paleta" role="group">${Array.from({ length: d.k }, (_, i) => `<button type="button" class="t-farba" data-f="${i + 1}"><i style="background:${FARBY[i + 1]}"></i><span>${MENA[d.j][i + 1]}</span></button>`).join('')}</div>` : '';
+    const paleta = d.farby.length > 1 ? `<div class="t-paleta su-paleta" role="group">${d.farby.map((f) => `<button type="button" class="t-farba" data-f="${f}"><i style="background:${hex(FARBY[f])}"></i><span>${nazov(f, d.j)}</span></button>`).join('')}</div>` : '';
     const html = mriezka(d, bunky(d.v, 'su-dane', false), bunky(stav, 'su-moje', true)) + paleta;
     const k = karta(kontajner, { popis: uloha.zadanie, trieda: 't-su', html, hotovo: t.hotovo });
     const tl = k.$$('.su-moje');
-    let zamknute = false, vybrana = 1;
+    let zamknute = false, vybrana = d.farby[0];
     const farbyTl = k.$$('.t-farba');
     const oznac = () => farbyTl.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.f) === vybrana)));
     oznac();
@@ -79,8 +86,8 @@ export default {
       if (b) { vybrana = Number(b.dataset.f); oznac(); }
     });
     const prekresli = (i) => {
-      tl[i].style.setProperty('--f', FARBY[stav[i]]);
-      tl[i].setAttribute('aria-label', t.pole.replace('{k}', i + 1).replace('{f}', MENA[d.j][stav[i]]));
+      tl[i].style.setProperty('--f', hex(FARBY[stav[i]]));
+      tl[i].setAttribute('aria-label', t.pole.replace('{k}', i + 1).replace('{f}', nazov(stav[i], d.j)));
     };
     tl.forEach((_, i) => prekresli(i));
     k.$('.su').addEventListener('click', (e) => {
@@ -118,12 +125,12 @@ export default {
   obrazok: (uloha, vstupy) => ({ r: uloha.data.r, c: uloha.data.c, os: uloha.data.os, v: uloha.data.v.join(''), t: (vstupy.filter(Array.isArray).pop() || []).join('') }),
   nahlad(x) {
     const r = cele(x.r, 2, 6), c = cele(x.c, 2, 5);
-    const cisla = (s) => (typeof s === 'string' && r && c && s.length === r * c && /^[0-3]+$/.test(s) ? [...s].map(Number) : null);
+    const cisla = (s) => (typeof s === 'string' && r && c && s.length === r * c && /^[0-8]+$/.test(s) ? [...s].map(Number) : null);
     const v = cisla(x.v);
     if (!v) return '';
     const data = { r, c, os: x.os === 'h' ? 'h' : 'v', v };
     const spravne = riesenie(data), moje = cisla(x.t) || spravne;
-    const druhe = moje.map((f, i) => `<span class="su-b ${f === spravne[i] ? '' : 'su-zle'}" style="--f:${FARBY[f]}"></span>`);
+    const druhe = moje.map((f, i) => `<span class="su-b ${f === spravne[i] ? '' : 'su-zle'}" style="--f:${hex(FARBY[f])}"></span>`);
     return `<span class="nh-su">${mriezka(data, bunky(v, '', false), druhe)}</span>`;
   },
 };
