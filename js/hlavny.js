@@ -11,6 +11,7 @@ const bodky = document.getElementById('bodky');
 const datumEl = document.getElementById('datum');
 
 const DNES = dnes(), VCERAJSOK = denPred(DNES);
+const POKUSY = 4; // po koľkej chybe sa ukáže riešenie (od 28. 12. 2026, predtým po 2.)
 const { hrac, urovne, oddych, viac } = nacitajZOdkazu();
 let vcera = false, datum, stav, DAVKA, NEDAVNE; // vcera = na obrazovke sú včerajšie úlohy; NEDAVNE = úlohy z posledných dní, ktoré sa nemajú zopakovať
 let zvysok = 0;        // koľko úloh ostalo zo včera
@@ -198,7 +199,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     </section>`;
   const plocha = document.getElementById('plocha');
   const dalej = document.getElementById('dalej');
-  // Po obnovení stránky pokračuje tá istá úloha s tým, čo už človek skúsil, inak by sa druhý pokus zapísal ako prvý.
+  // Po obnovení stránky pokračuje tá istá úloha s tým, čo už človek skúsil, inak by sa ďalší pokus zapísal ako prvý.
   const r = stav.rozrobena;
   const znova = r?.poradie === poradie && r.extra === extra && r.typ === typId && r.kluc === kluc ? r : null;
   const zaciatok = Date.now() - (znova?.sekundy || 0) * 1000;
@@ -235,8 +236,8 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
       ovladanie.spravne(pokus === 1 ? 'Správne.' : 'Správne, teraz to sedí.');
       return ukonci(pokus === 1 ? 'prvy' : 'druhy');
     }
-    if (pokus === 1) {
-      pokus = 2;
+    if (pokus < POKUSY) {
+      pokus++;
       stav.rozrobena = { poradie, extra, typ: typId, kluc, pokus, sekundy: Math.round((Date.now() - zaciatok) / 1000) };
       ulozStavDna(stav, vcera);
       ovladanie.napoveda('Skúsme ešte raz.', uloha.napoveda);
