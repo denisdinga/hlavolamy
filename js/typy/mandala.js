@@ -8,6 +8,7 @@ import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
 import { hex, nazovFarby, platnaFarba, paletaHtml, rozneFarby, znackaZle, ODTIENE, FARBY_K } from '../farby-kresby.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const CASTI = [3, 3, 3, 3, 3, 4, 4, 5, 5, 5];
 const PRIDAVNE = {
@@ -230,9 +231,9 @@ export default {
       obr.querySelectorAll('.vm-zle').forEach((x) => x.remove());
       k.tlacidlo.disabled = !farby.every(Boolean);
     };
-    obr.addEventListener('click', vyfarbi);
+    priTuknuti(obr, '.md-kruh', vyfarbi);
     obr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vyfarbi(e); } });
-    k.$('.t-paleta').addEventListener('click', (e) => {
+    priTuknuti(k.$('.t-paleta'), '.t-farba', (e) => {
       const b = e.target.closest('.t-farba');
       if (b) { vybrana = Number(b.dataset.f); oznac(); }
     });

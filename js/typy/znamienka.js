@@ -5,6 +5,8 @@
 // Úrovne (počet znamienok, najväčšie číslo):
 //  1 1/20   2 1/50   3 1/100   4 2/10   5 2/20   6 2/30   7 2/50   8 3/10   9 3/20   10 3/30
 
+import { priTuknuti } from '../klavesnica.js';
+
 const UROVNE = [[1, 20], [1, 50], [1, 100], [2, 10], [2, 20], [2, 30], [2, 50], [3, 10], [3, 20], [3, 30]];
 const OPS = ['+', '−', '×', '÷'];
 
@@ -115,7 +117,7 @@ export default {
     };
     const vycistiVazbu = () => { vazba.textContent = ''; vazba.className = 'spatna-vazba'; };
 
-    kontajner.addEventListener('click', (e) => {
+    priTuknuti(kontajner, '.slot, .kl-op, .kl-zmaz', (e) => {
       const b = e.target.closest('button'); if (!b || zamknute || b.disabled) return;
       if (b.classList.contains('slot')) { aktivny = +b.dataset.i; }
       else if (b.dataset.o) {

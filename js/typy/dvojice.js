@@ -7,6 +7,7 @@
 //   10 6 menej známych remesiel + 2 navyše
 import { jazyk } from '../memo-ui.js';
 import { karta, celePole } from '../karta.js';
+import { priTuknuti } from '../klavesnica.js';
 
 // Dvojice (poradie nemeniť, ide do náhľadu). Obrázky: [ľavý, pravý, sk ľavý, sk pravý, cs ľavý, cs pravý, en ľavý, en pravý]
 const O = (a, b, sa, sb, ca, cb, ea, eb) => ({ e: [a, b], sk: [sa, sb], cs: [ca, cb], en: [ea, eb] });
@@ -131,7 +132,7 @@ export default {
     const omylyNa = new Map();
     const teraz = (s) => { k.$('.dv').dataset.caka = s; }; // na ktorú stranu sa má ťuknúť
     const odznac = () => tl.forEach((b) => { b.classList.remove('dv-vybrany'); if (!b.disabled) b.setAttribute('aria-pressed', 'false'); });
-    k.$('.dv').addEventListener('click', (e) => {
+    priTuknuti(k.$('.dv'), '.dv-b', (e) => {
       const b = e.target.closest('.dv-b');
       if (!b || zamknute || b.disabled) return;
       if (!vybrany || vybrany.dataset.s === b.dataset.s) { // prvý ťuk alebo zmena výberu na tej istej strane

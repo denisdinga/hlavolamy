@@ -8,6 +8,7 @@ import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
 import { hex, nazovFarby, platnaFarba, paletaHtml, rozneFarby, znackaZle } from '../farby-kresby.js';
 import { KRESBY } from '../data/kresby.js';
+import { priTuknuti } from '../klavesnica.js';
 
 // Príklady (od 5. úrovne) sa píšu do veľkých častí. Na každej úrovni aspoň 5 obrázkov, aby sa ten istý nevrátil do 10 dní.
 const VELKE = [6, 8, 7, 9, 12, 13, 11, 10];
@@ -164,9 +165,9 @@ export default {
       obr.querySelectorAll('.vm-zle').forEach((x) => x.remove());
       k.tlacidlo.disabled = !farby.every(Boolean);
     };
-    obr.addEventListener('click', vyfarbi);
+    priTuknuti(obr, '.vm-cast', vyfarbi);
     obr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vyfarbi(e); } });
-    k.$('.t-paleta').addEventListener('click', (e) => {
+    priTuknuti(k.$('.t-paleta'), '.t-farba', (e) => {
       const b = e.target.closest('.t-farba');
       if (b) { vybrana = Number(b.dataset.f); oznac(); }
     });

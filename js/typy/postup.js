@@ -6,6 +6,7 @@
 import { jazyk } from '../memo-ui.js';
 import { podlaKola } from '../kolobeh.js';
 import { karta, cele } from '../karta.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const K = (e, sk, cs, en) => ({ e, sk, cs, en });
 const P = (sk, cs, en, kroky) => ({ sk, cs, en, kroky });
@@ -158,7 +159,7 @@ export default {
     });
     const tl = k.$$('.pk-b');
     let dalsi = 0, omylov = 0, naKroku = 0, zamknute = false;
-    k.$('.pk-karty').addEventListener('click', (e) => {
+    priTuknuti(k.$('.pk-karty'), '.pk-b', (e) => {
       const b = e.target.closest('.pk-b');
       if (!b || zamknute || b.disabled) return;
       if (Number(b.dataset.i) !== dalsi) {

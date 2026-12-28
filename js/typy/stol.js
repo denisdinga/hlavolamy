@@ -5,6 +5,7 @@
 //   6 šesť vecí  7 dve veci sú vymenené  8 tri veci sú na zlom mieste  9 + polievkový tanier  10 + nožík na maslo
 import { jazyk } from '../memo-ui.js';
 import { karta, celePole } from '../karta.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const PREDMETY = {
   sk: ['vidlička', 'nôž', 'lyžica', 'pohár', 'dezertná lyžička', 'tanierik na chlieb', 'polievkový tanier', 'nožík na maslo'],
@@ -125,7 +126,7 @@ export default {
     };
     kresli(); otazka();
     const koniec = () => { zamknute = true; tl.forEach((b) => { b.disabled = true; b.classList.remove('st-rada', 'st-vybrane'); }); priOdpovedi([omylov]); };
-    k.$('.st-plocha').addEventListener('click', (e) => {
+    priTuknuti(k.$('.st-plocha'), '.st-m', (e) => {
       if (zamknute) return;
       let b = e.target.closest('.st-m');
       if (!b) { // ťuk kúsok vedľa úzkeho miesta (vidlička, nôž) platí pre najbližšie z nich

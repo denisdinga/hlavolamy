@@ -9,6 +9,7 @@
 import { jazyk } from '../memo-ui.js';
 import { karta, cele } from '../karta.js';
 import { hex, nazovFarby, rozneFarby } from '../farby-kresby.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const UROVNE = [[3, 2, 1, 2], [3, 3, 1, 3], [4, 3, 1, 4], [4, 4, 1, 6], [4, 4, 2, 6], [4, 4, 2, 8], [5, 4, 2, 9], [5, 4, 2, 11], [6, 4, 2, 12], [6, 4, 3, 14]];
 // Číslo farby políčka (ide aj do náhľadu výsledku, preto iba dopĺňať na konci) → farba z farby-kresby.js. 0 = prázdne.
@@ -81,7 +82,7 @@ export default {
     const farbyTl = k.$$('.t-farba');
     const oznac = () => farbyTl.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.f) === vybrana)));
     oznac();
-    k.$('.su-paleta')?.addEventListener('click', (e) => {
+    if (k.$('.su-paleta')) priTuknuti(k.$('.su-paleta'), '.t-farba', (e) => {
       const b = e.target.closest('.t-farba');
       if (b) { vybrana = Number(b.dataset.f); oznac(); }
     });
@@ -90,7 +91,7 @@ export default {
       tl[i].setAttribute('aria-label', t.pole.replace('{k}', i + 1).replace('{f}', nazov(stav[i], d.j)));
     };
     tl.forEach((_, i) => prekresli(i));
-    k.$('.su').addEventListener('click', (e) => {
+    priTuknuti(k.$('.su'), '.su-moje', (e) => {
       const b = e.target.closest('.su-moje');
       if (!b || zamknute) return;
       const i = Number(b.dataset.i);

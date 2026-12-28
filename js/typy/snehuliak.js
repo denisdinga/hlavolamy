@@ -6,6 +6,7 @@ import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
 import { karta, celePole } from '../karta.js';
 import { odpocet } from '../odpocet.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const C = '#2B1F33';
 const o = (w = 2) => `stroke="${C}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -211,7 +212,7 @@ export default {
     };
     if (druh === 'pamat') ukaz(); else kresli();
 
-    ponukaEl.addEventListener('click', (e) => {
+    priTuknuti(ponukaEl, '.sn-b', (e) => {
       const b = e.target.closest('.sn-b');
       if (!b || zamknute) return;
       const i = Number(b.dataset.i);

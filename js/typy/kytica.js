@@ -5,6 +5,7 @@
 import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const DRUHOV = 6; // 0 ruža 1 slnečnica 2 margarétka 3 tulipán 4 fialka 5 nezábudka
 const MENA = {
@@ -184,13 +185,13 @@ export default {
     };
     const popisVazy = () => { const p = Array(DRUHOV).fill(0); vaza.forEach((d) => { p[d]++; }); return zoznam(j, p); };
     kresli();
-    k.$('.kt-ponuka').addEventListener('click', (e) => {
+    priTuknuti(k.$('.kt-ponuka'), '.kt-kvet', (e) => {
       const b = e.target.closest('.kt-kvet');
       if (!b || zamknute || vaza.length >= 18) return;
       vaza.push(Number(b.dataset.d));
       kresli();
     });
-    spat.addEventListener('click', () => { if (zamknute) return; vaza.pop(); kresli(); });
+    priTuknuti(spat, 'button', () => { if (zamknute) return; vaza.pop(); kresli(); });
     k.tlacidlo.addEventListener('click', () => {
       if (zamknute) return;
       zamknute = true; kresli();

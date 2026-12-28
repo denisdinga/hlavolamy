@@ -115,5 +115,22 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
   };
 }
 
+/**
+ * Pre úlohy, kde sa ťuká veľakrát po sebe (písmená, políčka): platí hneď dotyk prsta. „click“ prehliadač nepošle, keď sa dva
+ * dotyky prekryjú alebo sa prst pohne, a rýchle ťukanie sa strácalo (pripomienka 28. 12. 2026).
+ * `ciel` = CSS výber toho, na čo sa ťuká. Kde jedno ťuknutie rovno odpovie (výber z možností, „Hotovo“), ostáva „click“.
+ */
+export function priTuknuti(prvok, ciel, fn) {
+  let hned = false; // ťuknutie sa vybavilo už pri dotyku
+  prvok.addEventListener('pointerdown', (e) => {
+    hned = e.button === 0 && !!e.target.closest(ciel);
+    if (hned) fn(e);
+  });
+  // Po dotyku už žiadny „click“: nesmie padnúť na to, čo sa medzitým pod prstom objavilo.
+  prvok.addEventListener('touchend', (e) => { if (hned && e.cancelable) e.preventDefault(); });
+  // „click“: klávesnica a čítačka obrazovky (detail 0), alebo ťuknutie tesne vedľa, ktoré prehliadač priradil tlačidlu sám
+  prvok.addEventListener('click', (e) => { if (!hned || e.detail === 0) fn(e); });
+}
+
 // Políčko odpovede vložené do zadania (napr. „7 + 5 = [ ]“)
 export const POLICKO = '<span class="odpoved prazdna" aria-label="Tvoja odpoveď"> </span>';

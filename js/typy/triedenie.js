@@ -9,6 +9,7 @@ import { jazyk } from '../memo-ui.js';
 import { podlaKola } from '../kolobeh.js';
 import { karta, cele } from '../karta.js';
 import { emoji, nazov, obr, platnyObrazok } from '../obrazky.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const OVOCIE = [0, 1, 2, 3, 4, 5, 6, 12, 13, 83, 84];
 const ZELENINA = [7, 76, 77, 78, 79, 80, 81, 82];
@@ -130,7 +131,7 @@ export default {
       vec.animate([{ transform: `translate(${(100 * posun[0]) / na.width}%, ${(100 * posun[1]) / na.height}%) scale(${z.height / na.height})` }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
     };
     kresli(); otazka();
-    k.$('.tr-kosiky').addEventListener('click', (e) => {
+    priTuknuti(k.$('.tr-kosiky'), '.tr-kos', (e) => {
       const b = e.target.closest('.tr-kos');
       if (!b || zamknute) return;
       const i = Number(b.dataset.i);

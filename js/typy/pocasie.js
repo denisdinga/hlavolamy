@@ -6,6 +6,7 @@ import { jazyk } from '../memo-ui.js';
 import { podlaKola } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
 import { emoji, nazov, obr, platnyObrazok } from '../obrazky.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const S = (e, sk, cs, en, dobre, zle) => ({ e, sk, cs, en, dobre, zle });
 // Situácie (poradie nemeniť). Iba veci, o ktorých nie je spor: nejasné sa neponúkajú vôbec.
@@ -35,7 +36,7 @@ export const SITUACIE = [
   S('🏡', 'Ideš opraviť plot. Čo si vezmeš?', 'Jdeš opravit plot. Co si vezmeš?', 'You are going to mend the fence. What will you take?',
     [45, 108, 106, 103], [131, 101, 137, 91, 93, 110, 144]),
   S('🍲', 'Ideš variť obed. Čo budeš potrebovať?', 'Jdeš vařit oběd. Co budeš potřebovat?', 'You are going to cook lunch. What will you need?',
-    [110, 111, 112, 77], [45, 108, 131, 35, 91, 143, 116]),
+    [110, 77, 7, 10], [45, 108, 131, 35, 91, 143, 116]),
   S('🎂', 'Ideš na narodeninovú oslavu. Čo sa hodí?', 'Jdeš na oslavu narozenin. Co se hodí?', 'You are going to a birthday party. What fits?',
     [138, 137, 159, 63], [45, 108, 107, 109, 110, 106, 118]), // 13
 ];
@@ -94,7 +95,7 @@ export default {
     const vybrane = new Set();
     let zamknute = false;
     const obnov = () => { k.tlacidlo.disabled = zamknute || !vybrane.size; };
-    k.$('.pc-volby').addEventListener('click', (e) => {
+    priTuknuti(k.$('.pc-volby'), '.pc-b', (e) => {
       const b = e.target.closest('.pc-b');
       if (!b || zamknute) return;
       const v = Number(b.dataset.v);

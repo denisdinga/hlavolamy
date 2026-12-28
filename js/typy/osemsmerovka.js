@@ -6,6 +6,7 @@
 import { jazyk } from '../memo-ui.js';
 import { poRade } from '../kolobeh.js';
 import { karta, cele, celePole } from '../karta.js';
+import { priTuknuti } from '../klavesnica.js';
 
 const UROVNE = [[5, 2, 1], [6, 3, 1], [6, 3, 2], [7, 4, 2], [7, 4, 3], [8, 5, 3], [8, 5, 4], [8, 5, 6], [9, 6, 8], [9, 7, 8]];
 // → ↓ ↘ ↗ ← ↑ ↖ ↙
@@ -135,7 +136,7 @@ export default {
     const najdene = new Set();
     let prve = null, omylov = 0, zamknute = false;
     const oznacSlovo = (m) => { for (let i = 0; i < m.s.length; i++) pole(m.x + m.dx * i, m.y + m.dy * i).classList.add('os-najdene'); };
-    k.$('.os-mriezka').addEventListener('click', (e) => {
+    priTuknuti(k.$('.os-mriezka'), '.os-p', (e) => {
       const b = e.target.closest('.os-p');
       if (!b || zamknute) return;
       const x = Number(b.dataset.x), y = Number(b.dataset.y);

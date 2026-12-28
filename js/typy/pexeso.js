@@ -5,6 +5,8 @@
 // Úrovne (kartičky): 1 6   2 8   3 8   4 10   5 12   6 12   7 14   8 16   9 18   10 20
 // Od úrovne 3 sú to podobnejšie obrázky (ovocie), od 6 aj podobné farbou (zelenina a ovocie spolu).
 
+import { priTuknuti } from '../klavesnica.js';
+
 const KARTY = [6, 8, 8, 10, 12, 12, 14, 16, 18, 20];
 const ROZNE = ['🍎', '🌻', '🚗', '🏠', '⚽', '🐟', '🔑', '🎈', '⭐', '🚲'];
 const OVOCIE = ['🍎', '🍐', '🍊', '🍋', '🍌', '🍇', '🍓', '🍒', '🍑', '🍍'];
@@ -65,7 +67,7 @@ export default {
       tl[i].setAttribute('aria-label', ano ? `Kartička ${i + 1}: ${karty[i]}` : `Kartička ${i + 1}`);
     };
 
-    kontajner.querySelector('.pex-mriezka').addEventListener('click', (e) => {
+    priTuknuti(kontajner.querySelector('.pex-mriezka'), '.karta', (e) => {
       const b = e.target.closest('.karta');
       if (!b || cakame) return;
       const i = Number(b.dataset.i);
