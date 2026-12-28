@@ -53,6 +53,10 @@ button:focus-visible { outline: 4px solid var(--modra); outline-offset: 3px; }
 }
 .bodka.hotova { background: var(--zelena); border-color: var(--zelena); }
 .bodka.aktualna { border-color: var(--atrament); background: var(--atrament); transform: scale(1.15); }
+/* 20 úloh denne: menšie bodky, nech ostanú v jednom riadku vedľa dátumu */
+.bodky.vela { gap: 6px; }
+.bodky.vela .bodka { width: 15px; height: 15px; flex: none; border-width: 2px; }
+@media (min-width: 601px) and (max-width: 860px) { .bodky.vela { gap: 4px; } .bodky.vela .bodka { width: 12px; height: 12px; } }
 
 .obsah { max-width: 1120px; margin: 0 auto; padding: 8px 24px 32px; }
 
@@ -292,6 +296,9 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .bodky { display: flex; flex-wrap: nowrap; gap: 6px; max-width: 100%; }
   .bodka { width: 14px; height: 14px; flex: 0 0 14px; border-width: 2px; }
   .bodka.aktualna { transform: none; }
+  .bodky.vela { gap: 4px; }
+  .bodky.vela .bodka { width: 12px; height: 12px; flex: 0 1 12px; }
+  @media (max-width: 345px) { .bodky.vela { gap: 3px; } }
   .obsah { padding: 2px 8px 14px; }
   .list { padding: 8px 10px; background-size: 24px 24px; }
   .ciselna { gap: 8px; }

@@ -88,12 +88,18 @@ export const DLHE_V18 = ['bludisko', 'osemsmerovka', 'skladacka', 'vymalovanka']
 
 const pamatDavok = new Map();
 
-/** Typy úloh na deň v poradí. `oddych` = typy, ktoré si práve oddychujú (z odkazu, &x=): namiesto nich prídu iné. */
-export function davkaDna(datum, oddych = []) {
+// Kto má viac úloh denne, má to v odkaze (&p= počet, &po= od ktorého dňa; backend/Logika.gs → VIAC_ULOH).
+export const NAJVIAC_ULOH = 20;
+const pocetNaDen = (datum, viac) => (viac && datum >= viac.od && datum >= ZACIATOK_V18
+  ? Math.min(NAJVIAC_ULOH, Math.max(POCET_V16, viac.pocet)) : POCET_V16);
+
+/** Typy úloh na deň v poradí. `oddych` = typy, ktoré si práve oddychujú (z odkazu, &x=): namiesto nich prídu iné.
+ *  `viac` = { pocet, od }: od toho dňa toľko úloh namiesto 15. */
+export function davkaDna(datum, oddych = [], viac = null) {
   if (datum < ZACIATOK_V16) return DAVKA_STARA;
-  const kluc = `${datum}|${oddych.join('.')}`;
+  const pocet = pocetNaDen(datum, viac), kluc = `${datum}|${oddych.join('.')}|${pocet}`;
   if (pamatDavok.has(kluc)) return pamatDavok.get(kluc);
-  const poradie = datum < ZACIATOK_V18 ? davkaV16(datum) : davkaV18(datum, oddych);
+  const poradie = datum < ZACIATOK_V18 ? davkaV16(datum) : davkaV18(datum, oddych, pocet);
   pamatDavok.set(kluc, poradie);
   return poradie;
 }
@@ -124,6 +130,28 @@ const miestoVKolotoci = (datum, i) => dniOdV18(datum) * NOVYCH_DENNE + POSUN_KOL
 
 const noveDna = (datum) => Array.from({ length: NOVYCH_DENNE }, (_, i) => KOLOTOC[miestoVKolotoci(datum, i) % KOLOTOC.length]);
 
+// Typy z kolotoča od tých, ktoré boli najdávnejšie a ešte chvíľu neprídu.
+function vzdialene(datum) {
+  const n = KOLOTOC.length, zaciatok = miestoVKolotoci(datum, 0), stred = (n + NOVYCH_DENNE - 1) / 2;
+  const daleko = KOLOTOC.map((t, i) => [t, Math.abs((((i - zaciatok) % n) + n) % n - stred)]).sort((a, b) => a[1] - b[1]).map(([t]) => t);
+  daleko.unshift(...daleko.splice(dniOdV18(datum) % 4, 1)); // prvé štyri sú rovnako ďaleko: striedajú sa, aby nezaskakoval stále ten istý typ
+  return daleko;
+}
+
+// Úlohy nad bežných 15: tretie príklady a štyri z druhej štvorice (počty a logika). Keby niektoré z nich oddychovali,
+// doplnia sa obrázkové, ktoré dnes nie sú. Ani tu nie viac ako 2 dlhé za deň.
+function navyseDna(datum, dnesne, kolko, oddych) {
+  const von = [];
+  for (const t of ['priklady', ...SKUPINY_V18[(dniOdV18(datum) + 1) % 2], ...vzdialene(datum)]) {
+    if (von.length >= kolko) break;
+    const spolu = [...dnesne, ...von];
+    if (oddych.includes(t) || (t !== 'priklady' && spolu.includes(t))) continue;
+    if (DLHE_V18.includes(t) && spolu.filter(x => DLHE_V18.includes(x)).length >= 2) continue;
+    von.push(t);
+  }
+  return von;
+}
+
 // Náhrady za oddychujúce typy: najprv skoršie typy z druhej skupiny, potom z kolotoča tie, ktoré boli najdávnejšie a ešte
 // chvíľu neprídu, nakoniec druhý (pri príkladoch tretí) výskyt bežného typu. Druhá dlhá úloha sa nepridáva, iba ak by inak
 // deň neskončil ničím tvorivým.
@@ -137,9 +165,7 @@ function nahrad(datum, stare, nove, oddych) {
       if (smie(t) && !den().includes(t) && !(DLHE_V18.includes(t) && den().filter(x => DLHE_V18.includes(x)).length >= dlhych)) kam.push(t);
     }
   };
-  const n = KOLOTOC.length, zaciatok = miestoVKolotoci(datum, 0), stred = (n + NOVYCH_DENNE - 1) / 2;
-  const daleko = KOLOTOC.map((t, i) => [t, Math.abs((((i - zaciatok) % n) + n) % n - stred)]).sort((a, b) => a[1] - b[1]).map(([t]) => t);
-  daleko.unshift(...daleko.splice(dniOdV18(datum) % 4, 1)); // prvé štyri sú rovnako ďaleko: striedajú sa, aby nezaskakoval stále ten istý typ
+  const daleko = vzdialene(datum);
   if (!obrazkove.some(t => TVORIVE.includes(t))) pridaj(obrazkove, obrazkove.length + 1, daleko.filter(t => TVORIVE.includes(t)), 2);
   pridaj(obrazkove, nove.length, daleko);
   const spolu = stare.length + nove.length;
@@ -152,14 +178,15 @@ function nahrad(datum, stare, nove, oddych) {
   return [skorsie, obrazkove];
 }
 
-function davkaV18(datum, oddych) {
+function davkaV18(datum, oddych, pocet) {
   const rng = vytvorRng(`davka|${datum}`);
   let stare = [...PEVNE_V18, ...SKUPINY_V18[dniOdV18(datum) % 2]], nove = noveDna(datum);
   if (oddych.length) [stare, nove] = nahrad(datum, stare, nove, oddych);
   // Deň sa začína známym príkladom a končí niečím tvorivým, čo sa takmer nedá pokaziť.
   const tvorive = nove.filter(t => TVORIVE.includes(t));
   const prva = stare[0], posledna = rng.vyber(tvorive.length ? tvorive : nove);
-  const stred = [...stare.slice(1), ...nove.filter(t => t !== posledna)];
+  const navyse = navyseDna(datum, [...stare, ...nove], pocet - stare.length - nove.length, oddych);
+  const stred = [...stare.slice(1), ...navyse, ...nove.filter(t => t !== posledna)];
   // poradie: nikdy dva rovnaké typy, dve dlhé ani tri nové úlohy za sebou
   const nova = (t) => KOLOTOC.includes(t);
   return zamiesajBezSusedov(rng, stred, (a, b, c) => a === b || (DLHE_V18.includes(a) && DLHE_V18.includes(b)) || (nova(a) && nova(b) && nova(c)),

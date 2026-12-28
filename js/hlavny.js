@@ -11,7 +11,7 @@ const bodky = document.getElementById('bodky');
 const datumEl = document.getElementById('datum');
 
 const DNES = dnes(), VCERAJSOK = denPred(DNES);
-const { hrac, urovne, oddych } = nacitajZOdkazu();
+const { hrac, urovne, oddych, viac } = nacitajZOdkazu();
 let vcera = false, datum, stav, DAVKA, NEDAVNE; // vcera = na obrazovke sú včerajšie úlohy; NEDAVNE = úlohy z posledných dní, ktoré sa nemajú zopakovať
 let zvysok = 0;        // koľko úloh ostalo zo včera
 let zoServera = null;  // čo je hotové a videné na iných zariadeniach (nacitajDen)
@@ -32,7 +32,7 @@ function otvorDen(naVcera) {
   if (stav?.datum !== datum) stav = stavDna(datum, DNES); // ten istý deň: platí to, čo je na obrazovke
   // Rozrobená dávka ostáva, aj keď medzitým prišiel odkaz s inými oddychujúcimi typmi: „hotové“ musia sedieť s poradím.
   const rozrobena = stav.hotove.length > 0 && Array.isArray(stav.davka) && stav.davka.length > 0 && stav.davka.every((t) => TYPY[t]);
-  DAVKA = rozrobena ? stav.davka : davkaDna(datum, oddych);
+  DAVKA = rozrobena ? stav.davka : davkaDna(datum, oddych, viac);
   stav.davka = DAVKA;
   if (doplnHotove(stav, vcera ? zoServera?.vcera?.hotove : zoServera?.hotove)) ulozStavDna(stav, vcera);
   NEDAVNE = nedavne(datum, DNES, zoServera?.videne);
@@ -44,7 +44,7 @@ function zostaloZoVcera() {
   const s = stavDna(VCERAJSOK, DNES);
   if (!zoServera?.vcera && !s.hotove.length) return 0;
   doplnHotove(s, zoServera?.vcera?.hotove);
-  return Math.max(0, (s.davka || davkaDna(VCERAJSOK, oddych)).length - riadne(s).length);
+  return Math.max(0, (s.davka || davkaDna(VCERAJSOK, oddych, viac)).length - riadne(s).length);
 }
 
 // Stránka otvorená od včera: nech neponúka včerajšie úlohy ako dnešné. Kto práve rieši, toho polnoc nevyruší.
@@ -128,6 +128,7 @@ function nastavDatum() {
 
 function kresliBodky(aktualna) {
   const hotove = hotovePoradia();
+  bodky.classList.toggle('vela', DAVKA.length > 15); // viac bodiek je menších, aby sa zmestili do hlavičky
   bodky.innerHTML = DAVKA.map((_, i) => {
     const c = hotove.has(i) ? 'bodka hotova' : i === aktualna ? 'bodka aktualna' : 'bodka';
     return `<span class="${c}"></span>`;

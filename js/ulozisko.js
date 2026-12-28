@@ -36,7 +36,8 @@ export function dnes() {
 export const denPred = (d) => new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
 
 // Parametre z odkazu v e-maile: h=hráč, k=kľúč, r=jeho vlastný kľúč na čítanie (nacitajDen), o=oslovenie, d=dátum úrovní, u=úrovne (typ:číslo,…),
-// n=úrovne typov z kolotoča skrátene (jedna číslica na typ v poradí KOLOTOC, 0 = úroveň 10), x=typy, ktoré si oddychujú
+// n=úrovne typov z kolotoča skrátene (jedna číslica na typ v poradí KOLOTOC, 0 = úroveň 10), x=typy, ktoré si oddychujú,
+// p=koľko úloh denne a po=od ktorého dňa (iba kto ich nemá 15)
 export function nacitajZOdkazu() {
   const p = new URLSearchParams(location.search);
   const hrac = citaj(K.hrac, { h: 'h1', k: '', o: 'dedko' });
@@ -60,6 +61,8 @@ export function nacitajZOdkazu() {
       const n = parseInt(cislo, 10);
       if (typ in ZACIATOCNE_UROVNE && n >= 1 && n <= 10) nove[typ] = n;
     }
+    const pocet = parseInt(p.get('p'), 10), od = p.get('po') || '';
+    nove._viac = pocet >= 15 && /^\d{4}-\d{2}-\d{2}$/.test(od) ? { pocet, od } : null;
     const kratko = p.get('n') || '';
     if (/^\d+$/.test(kratko)) KOLOTOC.forEach((typ, i) => { if (kratko[i]) nove[typ] = Number(kratko[i]) || 10; });
     zapis(moj('urovne'), nove);
@@ -67,7 +70,7 @@ export function nacitajZOdkazu() {
     zapis(moj('urovne'), ulozene);
   }
   const urovne = { ...ZACIATOCNE_UROVNE, ...citaj(moj('urovne'), ulozene) };
-  return { hrac, urovne, oddych: Array.isArray(urovne._oddych) ? urovne._oddych : [] };
+  return { hrac, urovne, oddych: Array.isArray(urovne._oddych) ? urovne._oddych : [], viac: urovne._viac || null };
 }
 
 /** Postup v deň `datum`. Včerajšok sa odkladá bokom, aby sa dal do polnoci dokončiť: dnešok by ho inak prepísal. */
