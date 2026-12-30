@@ -204,12 +204,6 @@ svg.ob-svg { position: absolute; inset: 0; display: block; width: 100%; height: 
   .rz-tab, .m-rozdiel { gap: 6px; }
   .rz-b, .m-rozdiel .m-bunka { min-height: min(60px, 14.5vh); font-size: min(40px, 9.5vh); }
 }
-/* Kytica podľa vzoru: vzor a vlastná váza stoja vedľa seba na jednej čiare. */
-@media (max-width: 600px), (max-height: 500px), (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .kt-plocha:has(.kt-vzor) { flex-wrap: nowrap; gap: 10px; }
-  .kt-plocha:has(.kt-vzor) > .kt-vzor { flex: 0 1 39%; width: auto; min-width: 0; }
-  .kt-plocha:has(.kt-vzor) > .kt-obr { flex: 1 1 61%; width: auto; min-width: 0; }
-}
 /* Vyfarbi vzor: váza a balón sú vysoké a úzke, na telefóne na výšku sa zmestia vedľa vzoru rovnako veľké. Široké tvary (dúha) a kresby
    vo Vymaľovanke tam ostávajú pod vzorom, vedľa neho by mali časti primalé na ťuknutie. */
 @media (max-width: 600px) {
@@ -404,4 +398,92 @@ svg.ch-svg { display: block; width: 100%; height: auto; }
   .pc-nakup .pc-b { gap: 0; min-height: calc((100 * var(--sv) - 104px) / 3); padding: 2px 2px 4px; border-width: 2px; font-size: 27px; line-height: 1.12; --rb: 2px; }
   .pc-nakup .pc-b .mp-meno { font-size: 17px; line-height: 1; letter-spacing: -.02em; } .pc-cena { padding: 0 9px; font-size: 20px; line-height: 1.2; }
   .pc-nakup .pc-obr { font-size: 46px; }
+}
+
+/* ---------- Kytica: kytice na výber, rovnice s cenami a kytica na objednávku (30. 12. 2026) ----------
+   Na šírku stoja štyri kytice v rade, na výšku 2 + 2. Kvety majú svetlý podklad aj v tmavom vzhľade: margarétka je biela, fialka tmavá. */
+.kt-slovo { white-space: nowrap; } /* kvet pri svojom mene v zadaní */
+svg.kt-hl { display: inline-block; width: 1.2em; height: 1.2em; margin-right: .14em; vertical-align: -.26em; }
+.tmavy .kt-slovo svg.kt-hl { border-radius: 50%; background: #FBF7EF !important; }
+.kt-ceny { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+.kt-ceny span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 14px 2px 8px; border-radius: 12px; background: #FCEEDD; color: #2B1F33; font-size: 27px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.kt-ceny svg.kt-hl { width: 1.6em; height: 1.6em; margin: 0; }
+
+/* hotové kytice: celá dlaždica je tlačidlo, všetky majú rovnako veľké kvety */
+.m-mriezka.m-kytice { max-width: 1080px; gap: 14px; }
+.m-kytice .m-bunka { min-height: 0; padding: 8px 6px 6px; }
+svg.kt-k { display: block; width: 100%; height: auto; max-height: var(--kt-v); }
+.m-list { --kt-v: clamp(130px, calc((100 * var(--sv) - 470px) / 2), 340px); }
+.m-kytice:not(:has(> :nth-child(4))) { --kt-v: 340px; }
+.tmavy .m-kytice .m-bunka { background: #FBF7EF !important; }
+.tmavy .m-kytice .m-bunka.ok { background: #D7F0E0 !important; }
+.tmavy .m-kytice .m-bunka.ukazana { background: #FDEBDD !important; }
+@media (max-aspect-ratio: 1/1) { .m-kytice:has(> :nth-child(4)) { --stlpce: 2 !important; max-width: 680px; } }
+
+/* rovnice: rovnaké kvety stoja pod sebou, ceny tiež. --kt-h je najväčšia veľkosť kvetu, v užšej karte sa stĺpec s kvetmi zmenší sám
+   (jednotky podľa šírky karty nie: Safari ich pri zväčšenej karte počíta inak ako Chrome) */
+.kt-rovnice { --kt-h: 62px; display: grid; grid-template-columns: minmax(0, calc(var(--n) * (var(--kt-h) + 3px) + 20px)) auto; justify-content: center; align-items: center; gap: 10px 14px; flex: 1 0 100%; min-width: 0; font-size: .8em; line-height: 1.15; }
+.zadanie:has(> .kt-rovnice) { align-items: flex-start; align-content: flex-start; } /* riadky držia hore: dlhšia veta po odpovedi nimi nepohne */
+.kt-rada { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; min-width: 0; padding: 4px 10px; border-radius: 16px; background: #F6F0E3; }
+.kt-rada svg.kt-hl { display: block; width: 100%; height: auto; margin: 0; }
+.kt-suma { text-align: left; white-space: nowrap; }
+
+/* na objednávku: čo má sedieť, je pri váze; ✓ má svoje miesto od začiatku */
+.t-kt-obj .kt-plocha { flex-wrap: nowrap; align-items: center; gap: 24px; }
+.t-kt-obj .kt-obr { flex: 0 0 min(360px, 46%); min-width: 0; }
+.kt-podm { flex: 0 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; text-align: left; font-size: 27px; font-weight: 600; line-height: 1.2; }
+.kt-podm li { position: relative; padding-left: 1.55em; }
+.kt-podm li::before { content: ''; position: absolute; left: 0; top: .02em; display: grid; place-items: center; box-sizing: border-box; width: 1.15em; height: 1.15em; border: 3px solid #8F7C99; border-radius: 50%; line-height: 1; }
+.kt-podm li.plati::before { content: '✓'; border-color: #1E6B45; background: #1E6B45; color: #fff; font-weight: 800; text-shadow: none; }
+.kt-kvet > span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.kt-cena { padding: 0 12px 1px; border-radius: 10px; background: #FCEEDD; color: #2B1F33; font-size: 25px; font-weight: 800; line-height: 1.25; letter-spacing: 0; white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .kt-ceny { gap: 6px 7px; } .kt-ceny span { gap: 3px; padding: 1px 9px 1px 5px; font-size: 21px; }
+  .kt-ceny:has(> :nth-child(4)) span { flex-direction: column; gap: 0; padding: 2px 8px 1px; line-height: 1.15; } /* štyri cenovky v jednom rade */
+  .m-list:has(> .m-kytice) { --kt-v: clamp(104px, calc((100 * var(--sv) - 350px) / 2), 230px); padding-left: 8px; padding-right: 8px; }
+  .m-list:has(.kt-ceny) { --kt-v: clamp(104px, calc((100 * var(--sv) - 400px) / 2), 230px); }
+  .m-list > .m-zadanie:has(.kt-ceny) { margin: 2px 0 8px; }
+  .m-mriezka.m-kytice { gap: 8px; } .m-kytice .m-bunka { padding: 5px 2px 3px; border-width: 2px; --rb: 3px; }
+  .kt-rovnice { --kt-h: clamp(26px, calc((100 * var(--sv) - 490px) / var(--r) - 12px), 48px); gap: 6px 8px; font-size: .74em; }
+  .kt-rada { gap: 1px; padding: 3px 6px; border-radius: 12px; }
+  .t-kt-obj .kt-plocha { gap: 8px; }
+  .t-kt-obj .kt-obr { flex: 0 0 44%; }
+  .kt-podm { flex: 1 1 0; gap: 5px; font-size: 19px; line-height: 1.15; } .kt-podm li::before { border-width: 2px; }
+  .kt-kvet > span { gap: 0; line-height: 1.15; } .kt-cena { padding: 0 10px; font-size: 20px; line-height: 1.2; }
+}
+@media (max-width: 340px) { .t-kt .kt-podm { font-size: 17px; } .t-kt .kt-kvet { gap: 4px; padding-left: 2px; padding-right: 2px; font-size: 16px; letter-spacing: -.03em; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1), (min-width: 601px) and (max-height: 500px) {
+  .m-list:has(> .m-kytice) { --kt-v: clamp(120px, calc(100 * var(--sv) - 420px), 380px); }
+  .t-kt-obj { --lavy: 1fr !important; --pravy: 1.75fr !important; }
+  .t-kt-obj > .t-list > .kt-plocha { display: contents; }
+  .t-kt-obj .kt-obr { grid-column: 1; grid-row: 2 / -1; align-self: center; }
+  .t-kt-obj .kt-podm { grid-column: 2; justify-self: start; margin: 4px 0 14px; }
+  .t-kt-obj .kt-ponuka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 680px; justify-self: start; }
+  .t-kt-obj .kt-kvet { min-width: 0; font-size: 18px; }
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) { .t-kt-obj .kt-kvet { font-size: 20px; } }
+@media (min-width: 1200px) and (min-aspect-ratio: 1/1) { .t-kt-obj .kt-kvet { font-size: 22px; letter-spacing: -.02em; } }
+@media (min-width: 601px) and (max-height: 500px) { /* telefón naležato: text a „Hotovo“ vľavo, kytice alebo váza a kvety vpravo */
+  .m-list:has(> .m-kytice) { --kt-v: calc((100 * var(--sv) - 100px) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start; justify-items: center; }
+  .m-list:has(> .m-kytice) > * { grid-column: 1; }
+  .m-list:has(> .m-kytice) > .m-kytice { grid-column: 2; grid-row: 1 / -1; align-self: start; gap: 8px; margin: 0; }
+  .m-list > .m-kytice:has(> :nth-child(4)) { --stlpce: 2 !important; }
+  .m-list > .m-kytice:not(:has(> :nth-child(4))) { --kt-v: calc(100 * var(--sv) - 110px); }
+  .m-kytice .m-bunka { padding: 4px; border-width: 2px; }
+  .kt-ceny { gap: 6px 8px; } .kt-ceny span { padding: 1px 10px 1px 6px; font-size: 21px; }
+  .kt-rovnice { --kt-h: clamp(26px, calc((100 * var(--sv) - 210px) / var(--r) - 10px), 46px); gap: 5px 10px; }
+  .kt-rada { gap: 1px; padding: 2px 6px; border-radius: 12px; }
+  .t-kt-obj > .t-list { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr) !important; grid-template-rows: auto auto auto 1fr; column-gap: 12px; }
+  .t-kt-obj > .t-list > .popis { grid-column: 1 / 3 !important; } /* nadpis v jednom riadku */
+  .t-kt-obj .kt-podm { grid-column: 1; grid-row: 2; gap: 4px; margin: 2px 0 0; font-size: 19px; line-height: 1.15; } .kt-podm li::before { border-width: 2px; }
+  .t-kt-obj > .t-list > .spodok { grid-column: 1; grid-row: 3 / -1; align-self: end; }
+  .t-kt-obj .kt-obr { grid-column: 2; grid-row: 2 / -1; }
+  .t-kt-obj > .t-list > .kt-ponuka { grid-column: 3; grid-row: 1 / 4; align-self: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; margin: 0; }
+  .t-kt-obj > .t-list > .t-pomoc { grid-column: 3; grid-row: 4; align-self: start; } .t-kt-obj .t-pomoc .tl { padding: 0 10px; font-size: 18px; }
+  .t-kt-obj .kt-kvet { flex-direction: column; font-size: 18px; letter-spacing: -.02em; } .kt-kvet > span { gap: 0; } .kt-cena { padding: 0 10px; font-size: 20px; line-height: 1.2; }
+}
+@media (min-width: 601px) and (max-width: 760px) and (max-height: 500px) { /* malý telefón naležato: širšie tlačidlá s menami kvetov, užšia váza */
+  .t-kt-obj > .t-list { grid-template-columns: minmax(0, 1.2fr) minmax(0, .75fr) minmax(0, 1.35fr) !important; column-gap: 10px; }
+  .t-kt-obj .kt-podm { gap: 3px; font-size: 17px; } .t-kt-obj .kt-kvet { padding-left: 2px; padding-right: 2px; font-size: 17px; }
 }
