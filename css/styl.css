@@ -57,6 +57,10 @@ button:focus-visible { outline: 4px solid var(--modra); outline-offset: 3px; }
 .bodky.vela { gap: 6px; }
 .bodky.vela .bodka { width: 15px; height: 15px; flex: none; border-width: 2px; }
 @media (min-width: 601px) and (max-width: 860px) { .bodky.vela { gap: 4px; } .bodky.vela .bodka { width: 12px; height: 12px; } }
+/* Úloha navyše: „Späť“ namiesto bodiek (všetky sú už plné), na telefóne v riadku s dátumom. Hlavička ostane rovnako vysoká. */
+.hore { position: relative; }
+@media (min-width: 601px) { .bodky:has(.spat) .bodka { display: none; } }
+@media (max-width: 600px) { .bodky .spat { position: absolute; top: 7px; right: 10px; } }
 
 .obsah { max-width: 1120px; margin: 0 auto; padding: 8px 24px 32px; }
 

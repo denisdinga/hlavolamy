@@ -83,6 +83,11 @@ export const KOLOTOC = [
 ];
 const NOVYCH_DENNE = 6;
 const POSUN_KOLOTOCA = 16; // prvý deň začne obkresľovaním a snehuliakom
+// Vyradené druhy a od ktorého dňa: namiesto nich príde iný, ako keď si druh oddychuje. Z kolotoča ani z TYPY sa nemažú, lebo podľa
+// poradia v kolotoči sú úrovne v odkaze (&n=) a staršie dni ich ešte obsahujú.
+// Prestri stôl: na väčšine úrovní má jediné riešenie, mení sa iba poradie vecí, takže chodilo stále to isté (vnuk 30. 12. 2026).
+export const VYRADENE = { stol: '2026-12-30' };
+const bezVyradenych = (datum, oddych) => [...new Set([...oddych, ...Object.keys(VYRADENE).filter((t) => datum >= VYRADENE[t])])];
 export const TVORIVE = ['snehuliak', 'kytica', 'mandala', 'vymalovanka', 'stol', 'skladacka', 'bodky'];
 export const DLHE_V18 = ['bludisko', 'osemsmerovka', 'skladacka', 'vymalovanka']; // podľa nameraných časov; najviac 2 za deň
 
@@ -99,7 +104,7 @@ export function davkaDna(datum, oddych = [], viac = null) {
   if (datum < ZACIATOK_V16) return DAVKA_STARA;
   const pocet = pocetNaDen(datum, viac), kluc = `${datum}|${oddych.join('.')}|${pocet}`;
   if (pamatDavok.has(kluc)) return pamatDavok.get(kluc);
-  const poradie = datum < ZACIATOK_V18 ? davkaV16(datum) : davkaV18(datum, oddych, pocet);
+  const poradie = datum < ZACIATOK_V18 ? davkaV16(datum) : davkaV18(datum, bezVyradenych(datum, oddych), pocet);
   pamatDavok.set(kluc, poradie);
   return poradie;
 }
@@ -128,7 +133,7 @@ function davkaV16(datum) {
 const dniOdV18 = (datum) => cisloDna(datum) - cisloDna(ZACIATOK_V18);
 const miestoVKolotoci = (datum, i) => dniOdV18(datum) * NOVYCH_DENNE + POSUN_KOLOTOCA + i;
 
-const noveDna = (datum) => Array.from({ length: NOVYCH_DENNE }, (_, i) => KOLOTOC[miestoVKolotoci(datum, i) % KOLOTOC.length]);
+export const noveDna = (datum) => Array.from({ length: NOVYCH_DENNE }, (_, i) => KOLOTOC[miestoVKolotoci(datum, i) % KOLOTOC.length]);
 
 // Typy z kolotoča od tých, ktoré boli najdávnejšie a ešte chvíľu neprídu.
 function vzdialene(datum) {
@@ -273,12 +278,19 @@ export function ulohaDna(datum, poradie, urovne, nedavne = null, davka = davkaDn
 }
 
 // „Ešte jedna úloha“ po dávke: najprv typy, ktoré dnes v dávke neboli, potom ostatné. Zadanie z dávky sa nezopakuje.
+// Od 30. 12. 2026 je poradie každý deň zamiešané: predtým sa posúvalo iba o jeden typ a navyše začínalo každý deň skoro rovnako.
+const EXTRA_ZAMIESANE = '2026-12-30';
 const EXTRA_STARE = ['priklady', 'hodiny', 'tvary', 'vahy', 'pamat', 'prislovia', 'postupnosti', 'znamienka', 'kazdodenne', 'pexeso', 'pyramida', 'bludisko'];
 export function poradieExtra(datum, davka = davkaDna(datum), oddych = []) {
   if (datum < ZACIATOK_V18) return EXTRA_STARE;
+  if (datum >= EXTRA_ZAMIESANE) {
+    const rng = vytvorRng(`navyse|${datum}`), bez = bezVyradenych(datum, oddych), typy = Object.keys(TYPY).filter(t => !bez.includes(t));
+    const cast = (z) => zamiesajBezSusedov(rng, z, (a, b) => DLHE_V18.includes(a) && DLHE_V18.includes(b));
+    return [...cast(typy.filter(t => !davka.includes(t))), ...cast(typy.filter(t => davka.includes(t)))];
+  }
   const striedavo = KOLOTOC.flatMap((t, i) => (EXTRA_STARE[i] ? [EXTRA_STARE[i], t] : [t]));
   const od = dniOdV18(datum) % striedavo.length;
-  const zoznam = [...striedavo.slice(od), ...striedavo.slice(0, od)].filter(t => !oddych.includes(t));
+  const bez = bezVyradenych(datum, oddych), zoznam = [...striedavo.slice(od), ...striedavo.slice(0, od)].filter(t => !bez.includes(t));
   return [...zoznam.filter(t => !davka.includes(t)), ...zoznam.filter(t => davka.includes(t))];
 }
 

@@ -1,7 +1,8 @@
 // Ukladanie v prehliadači + odosielanie výsledkov na backend.
-// Odoslanie zlyhá ticho; neodoslané výsledky sa skúsia znova pri ďalšom otvorení.
+// Odoslanie zlyhá ticho; čo server nepotvrdil, ostáva vo fronte a skúša sa znova (odosielanie.js).
 import { BACKEND_URL, VERZIA } from './nastavenia.js';
 import { ZACIATOCNE_UROVNE, KOLOTOC } from './davka.js';
+import { odosielanie } from './odosielanie.js';
 import { nedavneUlohy, pridajVidenu, spojVidene } from './opakovanie.js';
 
 // Dvaja na jednom zariadení: deň, úrovne a videné úlohy má každý svoje. Spoločná je iba fronta výsledkov, v nej je hráč zapísaný.
@@ -117,22 +118,18 @@ export function pridajDoFronty(zaznam) {
   zapis(K.fronta, f.slice(-500));
 }
 
-let odosiela = false;
-export async function odosli(kluc) {
-  if (!BACKEND_URL || odosiela) return;
-  const f = citaj(K.fronta, []);
-  if (!f.length) return;
-  odosiela = true;
-  try {
-    await fetch(BACKEND_URL, {
-      method: 'POST',
-      mode: 'no-cors', // Apps Script; odpoveď nečítame, duplicity rieši backend podľa id
-      keepalive: true,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ k: kluc, zaznamy: f }),
-    });
-    const zostatok = citaj(K.fronta, []).filter(z => !f.some(o => o.id === z.id));
-    zapis(K.fronta, zostatok);
-  } catch { /* bez siete — skúsime nabudúce */ }
-  finally { odosiela = false; }
+let kluc = '';
+const posliFrontu = odosielanie({
+  citaj: () => (BACKEND_URL && kluc ? citaj(K.fronta, []) : []),
+  zapis: (f) => zapis(K.fronta, f),
+  telo: (zaznamy) => JSON.stringify({ k: kluc, zaznamy }), // duplicity rieši backend podľa id
+  async posli(body, signal) {
+    const r = await fetch(BACKEND_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal });
+    const odpoved = await r.text(); // „ok 3“; keď skript v Googli zlyhá, príde chybová stránka, často aj so stavom 200
+    return r.ok && odpoved.startsWith('ok') ? true : odpoved === 'zly kluc' ? null : false;
+  },
+});
+export function odosli(k) {
+  kluc = k;
+  return posliFrontu();
 }

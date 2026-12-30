@@ -181,12 +181,12 @@ export const VECI_S = [
 // Tieto dvojice sa ako možnosti nestretnú: obe by sa dali obhájiť (sud a nosenie vody, sporák a žehlenie).
 const SPORNE = [[18, 12], [18, 9], [18, 17], [17, 12], [16, 9], [16, 8], [16, 2], [20, 14], [21, 16]];
 
-// Od známych k zabudnutým. Každá úroveň má z tohto radu 8 vecí za sebou (okno sa posúva), aby sa tá istá nevrátila do 10 dní.
+// Od známych k zabudnutým. Každá úroveň má z tohto radu 10 vecí za sebou (okno sa posúva), aby sa tá istá nevrátila do 10 dní.
 export const OD_ZNAMYCH = [0, 14, 3, 1, 15, 16, 2, 4, 18, 6, 17, 5, 7, 8, 9, 19, 10, 20, 11, 21, 12, 13];
-const okno = (od) => OD_ZNAMYCH.slice(od, od + 8);
+const okno = (od) => OD_ZNAMYCH.slice(od, od + 10);
 // [veci na výber, možností]
 export const UROVNE = [
-  [okno(0), 3], [okno(2), 3], [okno(3), 3], [okno(5), 3], [okno(6), 3], [okno(8), 4], [okno(9), 4], [okno(11), 4], [okno(12), 4], [okno(14), 4],
+  [okno(0), 3], [okno(2), 3], [okno(3), 3], [okno(4), 3], [okno(5), 3], [okno(7), 4], [okno(8), 4], [okno(9), 4], [okno(10), 4], [okno(12), 4],
 ];
 
 const T = {

@@ -130,11 +130,20 @@ function nastavDatum() {
 function kresliBodky(aktualna) {
   const hotove = hotovePoradia();
   bodky.classList.toggle('vela', DAVKA.length > 15); // viac bodiek je menších, aby sa zmestili do hlavičky
+  bodky.setAttribute('role', 'img');
   bodky.innerHTML = DAVKA.map((_, i) => {
     const c = hotove.has(i) ? 'bodka hotova' : i === aktualna ? 'bodka aktualna' : 'bodka';
     return `<span class="${c}"></span>`;
   }).join('');
   bodky.setAttribute('aria-label', `Hotové ${hotove.size} z ${DAVKA.length} úloh`);
+}
+
+/** Úloha navyše: v hlavičke je „Späť“ na záver dňa (všetky bodky sú už plné, css ich skryje). */
+function kresliSpat() {
+  kresliBodky(-1);
+  bodky.setAttribute('role', 'group');
+  bodky.insertAdjacentHTML('beforeend', '<button type="button" class="spat"><span aria-hidden="true">‹</span> Späť</button>');
+  bodky.lastElementChild.addEventListener('click', () => novyDen() || zaver());
 }
 
 function prvaObrazovka() {
@@ -175,11 +184,16 @@ function zaver() {
       ${vcera ? '' : '<button type="button" class="tl tl-druhotne" id="extra">Ešte jedna úloha</button>'}
     </section>`;
   obsluzDen();
-  document.getElementById('extra')?.addEventListener('click', () => {
-    if (novyDen()) return;
-    const k = stav.extra;
-    hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych), { extra: true, poradie: DAVKA.length + k });
-  });
+  document.getElementById('extra')?.addEventListener('click', navyse);
+}
+
+/** „Ešte jedna úloha“: zo záveru dňa aj hneď po predošlej úlohe navyše (testovanie 30. 12.: medzitým sa nechodí späť). */
+function navyse() {
+  if (novyDen()) return;
+  zapracuj();
+  kresliSpat();
+  const k = stav.extra;
+  hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych), { extra: true, poradie: DAVKA.length + k });
 }
 
 function dalsia() {
@@ -195,7 +209,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
   obsah.innerHTML = `
     <section class="obrazovka uloha">
       <div id="plocha"></div>
-      <div class="dalej-obal"><button type="button" class="tl tl-hlavne" id="dalej" hidden>Ďalej</button></div>
+      <div class="dalej-obal"><button type="button" class="tl tl-hlavne${extra ? ' este-jedna' : ''}" id="dalej" hidden>${extra ? 'Ešte jedna úloha' : 'Ďalej'}</button></div>
     </section>`;
   const plocha = document.getElementById('plocha');
   const dalej = document.getElementById('dalej');
@@ -221,10 +235,10 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     odosli(hrac.k);
     if (!extra) kresliBodky(-1);
     plocha.classList.add('dorieseno'); // na telefóne sa schová číselná klávesnica, na jej mieste je „Ďalej“
-    ukazDalej(dalej, extra ? 'Späť' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej');
+    ukazDalej(dalej, extra ? 'Ešte jedna úloha' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej');
   };
 
-  dalej.addEventListener('click', () => (extra ? zaver() : dalsia()));
+  dalej.addEventListener('click', () => (extra ? navyse() : dalsia()));
 
   const ovladanie = typ.zobraz(plocha, uloha, (vstup) => {
     if (typ.vysledok) { // bludisko, pexeso, skladačka, triedenie…

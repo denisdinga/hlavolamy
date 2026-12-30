@@ -146,6 +146,7 @@ svg.ob-svg { position: absolute; inset: 0; display: block; width: 100%; height: 
   .tr-kosiky.tr-kosiky .tr-kos { min-height: clamp(96px, calc((100 * var(--sv) - 150px) / 2), 130px); border-width: 3px; }
   .tr-kosiky:is(.tr-2, .tr-3) .tr-kos { min-height: 150px; }
   .tr-meno { min-height: 40px; padding: 3px 4px; font-size: 19px; }
+  .tr-3 .tr-meno { font-size: min(19px, 2.5vw); } /* tri košíky na malom telefóne naležato: „Sladkosti“ */
   .tr-veci { padding: 4px; font-size: 32px; } .tr-sem { padding: 6px 12px; font-size: 18px; }
   .t-dv > .t-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr); grid-template-rows: auto 1fr; column-gap: 14px; align-items: start; }
   .t-dv > .t-list > * { grid-column: 1; align-self: start; }
@@ -223,3 +224,14 @@ svg.ob-svg { position: absolute; inset: 0; display: block; width: 100%; height: 
   .md-siroky .vm-plocha > .vm-vzor { flex: none; width: 112px; }
   .md-siroky .vm-plocha:has(.vm-vzor) > .vm-obr { flex: none; width: 100%; }
 }
+
+/* ---------- Úlohy navyše (testovanie 30. 12. 2026) ----------
+   „Ešte jedna úloha“ stojí na mieste „Ďalej“ a nesmie byť širšie: veta vedľa neho má miesto od začiatku. Preto sa smie zalomiť na dva riadky.
+   „Späť“ v hlavičke je vysoké ako riadok textu, takže úloha má rovnako miesta ako cez deň. Ťuknúť sa dá aj tesne vedľa neho. */
+#dalej.este-jedna { max-width: 235px; padding: 0 12px; font-size: 22px; line-height: 1.15; text-wrap: balance; }
+.spat { position: relative; flex: none; margin: 0 0 0 10px; padding: 0 14px 0 10px; border: 0; border-radius: 99px; background: var(--mriezka); color: var(--modra); font-size: 18px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.spat::after { content: ''; position: absolute; inset: -10px -8px; }
+.spat:active { background: var(--okraj); }
+@media (max-width: 600px) { #dalej.este-jedna { max-width: none; font-size: 22px; } .spat { margin-left: 0; } }
+@media (min-width: 601px) and (max-height: 500px) { #dalej.este-jedna { max-width: 145px; font-size: 17px; } .spat { font-size: 17px; } }
+:is(.ciselna, .bludisko-obal) > .dalej-obal > #dalej.este-jedna { max-width: none; } /* v stĺpci s klávesnicou alebo tlačidlami je široké ako ony */
