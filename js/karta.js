@@ -1,4 +1,5 @@
 // Spoločná karta obrázkových a tvorivých úloh (2026-12-24): zadanie, plocha, „Hotovo“ a spätná väzba.
+import { priTuknuti } from './klavesnica.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** Iba celé číslo v rozsahu (údaje pre náhľad v appke rodiny prišli z cudzieho prehliadača). */
@@ -50,5 +51,44 @@ export function karta(kontajner, { popis, trieda = '', html = '', hotovo = '', v
     rada: (veta, text) => sprava('napoveda', `<strong>${veta}</strong>${text ? `<br>${text}` : ''}`),
     dobre: (veta) => sprava('spravne', `<strong>${veta}</strong>`),
     riesenie: (h) => sprava('ukazana', h),
+  };
+}
+
+/**
+ * Výber viacerých vecí a „Hotovo“: ťuknutie vec označí alebo odznačí. Tlačidlá majú data-v = číslo veci, správne na konci dostanú triedu „ok“.
+ * k = karta(…, { hotovo }), volby a tlacidlo = výber rodiča a tlačidiel v karte, spravne = čísla správnych vecí.
+ * jedna: označená môže byť iba jedna, ťuknutie na inú predošlú odznačí.
+ */
+export function vyberViac(k, volby, tlacidlo, spravne, priOdpovedi, { jedna = false } = {}) {
+  const tl = k.$$(tlacidlo), vybrane = new Set();
+  let zamknute = false;
+  const obnov = () => { k.tlacidlo.disabled = zamknute || !vybrane.size; };
+  priTuknuti(k.$(volby), tlacidlo, (e) => {
+    const b = e.target.closest(tlacidlo);
+    if (!b || zamknute) return;
+    const v = Number(b.dataset.v);
+    const uz = vybrane.has(v);
+    if (jedna) vybrane.clear();
+    if (uz) vybrane.delete(v); else vybrane.add(v);
+    for (const x of jedna ? tl : [b]) {
+      const je = vybrane.has(Number(x.dataset.v));
+      x.classList.toggle('zvolena', je);
+      x.setAttribute('aria-pressed', String(je));
+    }
+    obnov();
+  });
+  k.tlacidlo.addEventListener('click', () => {
+    if (zamknute) return;
+    zamknute = true; obnov();
+    priOdpovedi([...vybrane]);
+  });
+  const koniec = () => {
+    k.skryHotovo();
+    tl.forEach((b) => { b.disabled = true; b.classList.remove('zvolena'); b.classList.toggle('ok', spravne.includes(Number(b.dataset.v))); });
+  };
+  return {
+    napoveda(veta, text) { k.rada(veta, text); zamknute = false; obnov(); },
+    spravne(veta) { koniec(); k.dobre(veta); },
+    ukazOdpoved(_t, vysvetlenie) { koniec(); k.riesenie(vysvetlenie); },
   };
 }

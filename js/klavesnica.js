@@ -1,6 +1,7 @@
 // Spoločné zobrazenie pre číselné úlohy: zadanie + políčko odpovede + veľká klávesnica.
 // Používajú ho všetky typy, kde sa odpoveď píše (príklady, postupnosti, pamäť, pyramída, každodenné počty).
-// Voľby: maxZnakov (predvolene 6), extra: ',' alebo ':' (kláves pre eurá / čas), sirka: na koľko znakov je políčko široké.
+// Voľby: maxZnakov (predvolene 6), extra: ',' alebo ':' (kláves pre eurá / čas), sirka: na koľko znakov je políčko široké,
+// nuly: odpoveď sú číslice, nie číslo, a môže sa začínať nulou („0 5 3“ v Zapamätaj si). Inak nulu na začiatku nahradí ďalšia číslica (05 → 5).
 
 // Znamienko nikdy na konci riadku bez čísla („+ ⏎ 8“): spojí „+ 8“ a „= 83“ nezlomiteľnou medzerou.
 export const nezalamuj = (t) => String(t).replace(/([+−×÷=?]) (?=[\d?−])/g, '$1 ').replace(/(\d) (?=[+−×÷=])/g, '$1 ');
@@ -8,7 +9,7 @@ export const nezalamuj = (t) => String(t).replace(/([+−×÷=?]) (?=[\d?−])/g
 /** Veta s riešením. Volá ju aj hlavny.js, aby pre ňu bolo miesto od začiatku. */
 export const vetaRiesenia = (spravna, vysvetlenie) => `Správna odpoveď je <strong>${spravna}</strong>.<br>${nezalamuj(vysvetlenie)}`;
 
-export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 6, extra = null, sirka = extra ? 5 : Math.min(maxZnakov, 4) }, priOdpovedi) {
+export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 6, extra = null, nuly = Boolean(extra), sirka = extra ? 5 : Math.min(maxZnakov, 4) }, priOdpovedi) {
   kontajner.innerHTML = `
     <div class="ciselna">
       <div class="list">
@@ -48,7 +49,7 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
     if (c === 'zmaz') text = text.slice(0, -1);
     else if (c === 'hotovo') { if (text) { zamknute = true; prekresli(); priOdpovedi(text); } return; }
     else if (c === extra) { if (text && !text.includes(extra)) text += c; }
-    else if (text.length < maxZnakov) text = (text === '0' && !extra ? '' : text) + c;
+    else if (text.length < maxZnakov) text = (text === '0' && !nuly ? '' : text) + c;
     vazba.textContent = '';
     vazba.className = 'spatna-vazba';
     prekresli();

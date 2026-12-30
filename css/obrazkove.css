@@ -49,12 +49,13 @@
 
 /* Kocky a domino */
 .hk-rad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; }
-.hk-rad:has(.hk-kopka) { flex-wrap: nowrap; gap: 14px; }
+.hk-rad:has(.hk-kopka) { flex-wrap: nowrap; gap: 14px; max-width: 100%; box-sizing: border-box; } /* šesť kociek v dvoch kôpkach: radšej o kúsok menšie, než by roztlačili kartu a zmenšili políčko na odpoveď */
 .hk-rad:has(> svg:nth-child(6)) { display: grid; grid-template-columns: repeat(3, auto); } /* šesť kociek: 3 + 3 */
-.hk-kopka { display: flex; gap: 8px; padding: 8px; border: 3px dashed var(--okraj); border-radius: 16px; }
+.hk-kopka { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 3px dashed var(--okraj); border-radius: 16px; }
 svg.hk { width: clamp(52px, 11vw, 84px); height: auto; }
-.hk-kopka svg.hk { width: clamp(38px, 9vw, 70px); }
+.hk-kopka svg.hk { width: clamp(38px, 9vw, 70px); min-width: 0; flex-shrink: 1; }
 .zadanie .hk-rad { flex-basis: 100%; }
+@media (max-width: 600px) { .hk-rad:has(.hk-kopka) { gap: 8px; } .hk-kopka { gap: 5px; padding: 6px 5px; border-width: 2px; } }
 .zadanie .sp-odp { flex-basis: 100%; display: flex; justify-content: center; }
 .dm-rad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .dm-rad svg.dm, .dm-otaznik { width: clamp(84px, 19vw, 132px); height: auto; }
@@ -389,6 +390,12 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .tvary > .spodok { grid-column: 1; grid-row: 2; }
   .vyber:not(:has(.so-obr)) > .vyber-moznosti > :last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); } /* posledná sama v rade: na stred */
 }
+@media (min-width: 601px) and (min-height: 501px) { .t-ch .ch-miesta { --okolo: 392px; } } /* prestreté miesta: pod nimi je tu viac miesta na vetu než v Solmeu */
+@media (min-width: 601px) and (max-height: 380px) { /* malý telefón naležato: nad kartou je tu ešte dátum */
+  .t-kj .kj-volby { --g: 6px; } .t-kj .kj-b { min-height: 64px; font-size: 17px; --sm: .78px; }
+  .t-se .se-vety p { padding-top: 0; padding-bottom: 0; font-size: 18px; } .t-se .se-meno.se-meno.se-meno.se-meno { min-height: 40px; }
+  .t-se .se-miesta { gap: 6px; margin-top: 14px; } .t-se .se-m { min-height: 48px; } .t-se .se-stol { min-height: 22px; font-size: 17px; }
+}
 /* Nezmestí sa celá ani tak: veta a „Ďalej“ sa prilepia na spodok obrazovky, obsah pod nimi sa neposunie. */
 .pretieklo .spodok:has(> .dalej-obal), .pretieklo :is(.ciselna, .bludisko-obal) > .dalej-obal { position: sticky; bottom: 0; z-index: 7; background: var(--list); }
 .pretieklo :is(.vyber, .tvary) > .spodok, .pretieklo :is(.ciselna, .bludisko-obal) > .dalej-obal { background: var(--papier); }
@@ -610,8 +617,17 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .mensi .rz-b { min-height: max(40px, calc(60px - var(--menej, 0px) / 6)); } /* hornú tabuľku iba porovnáva, neťuká sa do nej */
   .mensi .pc-b { min-height: max(66px, calc(84px - var(--menej, 0px) / 4)); }
   .mensi .pc-obr { font-size: max(42px, calc(60px - var(--menej, 0px) / 2)); }
-  .mensi .os-mriezka { max-width: min(calc(var(--n) * 60px), max(calc(var(--n) * 33px), calc(100% - var(--menej, 0px)))); }
+  .mensi .os-mriezka { max-width: min(calc(var(--n) * 60px), max(calc(var(--n) * 28px), calc(100% - var(--menej, 0px)))); } /* uzná sa aj ťuknutie tesne vedľa */
+  .mensi .os-p { font-size: 18px; }
+  .tesne .os-slova { gap: 0 12px; margin-bottom: 6px; line-height: 1.22; letter-spacing: 0; } .tesne .os-tema { margin-bottom: 0; line-height: 1.25; }
+  .tesne .t-os .t-pomoc .tl { min-height: 50px; }
   .mensi .pk-b { min-height: max(64px, calc(92px - var(--menej, 0px) / 4)); } .mensi .pk-b .t-emoji { font-size: max(26px, calc(38px - var(--menej, 0px) / 6)); line-height: 1.1; }
+  /* pri stole */
+  .t-ch .ch-miesta { --okolo: calc(284px + var(--menej, 0px)); }
+  .mensi .se-vety { margin: 0 auto 5px; gap: 1px; } .mensi .se-vety p { padding-top: 0; padding-bottom: 0; }
+  .mensi .se-kto p { margin-bottom: 3px; font-size: 20px; } .mensi .se-meno { min-height: max(56px, calc(60px - var(--menej, 0px) / 8)); }
+  .mensi .se-miesta { margin-top: 17px; } .mensi .se-okolo { margin-bottom: 11px; } .mensi .se-stol { min-height: 28px; }
+  .mensi .se-m { min-height: max(58px, calc(clamp(60px, calc(10 * var(--sv)), 76px) - var(--menej, 0px) / 5)); }
   .mensi .pyramida { font-size: max(15px, calc(17px - var(--menej, 0px) / 8)); }
   .tesny-text .popis, .tesny-text .t-list > .popis, .tesny-text .m-list > .popis { font-size: 20px; }
   .tesny-text .spatna-vazba { font-size: 18px; line-height: 1.2; }
@@ -623,6 +639,7 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .st-m[data-m="4"]::before { content: ""; position: absolute; inset: -8px 0 -14px; }
   .zadanie.znamienka .slot { position: relative; } .zadanie.znamienka .slot::before { content: ""; position: absolute; inset: -8px -4px; }
   .tesny-text .t-farba { min-height: 58px; padding: 3px 4px; font-size: 16px; }
+  .tesny-text .se-vety p { font-size: 18px; line-height: 1.17; } .tesny-text .se-kto p { font-size: 19px; }
   .tesny-text .pc-b { min-height: 62px; padding: 2px; } .tesny-text .pc-b .mp-meno, .tesny-text .sn-b { font-size: 16px; line-height: 1.05; }
   .tesny-text .pc-b, .tesny-text .sn-b { gap: 1px; } .tesny-text .sn-b { min-height: 64px; }
   .tesny-text .pc-volby, .tesny-text .sn-ponuka { --g: 6px; }
@@ -633,6 +650,8 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .t-paleta { gap: 5px; }
   .sn-b, .tesny-text .sn-b { min-height: 62px; font-size: 15px; } .pc-b .mp-meno, .tesny-text .pc-b .mp-meno { font-size: 15px; }
   .kt-kvet { min-height: 52px; } svg.kv { height: 40px; }
+  .mensi .os-mriezka { max-width: min(calc(var(--n) * 60px), max(calc(var(--n) * 25px), calc(100% - var(--menej, 0px)))); }
+  .mensi .os-p { font-size: 16px; }
   .sk-vzor { gap: 8px; padding: 8px 8px 8px 10px; } .sk-text .tl { padding: 0 9px; }
 }
 
@@ -738,7 +757,9 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .t-pc > .t-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 18px; align-items: start; justify-items: center; }
   .t-pc > .t-list > * { grid-column: 1; margin-top: 2px; }
   .t-pc > .t-list > .pc-volby { --c: 4; --g: 8px; grid-column: 2; grid-row: 1 / -1; margin: 0; }
-  .pc-obr { font-size: 52px; } .pc-b { gap: 1px; min-height: 80px; padding: 2px 4px; font-size: 32px; } .pc-b .mp-meno { font-size: 18px; letter-spacing: -.02em; line-height: 1.08; }
+  /* zadanie, obrázok, rada aj „Ďalej“ sú v úzkom stĺpci pod sebou: nižší obrázok a drobnejšia veta, nech sa neprekryjú */
+  .t-pc.t-pc .pc-obr { font-size: 38px; } .t-pc.pc-nakup .pc-obr { font-size: 32px; } .t-pc .spatna-vazba { font-size: 18px; line-height: 1.2; }
+  .pc-b { gap: 1px; min-height: 80px; padding: 2px 4px; font-size: 32px; } .pc-b .mp-meno { font-size: 18px; letter-spacing: -.02em; line-height: 1.08; }
   .vaha { width: min(180px, 19vw); }
   /* kroky do troch stĺpcov, obrázky na zapamätanie do jedného radu */
   .pk-karty { --c: 3 !important; --g: 10px; margin-top: 8px; } .pk-karty:has(> :nth-child(7)) { --c: 4 !important; }
@@ -762,3 +783,10 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .pex-6, .pex-8 { --rady: 2; } .pex-14, .pex-16, .pex-18, .pex-20 { --rady: 4; }
   .karta { min-width: 0; min-height: 0; height: var(--kv); aspect-ratio: auto; font-size: min(48px, calc(var(--kv) * .66)); }
 }
+/* Obleč sa podľa počasia na malom telefóne naležato: širší stĺpec so zadaním a drobnejšie písmo. Keď po odpovedi veta aj tak nemá dosť miesta, obrázok jej ustúpi. */
+@media (min-width: 601px) and (max-width: 760px) and (max-height: 500px) {
+  .t-pc.t-pc > .t-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); column-gap: 12px; }
+  .t-pc.t-pc > .t-list > .popis { font-size: 18px; line-height: 1.18; } .t-pc.t-pc .pc-obr { font-size: 28px; } .t-pc .spatna-vazba { font-size: 17px; line-height: 1.16; }
+  .t-pc.t-pc .pc-volby { --g: 6px; } .t-pc.t-pc .pc-b { padding-left: 0; padding-right: 0; } .t-pc.t-pc .pc-b .mp-meno { font-size: 16px; letter-spacing: -.03em; }
+}
+@media (min-width: 601px) and (max-height: 500px) { .pretieklo .t-pc .pc-obr { visibility: hidden; } }

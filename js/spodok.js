@@ -67,11 +67,14 @@ export function pridajSpodok(plocha, dalej, { riadok, rada = '', koniec = [] }, 
   new MutationObserver(() => { if (plocha.isConnected) umiestni(); }).observe(plocha, { childList: true, subtree: true });
 }
 
-/** Úloha je dokončená: ukáže „Ďalej“. Chvíľu sa naň nedá ťuknúť, inak by druhé ťuknutie na „Hotovo“ úlohu preskočilo. */
+/** Úloha je dokončená: ukáže „Ďalej“. Chvíľu sa naň nedá ťuknúť, inak by druhé ťuknutie na „Hotovo“ úlohu preskočilo.
+    To isté platí pre Enter: ten, ktorým človek odoslal odpoveď, by na práve zaostrenom tlačidle hneď išiel ďalej (30. 12. 2026). */
 export function ukazDalej(tlacidlo, text) {
   tlacidlo.textContent = text;
   tlacidlo.classList.add('este');
   setTimeout(() => tlacidlo.classList.remove('este'), 400);
+  tlacidlo.parentElement.addEventListener('click', (e) => { if (tlacidlo.classList.contains('este')) e.stopPropagation(); }, true);
+  tlacidlo.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); }); // podržaný kláves
   tlacidlo.hidden = false;
   tlacidlo.focus({ preventScroll: true });
 }

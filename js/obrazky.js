@@ -48,7 +48,7 @@ export const OBRAZKY = [
   Z('🐙', 'chobotnica', 'chobotnice', 'octopus'), Z('🐬', 'delfín', 'delfín', 'dolphin'), Z('🐳', 'veľryba', 'velryba', 'whale'),
   Z('🦀', 'krab', 'krab', 'crab'), Z('🦅', 'orol', 'orel', 'eagle'), Z('🦉', 'sova', 'sova', 'owl'),
   Z('🐦', 'vtáčik', 'ptáček', 'bird'), Z('🦔', 'ježko', 'ježek', 'hedgehog'), // 126
-  Z('🥾', 'pohorky', 'pohorky', 'hiking boots'), Z('🎒', 'batoh', 'batoh', 'backpack'), Z('🕶️', 'slnečné okuliare', 'sluneční brýle', 'sunglasses'),
+  Z('🥾', 'pevné topánky', 'pohorky', 'hiking boots'), Z('🎒', 'batoh', 'batoh', 'backpack'), Z('🕶️', 'slnečné okuliare', 'sluneční brýle', 'sunglasses'),
   Z('🩳', 'krátke nohavice', 'kraťasy', 'shorts'), Z('🩱', 'plavky', 'plavky', 'swimsuit'), Z('🧢', 'šiltovka', 'kšiltovka', 'cap'),
   Z('🧴', 'opaľovací krém', 'opalovací krém', 'sunscreen'), Z('🥤', 'pitie', 'pití', 'a drink'), Z('🗺️', 'mapa', 'mapa', 'map'),
   Z('👔', 'košeľa s kravatou', 'košile s kravatou', 'shirt and tie'), Z('💐', 'kytica', 'kytice', 'bouquet'), Z('🎁', 'darček', 'dárek', 'present'), // 138

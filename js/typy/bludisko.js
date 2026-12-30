@@ -18,6 +18,11 @@ const VELKOST = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
 const SMERY = [[0, -1, 'h'], [1, 0, 'p'], [0, 1, 'd'], [-1, 0, 'l']]; // hore, vpravo, dole, vľavo
 const OPACNY = { h: 'd', d: 'h', l: 'p', p: 'l' };
 
+// Šípka na začiatku a hviezda v cieli, v políčku 1 × 1 presne v strede. Sú to tvary: znaky ▶ a ★ kladie každý prehliadač inam (na iPade boli vyššie).
+export const ZNAK_START = 'M.35 .27L.75 .5L.35 .73z';
+export const ZNAK_CIEL = 'M0.5 0.192L0.591 0.407L0.823 0.427L0.647 0.58L0.7 0.808L0.5 0.687L0.3 0.808L0.353 0.58L0.177 0.427L0.409 0.407z';
+const znak = (d) => `<svg class="znak" viewBox="0 0 1 1" aria-hidden="true"><path d="${d}"/></svg>`;
+
 // Vytvorí bludisko n×n algoritmom „rastúci strom“ (growing tree).
 export function vytvorBludisko(rng, n) {
   const otvorene = Array.from({ length: n }, () => Array.from({ length: n }, () => new Set()));
@@ -193,8 +198,8 @@ export default {
         d.className = 'pole';
         const o = bl[y][x];
         for (const s of 'hpdl') if (!o.includes(s)) d.classList.add('s-' + s);
-        if (x === 0 && y === 0) { d.classList.add('start'); d.innerHTML = '<span>▶</span>'; }
-        if (x === n - 1 && y === n - 1) { d.classList.add('ciel'); d.innerHTML = '<span>★</span>'; }
+        if (x === 0 && y === 0) { d.classList.add('start'); d.innerHTML = znak(ZNAK_START); }
+        if (x === n - 1 && y === n - 1) { d.classList.add('ciel'); d.innerHTML = znak(ZNAK_CIEL); }
         mriezka.appendChild(d);
       }
     }

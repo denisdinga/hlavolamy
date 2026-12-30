@@ -193,9 +193,8 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 .pole.s-l { --sl: var(--hr); }
 .pole.start { background: #9FD3B2; }
 .pole.ciel { background: #F4A26B; }
-.pole.start span { font-size: calc(var(--pole) * .42); color: #14502F; }
-.pole.ciel span { font-size: calc(var(--pole) * .78); }
-.pole span { position: relative; z-index: 2; pointer-events: none; }
+.pole .znak { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; fill: #2B1F33; stroke: #2B1F33; stroke-width: .05; stroke-linejoin: round; pointer-events: none; }
+.pole.start .znak { fill: #14502F; stroke: #14502F; }
 
 .ciara { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
 .ciara polyline { fill: none; stroke: var(--zelena); stroke-linecap: round; stroke-linejoin: round; opacity: .85; }

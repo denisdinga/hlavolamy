@@ -18,8 +18,10 @@ const palciak = (x, y, f, z, uhol = 0) => `<g transform="translate(${x} ${y}) ro
 /** Obe rukavice navlečené na konce rúk: [x, y, uhol] ľavej ruky, pravá je zrkadlová. Palce smerujú hore. */
 const rukavice = ([x, y, uhol], f) => palciak(x, y, f, 1, -uhol) + palciak(120 - x, y, f, -1, uhol);
 
+const naBruchu = ([x, y, z], d, f) => `<path transform="translate(${x} ${y}) scale(${z})" d="${d}" fill="${f}" ${o(1.7)}/>`;
+
 // Veci (poradie nemeniť, ide do náhľadu): na jednom mieste (hlava, krk…) môže byť naraz iba jedna.
-// kresba(ruky) v súradniciach postavy 120×150, `rez` = výrez na tlačidlo.
+// kresba({ ruky, brucho }) v súradniciach postavy 120×150, `rez` = výrez na tlačidlo.
 export const VECI_SN = [
   { miesto: 'hlava', rez: '34 2 52 32', kresba: () => `<rect x="47" y="5" width="26" height="22" rx="2" fill="#3A3346" ${o()}/><path d="M47 20h26" stroke="#D9534F" stroke-width="5"/><rect x="38" y="25" width="44" height="6" rx="3" fill="#3A3346" ${o()}/>` },
   { miesto: 'hlava', rez: '34 2 52 32', kresba: () => `<path d="M44 29V13q0-5 6-5h20q6 0 6 5v16z" fill="#D9534F" ${o()}/><path d="M44 17h-6v7h6M76 17h6v7h-6" fill="none" ${o(3)}/><rect x="41" y="26" width="38" height="5" rx="2.5" fill="#D9534F" ${o()}/>` },
@@ -30,8 +32,11 @@ export const VECI_SN = [
   { miesto: 'telo', rez: '44 60 32 32', kresba: () => gombiky([70, 82]) },
   { miesto: 'telo', rez: '44 60 32 38', kresba: () => gombiky([68, 79, 90]) },
   { miesto: 'boky', rez: '84 6 36 52', kresba: () => `<path d="M102 142V34" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/><path d="M96 36h12l5-26q-11 6-22 0z" fill="#E9B45C" ${o()}/><path d="M98 32l-2-18M102 32V15M106 32l2-18" stroke="#B97A42" stroke-width="1.6"/>` },
-  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#D9534F', kresba: (r) => rukavice(r, '#D9534F') },
-  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#3E9D63', kresba: (r) => rukavice(r, '#3E9D63') },
+  // Rukavice sa od 30. 12. 2026 neponúkajú (kresba nebola podarená), ostávajú kvôli starým výsledkom. Namiesto nich srdce a hviezda.
+  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#D9534F', vyradene: true, kresba: ({ ruky }) => rukavice(ruky, '#D9534F') },
+  { miesto: 'ruky', rez: '0 0 60 32', ikona: '#3E9D63', vyradene: true, kresba: ({ ruky }) => rukavice(ruky, '#3E9D63') },
+  { miesto: 'brucho', rez: '43 98 34 32', kresba: ({ brucho }) => naBruchu(brucho, 'M0 8.5C-12 .5-10-9-4.6-9-1.6-9 0-6.6 0-5.2 0-6.6 1.6-9 4.6-9 10-9 12 .5 0 8.5z', '#D9534F') },
+  { miesto: 'brucho', rez: '43 98 34 32', kresba: ({ brucho }) => naBruchu(brucho, 'M0-10L2.5-3.4 9.5-3.1 4 1.3 5.9 8.1 0 4.2-5.9 8.1-4 1.3-9.5-3.1-2.5-3.4z', '#F2C230') },
 ];
 // [na tlačidle, vo vete „Daj snehuliakovi …“]
 const M = (sk, cs, en, sk4 = sk, cs4 = cs, en4 = en) => ({ sk: [sk, sk4], cs: [cs, cs4], en: [en, en4] });
@@ -47,6 +52,8 @@ const MENA = [
   M('metla', 'koště', 'broom', 'metlu', undefined, 'a broom'),
   M('červené rukavice', 'červené rukavice', 'red mittens'),
   M('zelené rukavice', 'zelené rukavice', 'green mittens'),
+  M('červené srdce', 'červené srdce', 'red heart', undefined, undefined, 'a red heart'),
+  M('žltá hviezda', 'žlutá hvězda', 'yellow star', 'žltú hviezdu', 'žlutou hvězdu', 'a yellow star'),
 ];
 
 // Úroveň 1 je vždy voľná, zakaždým s iným námetom (inak by prišla stále tá istá úloha): [zima, leto].
@@ -92,8 +99,8 @@ const T = {
 // Od apríla do októbra je na dvore strašiak. `den` = poradové číslo dňa od 1. 1. 1970.
 export const jeLeto = (den) => { const m = new Date((Number(den) || 0) * 86400000).getUTCMonth(); return Number.isFinite(m) && m >= 3 && m <= 9; };
 
-// kde sú rukavice (ľavá: stred dlane a sklon ruky od zvislice)
-const RUKY = [[12.5, 52.5, 59], [11, 64, 90]];
+// [snehuliak, strašiak]: ruky = ľavá dlaň a sklon ruky od zvislice, brucho = stred a veľkosť ozdoby
+const MIESTA = [{ ruky: [12.5, 52.5, 59], brucho: [60, 114, 1.35] }, { ruky: [11, 64, 90], brucho: [60, 105, 1] }];
 const tvar = `<circle cx="54" cy="37" r="2.2" fill="${C}"/><circle cx="66" cy="37" r="2.2" fill="${C}"/>`;
 const TELA = [
   // snehuliak
@@ -109,15 +116,15 @@ const TELA = [
 ];
 
 export function postavaSvg(veci, leto, trieda = 'sn-svg') {
-  const r = RUKY[leto ? 1 : 0];
+  const m = MIESTA[leto ? 1 : 0];
   // poradie kreslenia: metla za rukavicami, šál nad gombíkmi
-  const vrstvy = ['boky', 'telo', 'krk', 'nos', 'hlava', 'ruky'];
+  const vrstvy = ['boky', 'telo', 'brucho', 'krk', 'nos', 'hlava', 'ruky'];
   const zoradene = [...veci].sort((a, b) => vrstvy.indexOf(VECI_SN[a].miesto) - vrstvy.indexOf(VECI_SN[b].miesto));
-  return `<svg class="t-svg ${trieda}" viewBox="-6 0 132 151" aria-hidden="true">${TELA[leto ? 1 : 0](!veci.some((i) => VECI_SN[i].miesto === 'ruky'))}${zoradene.map((i) => VECI_SN[i].kresba(r)).join('')}</svg>`;
+  return `<svg class="t-svg ${trieda}" viewBox="-6 0 132 151" aria-hidden="true">${TELA[leto ? 1 : 0](!veci.some((i) => VECI_SN[i].miesto === 'ruky'))}${zoradene.map((i) => VECI_SN[i].kresba(m)).join('')}</svg>`;
 }
 const ikona = (i) => {
   const v = VECI_SN[i];
-  const vnutri = v.ikona ? palciak(16, 14, v.ikona, -1) + palciak(44, 14, v.ikona, 1) : v.kresba();
+  const vnutri = v.ikona ? palciak(16, 14, v.ikona, -1) + palciak(44, 14, v.ikona, 1) : v.kresba(MIESTA[0]);
   return `<svg class="t-svg sn-ikona" viewBox="${v.rez}" aria-hidden="true">${vnutri}</svg>`;
 };
 
@@ -145,7 +152,7 @@ export default {
     const leto = jeLeto(kontext?.den);
     const l = leto ? 1 : 0;
     const [druh, n, vPonuke] = UROVNE[u - 1];
-    const vsetky = VECI_SN.map((_, i) => i);
+    const vsetky = VECI_SN.map((_, i) => i).filter((i) => !VECI_SN[i].vyradene);
     // jedna vec na jedno miesto (hlava, krk, nos…)
     const ciel = [];
     for (const i of rng.zamiesaj(vsetky)) if (ciel.length < n && !ciel.some((c) => miesto(c) === miesto(i))) ciel.push(i);
@@ -153,7 +160,7 @@ export default {
     const ostatne = rng.zamiesaj(vsetky.filter((i) => !ciel.includes(i)));
     const podobne = ostatne.filter((i) => ciel.some((c) => miesto(c) === miesto(i)));
     const volne = druh === 'volne';
-    const ponuka = volne ? [0, 1, 2, 3, 4, 5, 7, 8, 9] : zorad([...ciel, ...podobne, ...ostatne.filter((i) => !podobne.includes(i))].slice(0, vPonuke));
+    const ponuka = volne ? [0, 1, 2, 3, 4, 5, 7, 8, 11] : zorad([...ciel, ...podobne, ...ostatne.filter((i) => !podobne.includes(i))].slice(0, vPonuke));
     const namet = poRade(rng, NAMETY[j], kontext)[l];
     const zadanie = volne ? t.volne[l].replace('{n}', namet) : druh === 'slova' ? t.daj[l].replace('{z}', vetaZoznam(ciel, j)) : druh === 'vzor' ? t.vzor[l] : t.pozri[l];
     return {
@@ -239,7 +246,7 @@ export default {
   popisSpravnej: (uloha) => uloha.odpovedText,
   obrazok: (uloha, vstupy) => ({ v: vstupy.filter(Array.isArray).pop() || [], c: uloha.data.ciel, l: uloha.data.leto }),
   nahlad(x) {
-    if (!celePole(x.v, 0, VECI_SN.length - 1, 11) || !celePole(x.c, 0, VECI_SN.length - 1, 11)) return '';
+    if (!celePole(x.v, 0, VECI_SN.length - 1, VECI_SN.length) || !celePole(x.c, 0, VECI_SN.length - 1, VECI_SN.length)) return '';
     const l = x.l === true;
     const sedi = !x.c.length || zorad(x.v).join() === zorad(x.c).join();
     return `<div class="nh-sn">${postavaSvg(x.v, l, 'nh-postava')}${sedi ? '' : `<span class="nh-m ok">${postavaSvg(x.c, l, 'nh-postava')}<b>✓</b></span>`}</div>`;
