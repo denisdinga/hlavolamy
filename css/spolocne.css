@@ -263,12 +263,13 @@ svg.ch-svg { display: block; width: 100%; height: auto; }
 .ch-m.vyradena { opacity: .4; }
 
 /* vybraté a správne: rám okolo, nič sa pri tom nepohne */
-:is(.kj-b, .ch-m).zvolena { border-color: var(--ram); box-shadow: 0 0 0 var(--rb, 3px) var(--ram); --ram: #1F4E8C; }
-:is(.kj-b, .ch-m, .se-m).ok { border-color: var(--ram); box-shadow: 0 0 0 var(--rb, 3px) var(--ram); --ram: #1E6B45; }
+:is(.kj-b, .ch-m, .dm-b).zvolena { border-color: var(--ram); box-shadow: 0 0 0 var(--rb, 3px) var(--ram); --ram: #1F4E8C; }
+:is(.kj-b, .ch-m, .se-m, .dm-b).ok { border-color: var(--ram); box-shadow: 0 0 0 var(--rb, 3px) var(--ram); --ram: #1E6B45; }
 .ch-m { --rb: 6px; }
-.kj-b.zvolena { background: #E3ECF8; } .kj-b.ok { background: #DDEFE5; color: #184F3A; }
+:is(.kj-b, .dm-b).zvolena { background: #E3ECF8; } :is(.kj-b, .dm-b).ok { background: #DDEFE5; color: #184F3A; }
 .ch-m:is(.zvolena, .ok) b { background: var(--ram); }
-.kj-b:is(.zvolena, .ok)::after { content: "✓"; position: absolute; top: -9px; right: -7px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ram); color: #fff; font-size: 19px; font-weight: 800; }
+:is(.kj-b, .dm-b):is(.zvolena, .ok)::after { content: "✓"; position: absolute; top: -9px; right: -7px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ram); color: #fff; font-size: 19px; font-weight: 800; }
+.tmavy :is(.kj-b, .dm-b).zvolena { --ram: #8DBBF7; } .tmavy :is(.kj-b, .dm-b).ok { --ram: #7CCB9C; } .tmavy :is(.kj-b, .dm-b):is(.zvolena, .ok)::after { color: #1B1524; } /* tmavý rám by na tmavom pozadí zanikol */
 
 /* vety, mená a stoličky okolo stola */
 .se-vety { display: grid; gap: 2px; justify-items: start; margin: 0 auto 12px; text-align: left; }
@@ -464,6 +465,7 @@ svg.kt-k { display: block; width: 100%; height: auto; max-height: var(--kt-v); }
 }
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) { .t-kt-obj .kt-kvet { font-size: 20px; } }
 @media (min-width: 1200px) and (min-aspect-ratio: 1/1) { .t-kt-obj .kt-kvet { font-size: 22px; letter-spacing: -.02em; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) and (max-height: 800px) { .t-kt-obj .spatna-vazba { font-size: 23px; } .t-kt-obj .spatna-vazba strong { font-size: 27px; } } /* nízke okno: rada v jednom riadku, karta sa po nej nenatiahne */
 @media (min-width: 601px) and (max-height: 500px) { /* telefón naležato: text a „Hotovo“ vľavo, kytice alebo váza a kvety vpravo */
   .m-list:has(> .m-kytice) { --kt-v: calc((100 * var(--sv) - 100px) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start; justify-items: center; }
   .m-list:has(> .m-kytice) > * { grid-column: 1; }
@@ -486,4 +488,49 @@ svg.kt-k { display: block; width: 100%; height: auto; max-height: var(--kt-v); }
 @media (min-width: 601px) and (max-width: 760px) and (max-height: 500px) { /* malý telefón naležato: širšie tlačidlá s menami kvetov, užšia váza */
   .t-kt-obj > .t-list { grid-template-columns: minmax(0, 1.2fr) minmax(0, .75fr) minmax(0, 1.35fr) !important; column-gap: 10px; }
   .t-kt-obj .kt-podm { gap: 3px; font-size: 17px; } .t-kt-obj .kt-kvet { padding-left: 2px; padding-right: 2px; font-size: 17px; }
+}
+
+/* ---------- Domino (31. 12. 2026): rad na svetlom podklade, pod ním kamene na výber. Zelené polovice k sebe sedia, k oranžovým sa hľadá sused. ----------
+   --dm = najväčšia polovica kameňa v rade (v užšej karte sa rad sám zmenší), --c = koľko kameňov na výber je v jednom riadku.
+   t-dm-r = úloha s radom, t-dm-u = dlhší rad, ktorý sa stáča. Vlastný svetlý podklad má rad aj kamene v tmavom vzhľade. */
+.t-dm { --dm: min(62px, calc(7.4 * var(--sv))); }
+.dm-veta { display: inline-block; text-wrap: balance; }
+.dm-stol { box-sizing: border-box; max-width: 100%; margin: 4px 0 20px; padding: 12px 14px; border-radius: 18px; background: #F1ECF5; }
+svg.dm-r { display: block; width: calc(var(--w) * var(--dm)); max-width: 100%; height: auto; }
+.dm-volby { --c: 4; --g: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); width: 100%; max-width: calc(var(--c) * 176px); margin-bottom: 6px; }
+.dm-3, .dm-5, .dm-6 { --c: 3; }
+.dm-b { position: relative; box-sizing: border-box; flex: 0 0 calc((100% - (var(--c) - 1) * var(--g)) / var(--c)); display: grid; place-items: center; min-width: 0; min-height: 72px; padding: 9px; border: 3px solid var(--okraj); border-radius: 14px; background: #FFFDF8; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dm-b:disabled { cursor: default; }
+svg.dm-k { display: block; width: 100%; max-width: 136px; height: auto; }
+.dm-b:disabled:not(.ok) svg { opacity: .4; }
+.dm-b.polozeny.polozeny { border-style: dashed; background: none; } .dm-b.polozeny.polozeny svg { opacity: 0; } /* kameň je už v rade, jeho miesto ostáva prázdne */
+.dm-b.dm-b::after { top: -11px; right: -9px; width: 28px; height: 28px; font-size: 17px; } /* fajka nesmie zakryť bodky */
+.t-dm:not(.t-dm-r) .dm-volby { margin-top: 8px; }
+.dm-nie { animation: dm-nie .9s; } /* sem nesedí: rám sa na chvíľu zafarbí, nič sa nepohne */
+@keyframes dm-nie { 0%, 70% { border-color: #C2601C; box-shadow: 0 0 0 3px #C2601C; } }
+@media (hover: hover) and (pointer: fine) { .dm-b:not(:disabled, .zvolena):hover { border-color: #1F4E8C; } }
+@media (max-width: 600px) {
+  .t-dm > .t-list { padding-left: 10px; padding-right: 10px; }
+  .dm-stol { margin: 2px 0 12px; padding: 8px; }
+  .dm-volby { --g: 8px; } .dm-4 { --c: 2; }
+  .dm-b { min-height: 64px; padding: 5px; border-width: 2px; } .dm-b.dm-b::after { width: 24px; height: 24px; font-size: 15px; }
+}
+@media (max-width: 600px) and (min-height: 600px) { .t-dm:not(.t-dm-r) :is(.dm-7, .dm-8) { --c: 3; } } /* pri súčte je na telefóne miesto na väčšie kamene */
+/* na šírku je dlhší rad vľavo a kamene vpravo, na telefóne naležato každý rad */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1), (min-width: 601px) and (max-height: 500px) {
+  .t-dm-u > .t-list { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 30px; align-items: center; justify-items: center; }
+  .t-dm > .t-list > :is(.popis, .spodok) { grid-column: 1 / -1 !important; justify-self: stretch; }
+  .t-dm:not(.t-dm-u) :is(.dm-5, .dm-6) { --c: 6; }
+  .t-dm-u > .t-list > .dm-stol { grid-column: 1 !important; margin: 0; }
+  .t-dm-u > .t-list > .dm-volby { grid-column: 2 !important; margin: 0; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 640px) { .t-dm-u :is(.dm-7, .dm-8) { --c: 3; } } /* vedľa radu je miesto na tri riadky väčších kameňov */
+@media (min-width: 601px) and (max-height: 500px) {
+  .t-dm { --dm: calc(14 * var(--sv)); }
+  .t-dm-r > .t-list { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: center; justify-items: center; }
+  .t-dm-r > .t-list > .dm-stol { grid-column: 1 !important; margin: 0; padding: 8px; }
+  .t-dm-r > .t-list > .dm-volby { grid-column: 2 !important; margin: 0; }
+  .dm-volby { --g: 8px; } .t-dm-r .dm-4 { --c: 2; } .t-dm-r :is(.dm-5, .dm-6) { --c: 3 !important; }
+  .t-dm:not(.t-dm-r) .dm-volby { margin-top: 4px; } .t-dm:not(.t-dm-r) svg.dm-k { max-width: 112px; }
+  .dm-b { min-height: 60px; padding: 5px; border-width: 2px; } .dm-b.dm-b::after { width: 24px; height: 24px; font-size: 15px; }
 }

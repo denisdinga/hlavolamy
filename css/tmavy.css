@@ -34,7 +34,7 @@ html.tmavy {
 
 /* ---------- Políčka a možnosti, ktoré majú vo svetlom vzhľade farbu podkladu napevno ---------- */
 .tmavy .slot.prazdny { background: #223757; }
-.tmavy .m-bunka.zvolena { background: #2C4468; }
+.tmavy .m-bunka.zvolena:not(.ok) { background: #2C4468; }
 .tmavy .pex-mriezka .karta:not(.otocena, .par) { background: #4A7FC4; }
 .tmavy .mp-sipka rect { fill: #64407A; }
 .tmavy :is(.t-farba, .t-kluc) i { border-color: #F3F6FB; } /* čierna aj hnedá z palety majú svetlý krúžok */

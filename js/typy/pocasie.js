@@ -288,7 +288,7 @@ export default {
       html: `${hore}<div class="pc-volby">${volby}</div>`,
       hotovo: T[j].hotovo,
     });
-    return vyberViac(k, '.pc-volby', '.pc-b', spravne, priOdpovedi, { jedna: q === ROBIT });
+    return vyberViac(k, '.pc-volby', '.pc-b', spravne, priOdpovedi, { pocet: q === ROBIT ? 1 : 0 });
   },
 
   popisOdpovede: (vstup, uloha) => (uloha.data.q === ROBIT ? vstup.filter((v) => ROBOTA[v]).map((v) => robota(v, uloha.data.j)).join(', ') : veta(vstup.filter(platnyObrazok), uloha.data.j)),

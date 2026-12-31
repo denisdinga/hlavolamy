@@ -7,7 +7,7 @@ import postupnosti from '../js/typy/postupnosti.js';
 import bludisko, { najdiCestu, susedia } from '../js/typy/bludisko.js';
 import { davkaDna, TYPY, ulohaDna, extraUloha, poradieExtra, koloTypu, cisloDna, ZACIATOCNE_UROVNE, ZACIATOK_V16, PEVNE, STRIEDANE, DLHE, POCET_V16,
   ZACIATOK_V18, PEVNE_V18, SKUPINY_V18, KOLOTOC, TVORIVE, DLHE_V18, NAJVIAC_ULOH, VYRADENE, noveDna, ZACIATOK_V118, otacanie, PODOBNE } from '../js/davka.js';
-import { nedavneUlohy, pridajVidenu, DNI_BEZ_OPAKOVANIA } from '../js/opakovanie.js';
+import { nedavneUlohy, pridajVidenu, odtlacok, DNI_BEZ_OPAKOVANIA } from '../js/opakovanie.js';
 import hodiny, { casText } from '../js/typy/hodiny.js';
 import vahy from '../js/typy/vahy.js';
 import pexeso from '../js/typy/pexeso.js';
@@ -430,6 +430,18 @@ for (const t of STRIEDANE) {
 // ---------- Dávka v1.8: aj obrázkové a tvorivé úlohy ----------
 over(ZACIATOK_V18 >= '2026-12-25', 'v1.8 nezačína spätne (dávka 24. 12. ostáva pôvodná)');
 over(new Set(KOLOTOC).size === 25 && KOLOTOC.every(t => t in TYPY), 'kolotoč: 25 rôznych známych typov');
+// v1.21: domino s novými úlohami. Tie isté kamene inak pomiešané alebo otočené = rovnaký odtlačok, iné kamene = iný (podľa neho sa úloha do 10 dní nevráti).
+if (CAST === 1) for (let u = 1; u <= 10; u++) {
+  const videne = new Map(), druhy = new Set();
+  for (let d = 0; d < 60; d++) {
+    const { kluc, uloha: { zadanie, data } } = ulohaDna(posun('2027-01-05', d), 0, { domino: u }, null, ['domino']), kamene = (p) => p.map((k) => [...k].sort().join('')).sort();
+    over(kluc === odtlacok(`domino|${zadanie}|${JSON.stringify(data.obraz)}`), `domino u${u}, deň ${d}: odtlačok`);
+    const vidim = `${zadanie}|${data.rad ? data.rad.map((k) => k?.join('') ?? '?') : data.zac ?? ''}|${data.rad ? kamene(data.spravne.map((i) => data.zas[i])) : kamene(data.zas)}`;
+    over((videne.get(vidim) ?? kluc) === kluc, `domino u${u}, deň ${d}: ${vidim} má iný odtlačok ako minule`);
+    videne.set(vidim, kluc); druhy.add(data.q);
+  }
+  over(druhy.size === 3 && new Set(videne.values()).size === videne.size && videne.size >= (u < 3 ? 50 : 57), `domino u${u}: druhov ${druhy.size}, rôznych úloh ${videne.size} zo 60`);
+}
 // v1.18 (pri stole): nové druhy až od svojho dňa, dovtedy je všetko do písmena ako predtým (odtlačok z verzie 1.17)
 {
   const NOVE = ['sedenie', 'kjedlu', 'chybastol'], pred = posun(ZACIATOK_V118, -1);

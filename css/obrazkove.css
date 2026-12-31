@@ -36,8 +36,6 @@
 .mp-meno { display: block; font-size: 20px; font-weight: 700; line-height: 1.15; }
 
 /* Mriežky na výber s obrázkami */
-.m-domino .m-bunka { min-height: 80px; padding: 8px; }
-.m-domino svg.dm { width: 100%; max-width: 150px; }
 .m-vzor .m-bunka { min-height: 96px; }
 .m-vzor svg.vz { width: 64px; height: 64px; }
 .m-rozdiel { gap: 10px; max-width: calc(var(--stlpce) * 112px); }
@@ -47,7 +45,7 @@
 .tn-pismeno { font-size: 22px; font-weight: 800; }
 .m-mapa .m-bunka { min-height: 104px; grid-auto-flow: row; font-size: 40px; }
 
-/* Kocky a domino */
+/* Kocky */
 .hk-rad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; }
 .hk-rad:has(.hk-kopka) { flex-wrap: nowrap; gap: 14px; max-width: 100%; box-sizing: border-box; } /* šesť kociek v dvoch kôpkach: radšej o kúsok menšie, než by roztlačili kartu a zmenšili políčko na odpoveď */
 .hk-rad:has(> svg:nth-child(6)) { display: grid; grid-template-columns: repeat(3, auto); } /* šesť kociek: 3 + 3 */
@@ -57,10 +55,6 @@ svg.hk { width: clamp(52px, 11vw, 84px); height: auto; }
 .zadanie .hk-rad { flex-basis: 100%; }
 @media (max-width: 600px) { .hk-rad:has(.hk-kopka) { gap: 8px; } .hk-kopka { gap: 5px; padding: 6px 5px; border-width: 2px; } }
 .zadanie .sp-odp { flex-basis: 100%; display: flex; justify-content: center; }
-.dm-rad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
-.dm-rad svg.dm, .dm-otaznik { width: clamp(84px, 19vw, 132px); height: auto; }
-.dm-otaznik.doplnene { border: 0; } .dm-otaznik.doplnene svg.dm { width: 100%; }
-.dm-otaznik { aspect-ratio: 2; display: grid; place-items: center; border: 3px dashed var(--modra); border-radius: 12px; font-size: 34px; font-weight: 800; }
 
 /* Nájdi rozdiel */
 /* obal zadania musí byť na celú šírku karty, inak sa horná tabuľka nezmenší (mobil: vodorovné rolovanie) */
@@ -286,8 +280,6 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
 @media (max-width: 600px) {
   .t-emoji { line-height: 1.05; }
   .rz-b, .m-rozdiel .m-bunka { min-height: 60px; font-size: clamp(34px, 10.5vw, 46px); }
-  .dm-rad.dm-4 { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; } /* 2 + 2 namiesto 3 + 1 */
-  .dm-rad.dm-4 svg.dm, .dm-rad.dm-4 .dm-otaznik { width: 112px; }
   .rz-tab, .m-rozdiel { gap: 6px; }
   .m-tiene .m-bunka { min-height: 104px; }
   .m-vzor .m-bunka { min-height: 76px; }
@@ -321,7 +313,7 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .pk-slovami .pk-b { min-height: 72px; font-size: 20px; }
   /* tri kroky: pod seba, obrázok vedľa textu */
   .pk-karty:not(:has(> :nth-child(4))) { --c: 1; }
-  .pk-karty:not(:has(> :nth-child(4))) .pk-b { flex-direction: row; gap: 14px; min-height: 80px; font-size: 21px; }
+  .pk-karty:not(:has(> :nth-child(4))) .pk-b { flex-direction: row; gap: 14px; min-height: 80px; padding-left: 38px; font-size: 21px; } /* vľavo je miesto na číslo kroku */
   .pc-obr { margin-bottom: 2px; }
   .pc-volby { --c: 3; --g: 9px; }
   .pc-b { min-height: 84px; padding: 4px 2px; font-size: 36px; }
@@ -421,7 +413,7 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
 .pk-b.pk-rada { --ram: #E8894A; }
 .moznost-text:is(.ok, .ukazana) { font-weight: inherit; }
 /* Otáznik v rade nesmie byť vyšší než obrázok, ktorý ho na konci vystrieda. */
-.vz-otaznik, .dm-otaznik { line-height: 1; min-height: 0; overflow: hidden; }
+.vz-otaznik { line-height: 1; min-height: 0; overflow: hidden; }
 /* Políčko na číslo: šírka podľa najdlhšej možnej odpovede v tomto druhu úlohy (--zn v klavesnica.js), nie podľa toho, čo je v ňom. */
 .zadanie .odpoved:not(.tehla .odpoved, .sd-b .odpoved) { --okr: 20px; min-width: calc(var(--zn, 3) * .64em + 2 * var(--okr)); }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .zadanie .rad .odpoved { --okr: 12px !important; } }
@@ -764,9 +756,7 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .pk-b, .pk-slovami .pk-b { min-height: 64px; padding: 4px 8px; font-size: 20px; } .pk-b .t-emoji { font-size: 34px; }
   .op-rad { max-width: none; gap: 8px; } .op-obr { width: clamp(60px, 10vw, 96px); font-size: clamp(38px, 6.4vw, 60px); }
   .op-b { min-height: 84px; font-size: 44px; }
-  /* domino: štyri možnosti v jednom rade; pyramída: tehly tak vysoké, aby bolo vidno všetky rady */
-  .m-domino { --stlpce: 4 !important; } .m-domino:not(:has(> :nth-child(4))) { --stlpce: 3 !important; }
-  .dm-rad svg.dm, .dm-otaznik { width: clamp(84px, 14vw, 126px); }
+  /* pyramída: tehly tak vysoké, aby bolo vidno všetky rady */
   .pyramida { gap: 4px; font-size: min(28px, 3.3vw); } .pyramida .pyr-riadok { gap: 4px; }
   .pyramida:has(> :nth-child(5)) { font-size: min(24px, 2.7vw, calc((var(--vys) - 92px) / 9)); }
   .pyramida:has(> :nth-child(6)) { font-size: min(22px, 2.3vw, calc((var(--vys) - 96px) / 10.8)); }

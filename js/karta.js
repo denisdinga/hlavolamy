@@ -57,20 +57,21 @@ export function karta(kontajner, { popis, trieda = '', html = '', hotovo = '', v
 /**
  * Výber viacerých vecí a „Hotovo“: ťuknutie vec označí alebo odznačí. Tlačidlá majú data-v = číslo veci, správne na konci dostanú triedu „ok“.
  * k = karta(…, { hotovo }), volby a tlacidlo = výber rodiča a tlačidiel v karte, spravne = čísla správnych vecí.
- * jedna: označená môže byť iba jedna, ťuknutie na inú predošlú odznačí.
+ * pocet: koľko ich má byť označených. „Hotovo“ svieti až vtedy a ťuknutie na ďalšiu odznačí tú, ktorá bola označená najskôr.
  */
-export function vyberViac(k, volby, tlacidlo, spravne, priOdpovedi, { jedna = false } = {}) {
+export function vyberViac(k, volby, tlacidlo, spravne, priOdpovedi, { pocet = 0 } = {}) {
   const tl = k.$$(tlacidlo), vybrane = new Set();
   let zamknute = false;
-  const obnov = () => { k.tlacidlo.disabled = zamknute || !vybrane.size; };
+  const obnov = () => { k.tlacidlo.disabled = zamknute || (pocet ? vybrane.size !== pocet : !vybrane.size); };
   priTuknuti(k.$(volby), tlacidlo, (e) => {
     const b = e.target.closest(tlacidlo);
     if (!b || zamknute) return;
     const v = Number(b.dataset.v);
-    const uz = vybrane.has(v);
-    if (jedna) vybrane.clear();
-    if (uz) vybrane.delete(v); else vybrane.add(v);
-    for (const x of jedna ? tl : [b]) {
+    if (!vybrane.delete(v)) {
+      if (pocet && vybrane.size === pocet) vybrane.delete([...vybrane][0]);
+      vybrane.add(v);
+    }
+    for (const x of tl) {
       const je = vybrane.has(Number(x.dataset.v));
       x.classList.toggle('zvolena', je);
       x.setAttribute('aria-pressed', String(je));
