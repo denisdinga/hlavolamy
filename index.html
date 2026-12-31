@@ -13,7 +13,20 @@
     .nacitavam p { margin: 0; max-width: 26ch; font-size: 26px; line-height: 1.4; }
     .nacitavam button { min-height: 76px; padding: 0 40px; border: 0; border-radius: 14px; background: #1F4E8C; color: #fff; font: 700 28px Lexend, system-ui, sans-serif; }
     .nacitavam [hidden] { display: none; }
+    html.tmavy { --papier: #0F1828; --atrament: #F3F6FB; background: #0F1828; }
+    .tmavy body { background: #0F1828; color: #F3F6FB; }
+    .tmavy .nacitavam button { background: #A6CDFF; color: #0F1828; }
   </style>
+  <script>
+    // Tmavý vzhľad ešte pred vykreslením, aby stránka neblikla na bielo: podľa odkazu z e-mailu (&v=tmavy), bez neho ako naposledy (ulozisko.js).
+    (function () {
+      function citaj(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+      var p = new URLSearchParams(location.search), h = p.get('h') || citaj('hl.hrac').h;
+      if ((p.get('u') ? p.get('v') : citaj('hl.urovne.' + h)._vzhlad) !== 'tmavy') return;
+      document.documentElement.classList.add('tmavy');
+      document.querySelector('meta[name=theme-color]').setAttribute('content', '#0F1828');
+    })();
+  </script>
 </head>
 <body>
   <header class="hore">
@@ -52,6 +65,7 @@
   <link rel="stylesheet" href="css/styl.css">
   <link rel="stylesheet" href="css/obrazkove.css">
   <link rel="stylesheet" href="css/spolocne.css">
+  <link rel="stylesheet" href="css/tmavy.css">
   <script type="module" src="spolu.js" onerror="nenacitane()"></script>
 </body>
 </html>

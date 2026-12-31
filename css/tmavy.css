@@ -1,0 +1,46 @@
+/* Tmavý vzhľad: zapína ho trieda html.tmavy (index.html podľa &v=tmavy v odkaze, backend: hárok Hraci, stĺpec vzhlad).
+   Mení iba farby, nikdy nie rozmery: úloha musí byť rozložená na pixel rovnako ako vo svetlom vzhľade (stráži scripts/prehliadac/dedko.py tma).
+   Kontrast textu ≥ 7:1 ako všade. Načítava sa ako posledný súbor. */
+
+html.tmavy {
+  --papier: #0F1828; --list: #1A2740; --mriezka: #263653; --okraj: #8598B8;
+  --atrament: #F3F6FB; --modra: #A6CDFF; --zelena: #A5E5BA; --zelena-svetla: #1B3A2B;
+  --jantar: #FFD390; --jantar-svetly: #3E2F18; --stena: #F3F6FB;
+  color-scheme: dark;
+}
+
+/* ---------- Čo je kreslené na biely papier, ostáva na svetlom podklade a má pôvodné farby ----------
+   Okraj navyše je tieň, nie výplň, aby sa nič neposunulo. Nahor nesmie: tesne nad obrázkom je text zadania. */
+.tmavy :is(.vahy-rad, .vm-obr, .vm-vzor, .kt-obr, .su, .so-obr, .sn-obr, .sn-vzor, .tn-obr, .mp, .bd-svg, .ob-obal),
+.tmavy :is(.m-tiene, .m-vzor) .m-bunka {
+  --papier: #F4F6F8; --list: #FFFFFF; --mriezka: #DCE3EC; --okraj: #8C9AAE;
+  --atrament: #14233C; --modra: #1F4E8C; --zelena: #184F3A; --zelena-svetla: #DDEFE5;
+  --jantar: #6B4100; --jantar-svetly: #FBF0DC; --stena: #14233C;
+  --ostrov: #F1F4F8;
+  color: #14233C;
+}
+.tmavy :is(.vahy-rad, .vm-obr, .kt-obr, .su, .so-obr, .sn-obr, .sn-vzor, .tn-obr) { background: var(--ostrov); }
+.tmavy :is(.vahy-rad, .vm-obr, .kt-obr, .su, .so-obr, .sn-obr, .tn-obr) { border-radius: 10px; box-shadow: 0 3px 0 3px var(--ostrov); }
+.tmavy :is(.m-tiene, .m-vzor) .m-bunka { background: var(--ostrov); border-color: var(--okraj); }
+.tmavy :is(.m-tiene, .m-vzor) .m-bunka.zvolena { background: #D5E4F7; border-color: var(--modra); }
+.tmavy :is(.m-tiene, .m-vzor) .m-bunka.ok { background: #CDEBD8; border-color: #2F8A56; --ram: #A5E5BA; }
+.tmavy :is(.m-tiene, .m-vzor) .m-bunka.ukazana { background: #FBE3B8; border-color: #C98A1C; --ram: #FFD390; }
+
+/* ---------- Tlačidlá: svetlomodré s tmavým písmom ---------- */
+.tmavy :is(.tl-hlavne, .kl-hotovo:not(:disabled)) { color: #0F1828; }
+.tmavy .tl-hlavne:active { background: #FFFFFF; }
+.tmavy .kl:active:not(:disabled) { background: var(--mriezka); color: var(--atrament); }
+.tmavy .kl-hotovo:disabled { color: #A9B8D1; }
+
+/* ---------- Políčka a možnosti, ktoré majú vo svetlom vzhľade farbu podkladu napevno ---------- */
+.tmavy .slot.prazdny { background: #223757; }
+.tmavy .m-bunka.zvolena { background: #2C4468; }
+.tmavy .pex-mriezka .karta:not(.otocena, .par) { background: #4A7FC4; }
+.tmavy .mp-sipka rect { fill: #64407A; }
+.tmavy :is(.t-farba, .t-kluc) i { border-color: #F3F6FB; } /* čierna aj hnedá z palety majú svetlý krúžok */
+/* Tmavé obrázky (bicykel, okuliare, kladivo, sane) by sa na tmavom stratili: tenký svetlý obrys. Na svetlom podklade ho netreba. */
+.tmavy .t-emoji:not(.tn-tien) { filter: drop-shadow(0 0 1px #DCE6F5) drop-shadow(0 0 1px #DCE6F5); }
+.tmavy :is(.tn-obr, .mp, .ob-obal, .vahy-rad, .tr-kos) .t-emoji:not(.tn-tien) { filter: none; }
+.tmavy .kt-kvet svg.kv { background: #F1F4F8; border-radius: 10px; }
+.tmavy svg.sn-ikona { background: #F1F4F8; border-radius: 8px; box-shadow: 0 0 0 3px #F1F4F8; }
+.tmavy .sk-plocha:not(.sk-cela) { --sk-ram: #F3F6FB; }

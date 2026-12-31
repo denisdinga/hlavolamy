@@ -131,11 +131,12 @@ export const kvetSvg = (d, j = 'sk', trieda = 'kv') => `<svg class="t-svg ${trie
 /** Iba hlava kvetu: do rovníc (s menom pre čítačku) a k menám kvetov v zadaní, nech každý vie, ktorý je ktorý. Výrez je podľa kvetu: aj drobná nezábudka je dosť veľká. */
 const VYREZ = ['9 5 42 42', '3 -1 54 54', '5 1 50 50', '10 7 40 40', '8 4 44 44', '14 10 32 32'];
 const hlavaSvg = (d, meno = '') => `<svg class="t-svg kt-hl" viewBox="${VYREZ[d]}" ${meno ? `role="img" aria-label="${meno}"` : 'aria-hidden="true"'}>${HLAVY[d]()}</svg>`;
+// Hranica slova je „začiatok alebo iné ako písmeno“, nie pohľad dozadu: ten Safari pred 16.4 nepozná a nenačítala by sa celá appka.
 const TVARY_MIEN = Object.fromEntries(Object.entries(MENA).map(([j, druhy]) => {
   const tvary = new Map(druhy.flatMap((m, d) => m.map((x) => [x, d])));
-  return [j, { tvary, re: new RegExp(`(?<!\\p{L})(${[...tvary.keys()].sort((a, b) => b.length - a.length).join('|')})(?!\\p{L})`, 'gu') }];
+  return [j, { tvary, re: new RegExp(`(^|[^\\p{L}])(${[...tvary.keys()].sort((a, b) => b.length - a.length).join('|')})(?!\\p{L})`, 'gu') }];
 }));
-const sKvetmi = (text, j) => text.replace(TVARY_MIEN[j].re, (x) => x.replace(/^[^-]+-?/, (zac) => `<span class="kt-slovo">${hlavaSvg(TVARY_MIEN[j].tvary.get(x))}${zac}</span>`)); // „forget-me-not“ sa smie zalomiť
+const sKvetmi = (text, j) => text.replace(TVARY_MIEN[j].re, (_, pred, x) => pred + x.replace(/^[^-]+-?/, (zac) => `<span class="kt-slovo">${hlavaSvg(TVARY_MIEN[j].tvary.get(x))}${zac}</span>`)); // „forget-me-not“ sa smie zalomiť
 
 // Rady kvetov odzadu dopredu (výška hláv): do 3 kvetov jeden rad, do 12 dva, potom tri.
 const RADY = [[52], [18, 60], [6, 46, 86]];
