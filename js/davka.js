@@ -39,6 +39,7 @@ import mapa from './typy/mapa.js';
 import sedenie from './typy/sedenie.js';
 import kjedlu from './typy/kjedlu.js';
 import chybastol from './typy/chybastol.js';
+import jednotky from './typy/jednotky.js';
 
 const prislovia = prisloviaAj({ en: PRISLOVIA_EN });
 
@@ -46,7 +47,7 @@ export const TYPY = {
   priklady, postupnosti, bludisko, pamat, znamienka, pyramida, kazdodenne, tvary, hodiny, vahy, pexeso, prislovia,
   triedenie, vymalovanka, tiene, hracie, kytica, dvojice, osemsmerovka, stol, sumernost, postup, bodky, obrpamat,
   skladacka, domino, rozdiel, mandala, obkresli, pocasie, starodavne, snehuliak, vzor, mapa,
-  sedenie, kjedlu, chybastol,
+  sedenie, kjedlu, chybastol, jednotky,
 };
 
 // Prvé úrovne, kým backend nepošle iné. Musia sa zhodovať s backend/Logika.gs.
@@ -55,7 +56,7 @@ export const ZACIATOCNE_UROVNE = {
   hodiny: 4, vahy: 3, pexeso: 3, prislovia: 3,
   triedenie: 3, vymalovanka: 1, tiene: 3, hracie: 3, kytica: 1, dvojice: 3, osemsmerovka: 3, stol: 3, sumernost: 3,
   postup: 3, bodky: 3, obrpamat: 3, skladacka: 3, domino: 3, rozdiel: 3, mandala: 1, obkresli: 3, pocasie: 3,
-  starodavne: 3, snehuliak: 1, vzor: 3, mapa: 3, sedenie: 3, kjedlu: 3, chybastol: 3,
+  starodavne: 3, snehuliak: 1, vzor: 3, mapa: 3, sedenie: 3, kjedlu: 3, chybastol: 3, jednotky: 3,
 };
 
 // Od tohto dňa platí striedaná dávka v1.6 (15 úloh). Skoršie dni majú pôvodnú pevnú dávku (14 úloh),
@@ -87,7 +88,7 @@ export const SKUPINY_V18 = [['bludisko', 'hodiny', 'vahy', 'prislovia'], ['tvary
 export const KOLOTOC = [
   'triedenie', 'vymalovanka', 'tiene', 'hracie', 'kytica', 'dvojice', 'osemsmerovka', 'stol', 'sumernost', 'postup', 'bodky',
   'obrpamat', 'skladacka', 'domino', 'rozdiel', 'mandala', 'obkresli', 'pocasie', 'starodavne', 'snehuliak', 'vzor', 'mapa',
-  'sedenie', 'kjedlu', 'chybastol',
+  'sedenie', 'kjedlu', 'chybastol', 'jednotky',
 ];
 const NOVYCH_DENNE = 6;
 // v1.18: pribudli tri druhy pri stole (Kto kde sedí, Čo patrí k jedlu, Nájdi chybu na stole). Skoršie dni ostávajú, ako boli.
@@ -99,11 +100,22 @@ const OTACANIE_V118 = [
   'triedenie', 'vymalovanka', 'tiene', 'hracie', 'chybastol', 'kytica', 'dvojice', 'osemsmerovka', 'stol', 'sumernost', 'postup', 'bodky', 'obrpamat',
   'kjedlu', 'skladacka', 'domino', 'rozdiel', 'mandala', 'obkresli', 'sedenie', 'pocasie', 'starodavne', 'snehuliak', 'vzor', 'mapa',
 ];
-export const otacanie = (datum) => (datum < ZACIATOK_V118 ? OTACANIE_V18 : OTACANIE_V118);
+// v1.25: pribudla premena jednotiek. Počíta sa v nej, preto je ďaleko od hracích kociek aj domina.
+export const ZACIATOK_V125 = '2027-01-04';
+const OTACANIE_V125 = OTACANIE_V118.flatMap((t) => (t === 'starodavne' ? [t, 'jednotky'] : [t]));
 // Podobné druhy: v jeden deň iba jeden z nich, aj keď zaskakuje za oddychujúci alebo vyradený.
 export const PODOBNE = [['sedenie', 'kjedlu', 'chybastol'], ['chybastol', 'rozdiel'], ['kjedlu', 'pocasie']];
 const podobna = (t, den) => PODOBNE.some((s) => s.includes(t) && den.some((x) => x !== t && s.includes(x)));
-const POSUN_KOLOTOCA = 16; // prvý deň začne obkresľovaním a snehuliakom
+// Kolotoče po sebe: odkedy platia, v akom poradí sa druhy otáčajú a na ktorom mieste začnú (prvý obkresľovaním a snehuliakom). Každý ďalší
+// nadväzuje: jeho prvý deň sa začne druhom, ktorý by v ten deň prišiel aj po starom. Skoršie dni sa tak nikdy nezmenia.
+const KOLOTOCE = [{ od: ZACIATOK_V18, poradie: OTACANIE_V18, posun: 16 }];
+const miesto = (k, datum) => (cisloDna(datum) - cisloDna(k.od)) * NOVYCH_DENNE + k.posun;
+for (const [od, poradie] of [[ZACIATOK_V118, OTACANIE_V118], [ZACIATOK_V125, OTACANIE_V125]]) {
+  const stary = KOLOTOCE[KOLOTOCE.length - 1];
+  KOLOTOCE.push({ od, poradie, posun: poradie.indexOf(stary.poradie[miesto(stary, od) % stary.poradie.length]) });
+}
+const kolotocDna = (datum) => KOLOTOCE.filter((k) => datum >= k.od).pop() || KOLOTOCE[0];
+export const otacanie = (datum) => kolotocDna(datum).poradie;
 // Vyradené druhy a od ktorého dňa: namiesto nich príde iný, ako keď si druh oddychuje. Z kolotoča ani z TYPY sa nemažú, lebo podľa
 // poradia v kolotoči sú úrovne v odkaze (&n=) a staršie dni ich ešte obsahujú.
 // Prestri stôl: na väčšine úrovní má jediné riešenie, mení sa iba poradie vecí, takže chodilo stále to isté (vnuk 30. 12. 2026).
@@ -153,11 +165,7 @@ function davkaV16(datum) {
 }
 
 const dniOdV18 = (datum) => cisloDna(datum) - cisloDna(ZACIATOK_V18);
-const miestoV18 = (dni) => dni * NOVYCH_DENNE + POSUN_KOLOTOCA;
-// Nové otáčanie nadväzuje: prvý deň sa začne druhom, ktorý by v ten deň prišiel aj po starom.
-const DNI_V118 = cisloDna(ZACIATOK_V118) - cisloDna(ZACIATOK_V18);
-const POSUN_V118 = OTACANIE_V118.indexOf(OTACANIE_V18[miestoV18(DNI_V118) % OTACANIE_V18.length]);
-const miestoVKolotoci = (datum, i) => i + (datum < ZACIATOK_V118 ? miestoV18(dniOdV18(datum)) : (dniOdV18(datum) - DNI_V118) * NOVYCH_DENNE + POSUN_V118);
+const miestoVKolotoci = (datum, i) => i + miesto(kolotocDna(datum), datum);
 
 export const noveDna = (datum) => Array.from({ length: NOVYCH_DENNE }, (_, i) => otacanie(datum)[miestoVKolotoci(datum, i) % otacanie(datum).length]);
 
@@ -245,9 +253,12 @@ export function cisloDna(datum) {
 /** Koľkýkrát príde typ z kolotoča (0, 1, 2…): podľa toho sa po rade strieda obrázok či téma. Ostatné typy = číslo dňa. */
 export function koloTypu(typId, datum) {
   if (!KOLOTOC.includes(typId) || datum < ZACIATOK_V18) return cisloDna(datum);
-  const navstev = (poradie, miesto) => { const i = poradie.indexOf(typId); return i < 0 ? 0 : Math.max(0, Math.ceil((miesto - i) / poradie.length)); };
-  if (datum < ZACIATOK_V118) return navstev(OTACANIE_V18, miestoVKolotoci(datum, 0));
-  return navstev(OTACANIE_V18, miestoV18(DNI_V118)) + navstev(OTACANIE_V118, miestoVKolotoci(datum, 0)) - navstev(OTACANIE_V118, POSUN_V118);
+  const navstev = (poradie, po) => { const i = poradie.indexOf(typId); return i < 0 ? 0 : Math.max(0, Math.ceil((po - i) / poradie.length)); };
+  return KOLOTOCE.reduce((spolu, k, i) => { // v každom kolotoči od jeho začiatku po tento deň alebo po začiatok ďalšieho
+    if (datum < k.od) return spolu;
+    const dalsi = KOLOTOCE[i + 1], koniec = dalsi && datum >= dalsi.od ? dalsi.od : datum;
+    return spolu + navstev(k.poradie, miesto(k, koniec)) - (i ? navstev(k.poradie, k.posun) : 0);
+  }, 0);
 }
 
 const kontext = (typId, datum, k, jazyk) => ({ den: cisloDna(datum), k, jazyk, kolo: koloTypu(typId, datum) });
@@ -263,6 +274,7 @@ const OBRAZ = {
   skladacka: (d) => d.o, bodky: (d) => d.s, triedenie: (d) => d.skupiny, dvojice: (d) => [...d.lave].sort(), pocasie: (d) => (d.q ? [d.q, d.s, d.b ?? -1] : d.s),
   starodavne: (d) => d.v, obkresli: (d) => [d.t, d.veci[d.h]], snehuliak: (d) => d.ciel,
   sedenie: (d) => [...d.texty].sort(), kjedlu: (d) => [[...d.riadky].sort(), d.texty], chybastol: (d) => [d.s, d.chyby.map(String).sort()],
+  jednotky: (d) => (d.k === 'ktora' ? [d.v, d.m, d.dole] : d.k === 'naj' ? [...d.moznosti].sort() : d.r), // „3 km = 3 000 ?“ a „5 km = 5 000 ?“ sú pre človeka to isté
 };
 const akoVidi = (typId, u) => (OBRAZ[typId]
   ? `${typId}|${u.zadanie}|${JSON.stringify(OBRAZ[typId](u.data))}${typId === 'mandala' ? `|${u.odpoved}` : ''}`

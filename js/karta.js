@@ -58,8 +58,9 @@ export function karta(kontajner, { popis, trieda = '', html = '', hotovo = '', v
  * Výber viacerých vecí a „Hotovo“: ťuknutie vec označí alebo odznačí. Tlačidlá majú data-v = číslo veci, správne na konci dostanú triedu „ok“.
  * k = karta(…, { hotovo }), volby a tlacidlo = výber rodiča a tlačidiel v karte, spravne = čísla správnych vecí.
  * pocet: koľko ich má byť označených. „Hotovo“ svieti až vtedy a ťuknutie na ďalšiu odznačí tú, ktorá bola označená najskôr.
+ * hodi: čo nie je nutné, ale je v poriadku. Kto to označil, tomu to ostane označené ako správne.
  */
-export function vyberViac(k, volby, tlacidlo, spravne, priOdpovedi, { pocet = 0 } = {}) {
+export function vyberViac(k, volby, tlacidlo, spravne, priOdpovedi, { pocet = 0, hodi = [] } = {}) {
   const tl = k.$$(tlacidlo), vybrane = new Set();
   let zamknute = false;
   const obnov = () => { k.tlacidlo.disabled = zamknute || (pocet ? vybrane.size !== pocet : !vybrane.size); };
@@ -85,7 +86,7 @@ export function vyberViac(k, volby, tlacidlo, spravne, priOdpovedi, { pocet = 0 
   });
   const koniec = () => {
     k.skryHotovo();
-    tl.forEach((b) => { b.disabled = true; b.classList.remove('zvolena'); b.classList.toggle('ok', spravne.includes(Number(b.dataset.v))); });
+    tl.forEach((b) => { b.disabled = true; b.classList.remove('zvolena'); const v = Number(b.dataset.v); b.classList.toggle('ok', spravne.includes(v) || (hodi.includes(v) && vybrane.has(v))); });
   };
   return {
     napoveda(veta, text) { k.rada(veta, text); zamknute = false; obnov(); },

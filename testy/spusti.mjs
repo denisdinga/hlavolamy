@@ -6,7 +6,7 @@ import priklady from '../js/typy/priklady.js';
 import postupnosti from '../js/typy/postupnosti.js';
 import bludisko, { najdiCestu, susedia, strom, zaPrstom, stupnePriblizenia } from '../js/typy/bludisko.js';
 import { davkaDna, TYPY, ulohaDna, extraUloha, poradieExtra, koloTypu, cisloDna, ZACIATOCNE_UROVNE, ZACIATOK_V16, PEVNE, STRIEDANE, DLHE, POCET_V16,
-  ZACIATOK_V18, PEVNE_V18, SKUPINY_V18, KOLOTOC, TVORIVE, DLHE_V18, NAJVIAC_ULOH, VYRADENE, noveDna, ZACIATOK_V118, otacanie, PODOBNE } from '../js/davka.js';
+  ZACIATOK_V18, PEVNE_V18, SKUPINY_V18, KOLOTOC, TVORIVE, DLHE_V18, NAJVIAC_ULOH, VYRADENE, noveDna, ZACIATOK_V118, ZACIATOK_V125, otacanie, PODOBNE } from '../js/davka.js';
 import { nedavneUlohy, pridajVidenu, odtlacok, DNI_BEZ_OPAKOVANIA } from '../js/opakovanie.js';
 import hodiny, { casText } from '../js/typy/hodiny.js';
 import vahy from '../js/typy/vahy.js';
@@ -464,7 +464,8 @@ for (const t of STRIEDANE) {
 
 // ---------- Dávka v1.8: aj obrázkové a tvorivé úlohy ----------
 over(ZACIATOK_V18 >= '2026-12-25', 'v1.8 nezačína spätne (dávka 24. 12. ostáva pôvodná)');
-over(new Set(KOLOTOC).size === 25 && KOLOTOC.every(t => t in TYPY), 'kolotoč: 25 rôznych známych typov');
+over(new Set(KOLOTOC).size === 26 && KOLOTOC.every(t => t in TYPY), 'kolotoč: 26 rôznych známych typov');
+const este = (d) => KOLOTOC.filter(t => !otacanie(d).includes(t)); // druhy, ktoré v ten deň ešte nezačali chodiť
 // v1.21: domino s novými úlohami. Tie isté kamene inak pomiešané alebo otočené = rovnaký odtlačok, iné kamene = iný (podľa neho sa úloha do 10 dní nevráti).
 if (CAST === 1) for (let u = 1; u <= 10; u++) {
   const videne = new Map(), druhy = new Set();
@@ -477,21 +478,25 @@ if (CAST === 1) for (let u = 1; u <= 10; u++) {
   }
   over(druhy.size === 3 && new Set(videne.values()).size === videne.size && videne.size >= (u < 3 ? 50 : 57), `domino u${u}: druhov ${druhy.size}, rôznych úloh ${videne.size} zo 60`);
 }
-// v1.18 (pri stole): nové druhy až od svojho dňa, dovtedy je všetko do písmena ako predtým (odtlačok z verzie 1.17)
+// Nové druhy (v1.18 pri stole, v1.25 premena jednotiek) až od svojho dňa, dovtedy je všetko do písmena ako predtým (odtlačok z verzie 1.17 a 1.24)
 {
-  const NOVE = ['sedenie', 'kjedlu', 'chybastol'], pred = posun(ZACIATOK_V118, -1);
-  over([...otacanie(pred)].join() === KOLOTOC.slice(0, 22).join() && [...otacanie(ZACIATOK_V118)].sort().join() === [...KOLOTOC].sort().join(), 'kolotoč: po novom sa otáčajú tie isté druhy a tri navyše');
+  const ZAC = { sedenie: ZACIATOK_V118, kjedlu: ZACIATOK_V118, chybastol: ZACIATOK_V118, jednotky: ZACIATOK_V125 }, NOVE = Object.keys(ZAC);
+  over([...otacanie(posun(ZACIATOK_V118, -1))].join() === KOLOTOC.slice(0, 22).join(), 'kolotoč v1.8');
+  for (const [od, kolko] of [[ZACIATOK_V118, 25], [ZACIATOK_V125, 26]]) over([...otacanie(od)].sort().join() === KOLOTOC.slice(0, kolko).sort().join() && otacanie(posun(od, -1)).every(t => otacanie(od).includes(t)), `kolotoč od ${od}: tie isté druhy a nové navyše`);
+  over(davkaDna('2027-01-02').join() === 'priklady,triedenie,hodiny,pamat,postupnosti,vahy,snehuliak,vzor,kazdodenne,bludisko,prislovia,tiene,priklady,mapa,vymalovanka'
+    && davkaDna('2027-01-03', [], { pocet: 20, od: '2026-12-29' }).join() === 'priklady,chybastol,tvary,pyramida,pamat,pexeso,priklady,kazdodenne,znamienka,bludisko,postupnosti,osemsmerovka,prislovia,hodiny,hracie,kytica,priklady,dvojice,vahy,mandala'
+    && poradieExtra('2027-01-03').slice(0, 8).join() === 'vymalovanka,mapa,sumernost,domino,hodiny,skladacka,snehuliak,tiene', 'dni pred premenou jednotiek ostali, ako boli');
   over(davkaDna('2026-12-30').join() === 'priklady,znamienka,kazdodenne,dvojice,osemsmerovka,priklady,postupnosti,tvary,tiene,pyramida,hracie,pexeso,pamat,obkresli,kytica'
     && davkaDna('2026-12-31').join() === 'priklady,obrpamat,vahy,hodiny,pamat,prislovia,skladacka,sumernost,kazdodenne,priklady,domino,postup,bludisko,postupnosti,bodky'
     && poradieExtra('2026-12-30').slice(0, 8).join() === 'mandala,mapa,postup,prislovia,hodiny,domino,bodky,obrpamat', 'dni pred novými druhmi ostali, ako boli');
   const prvyRaz = {};
   for (let n = 0; n < 400; n++) {
-    const d = posun(ZACIATOK_V18, n), dv = davkaDna(d), nove = NOVE.filter(t => dv.includes(t));
-    if (d < ZACIATOK_V118) over(!nove.length && !poradieExtra(d).some(t => NOVE.includes(t)), `${d}: nový druh priskoro`);
+    const d = posun(ZACIATOK_V18, n), dv = davkaDna(d), nove = NOVE.filter(t => dv.includes(t)), priskoro = NOVE.filter(t => d < ZAC[t]);
+    if (priskoro.length) over(este(d).join() === priskoro.join() && ![...dv, ...poradieExtra(d)].some(t => priskoro.includes(t)), `${d}: nový druh priskoro`);
     over([dv, davkaDna(d, [], { pocet: 20, od: ZACIATOK_V18 })].every(z => PODOBNE.every(s => s.filter(t => z.includes(t)).length <= 1)), `${d}: dve podobné v jeden deň (${dv})`);
     nove.forEach(t => { prvyRaz[t] ??= n; });
   }
-  over(NOVE.every(t => prvyRaz[t] <= cisloDna(ZACIATOK_V118) - cisloDna(ZACIATOK_V18) + 4), `každý nový druh príde do piatich dní (${JSON.stringify(prvyRaz)})`);
+  over(NOVE.every(t => prvyRaz[t] <= cisloDna(ZAC[t]) - cisloDna(ZACIATOK_V18) + 4), `každý nový druh príde do piatich dní (${JSON.stringify(prvyRaz)})`);
 }
 // Vyradené druhy: od svojho dňa neprídu v dávke ani navyše, na ich miesto príde iný obrázkový a ostatné dni sa nepohnú.
 const vyradene = (d) => Object.keys(VYRADENE).filter(t => d >= VYRADENE[t]);
@@ -525,7 +530,7 @@ const vyradene = (d) => Object.keys(VYRADENE).filter(t => d >= VYRADENE[t]);
       naposledy[t] = n; kola[t] = koloTypu(t, d);
     }
     const ex = poradieExtra(d);
-    over(ex.length === Object.keys(TYPY).length - vyradene(d).length - (d < ZACIATOK_V118 ? 3 : 0) && new Set(ex).size === ex.length && ex.slice(0, 12).every(t => !dv.includes(t)), `${p}: úlohy navyše začínajú typmi, ktoré dnes neboli`);
+    over(ex.length === Object.keys(TYPY).length - vyradene(d).length - este(d).length && new Set(ex).size === ex.length && ex.slice(0, 12).every(t => !dv.includes(t)), `${p}: úlohy navyše začínajú typmi, ktoré dnes neboli`);
   }
   // navyše každý deň iné poradie (30. 12.: „dáva cca to isté“)
   const zaciatky = Array.from({ length: 120 }, (_, i) => poradieExtra(posun('2026-12-30', i)).slice(0, 5)), prve = zaciatky.map(x => x[0]);
@@ -551,7 +556,7 @@ for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(moja)) {
     over(new Set(kluce).size === kluce.length, `${p}: nič dvakrát v jeden deň (${spolu.filter((x, i) => kluce.indexOf(x.kluc) !== i).map(x => x.typId)})`);
     for (const x of dnes) over(ned.get(x.kluc) !== posun(d, -1), `${p}: ${x.typId} „${x.uloha.zadanie}“ bola aj včera`);
     const texty = spolu.map(x => [x.uloha.zadanie, x.uloha.napoveda, x.uloha.vysvetlenie, x.uloha.odpovedText].join(' ')).join(' ');
-    over(!/[ěřů]|undefined|NaN/i.test(texty), `${p}: po slovensky a bez undefined (${texty.match(/.{12}(?:[ěřů]|undefined|NaN).{12}/i)?.[0]})`);
+    over(!/[ěřůĚŘŮ]|undefined|NaN/.test(texty), `${p}: po slovensky a bez undefined (${texty.match(/.{12}(?:[ěřůĚŘŮ]|undefined|NaN).{12}/)?.[0]})`);
     kluce.forEach(k => { ajNavyse = pridajVidenu(ajNavyse, d, k); });
     if (n % 15 === 0) { // po obnovení stránky ten istý deň tie isté úlohy
       const znova = nedavneUlohy(ajNavyse, d);
@@ -589,7 +594,7 @@ for (const u of [1, 3, 5, 8, 10].filter(moja)) {
     if (odd.length <= 8) over(dv.every((t, i) => i === 0 || t !== dv[i - 1]), `${p}: nič rovnaké za sebou`);
     if (odd.length <= 8) over(PODOBNE.every(s => s.filter(t => dv.includes(t)).length <= 1), `${p}: dve podobné v jeden deň`);
     const ex = poradieExtra(d, dv, odd);
-    over(ex.length === vsetky.length - new Set([...odd, ...vyradene(d), ...(d < ZACIATOK_V118 ? KOLOTOC.slice(22) : [])]).size && !ex.some(t => odd.includes(t)), `${p}: ani navyše žiadna oddychujúca`);
+    over(ex.length === vsetky.length - new Set([...odd, ...vyradene(d), ...este(d)]).size && !ex.some(t => odd.includes(t)), `${p}: ani navyše žiadna oddychujúca`);
   }
   over(JSON.stringify(davkaDna('2027-01-05', [])) === JSON.stringify(davkaDna('2027-01-05')), 'bez oddychu bežná dávka');
   over(davkaDna('2026-12-24', styri).includes('postupnosti'), 'staršie dni oddych nemení');

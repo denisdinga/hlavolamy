@@ -77,7 +77,7 @@ export function zobrazCiselnuUlohu(kontajner, { zadanieHtml, popis, maxZnakov = 
     // Kto píše číslice na klávesnici, už nevyberá Tabom: Enter potom potvrdí odpoveď.
     if ((/^\d$/.test(e.key) || e.key === 'Backspace') && klavesy.contains(document.activeElement)) document.activeElement.blur();
     if (/^\d$/.test(e.key)) stlac(e.key);
-    else if (extra && (e.key === extra || (extra === ',' ? e.key === '.' : extra === ':' && '.,;'.includes(e.key)))) stlac(extra); // 16.45 = 16:45
+    else if (extra && (e.key === extra || (extra === ':' ? '.,;' : '.,').includes(e.key))) stlac(extra); // 16.45 = 16:45, 3.5 = 3,5
     else if (e.key === 'Backspace') stlac('zmaz');
     // Enter na tlačidle vybranom klávesnicou (Tab) stlačí iba to tlačidlo, inak by sa za číslicou hneď odoslala odpoveď.
     else if (e.key === 'Enter') { if (!e.target.closest?.('button')) stlac('hotovo'); }
