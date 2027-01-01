@@ -4,7 +4,7 @@
 import { vytvorRng, formatuj, naCislo } from '../js/rng.js';
 import priklady from '../js/typy/priklady.js';
 import postupnosti from '../js/typy/postupnosti.js';
-import bludisko, { najdiCestu, susedia } from '../js/typy/bludisko.js';
+import bludisko, { najdiCestu, susedia, strom, zaPrstom, stupnePriblizenia } from '../js/typy/bludisko.js';
 import { davkaDna, TYPY, ulohaDna, extraUloha, poradieExtra, koloTypu, cisloDna, ZACIATOCNE_UROVNE, ZACIATOK_V16, PEVNE, STRIEDANE, DLHE, POCET_V16,
   ZACIATOK_V18, PEVNE_V18, SKUPINY_V18, KOLOTOC, TVORIVE, DLHE_V18, NAJVIAC_ULOH, VYRADENE, noveDna, ZACIATOK_V118, otacanie, PODOBNE } from '../js/davka.js';
 import { nedavneUlohy, pridajVidenu, odtlacok, DNI_BEZ_OPAKOVANIA } from '../js/opakovanie.js';
@@ -157,6 +157,26 @@ for (let u = 1; u <= 10; u++) {
     over(cesta.length >= n, `${p}: cesta aspoň n políčok`);
   }
 }
+// Ťah prstom (1. 1. 2027, na telefóne vidno celé bludisko, políčka majú 11 až 29 px): presný prst prejde vždy, chvejúci sa (odchýlka bežne 5 px) v jednom ťahu takmer vždy.
+for (let u = 1; u <= 10; u++) if (moja()) {
+  const KOLKO = 60; let presne = 0, chvenie = 0, skok = 0;
+  for (let s = 0; s < KOLKO; s++) {
+    const { bl, cesta, n } = bludisko.vytvor(vytvorRng(`prst-${u}-${s}`), u).data, vetvy = strom(bl), ciel = n * n - 1, pole = 354 / n, r = vytvorRng(`chvenie-${u}-${s}`);
+    const g = () => (r.dalsie() + r.dalsie() + r.dalsie() + r.dalsie() - 2) * 1.73, kraj = (h) => Math.max(-10, Math.min(10, h));
+    for (const sila of [0, 1.5]) {
+      let k = 0, dx = 0, dy = 0;
+      for (let i = 1; i < cesta.length && k !== ciel; i++) for (let j = 1; j <= 2; j++) {
+        dx = kraj(dx * .9 + g() * sila); dy = kraj(dy * .9 + g() * sila);
+        const f = [0, 1].map((o) => cesta[i - 1][o] + (cesta[i][o] - cesta[i - 1][o]) * j / 2 + .5 + (o ? dy : dx) / pole), kam = zaPrstom(vetvy, k, f, Math.max(.9, 11 / pole));
+        const od = najdiCestu(bl, [k % n, Math.floor(k / n)], [kam % n, Math.floor(kam / n)]).length - 1; if (od > 20) skok++;
+        k = kam;
+      }
+      if (k === ciel) { if (sila) chvenie++; else presne++; }
+    }
+  }
+  over(presne === KOLKO && chvenie >= KOLKO * .8 && skok === 0, `bludisko u${u}: ťah prstom prešiel ${presne} a pri chvení ${chvenie} z ${KOLKO}, skokov ${skok}`);
+}
+over([8, 11.5, 14.5, 20, 30].every((p) => { const s = stupnePriblizenia(p); return s[0] === p && s.length > 1 && s.at(-1) >= 36 && s.every((x, i) => !i || x >= s[i - 1] + 6); }), 'bludisko: aspoň jedno priblíženie na 36 px a viac');
 over(bludisko.vysledok({ pomoci: 0 }) === 'prvy' && bludisko.vysledok({ pomoci: 1 }) === 'druhy' && bludisko.vysledok({ pomoci: 2 }) === 'ukazane', 'bludisko: výsledok podľa pomocí');
 
 // ---------- Zapamätaj si ----------
@@ -220,9 +240,16 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('py', u).slice(0, 150)) {
 }
 
 // ---------- Každodenné počty ----------
+// Správna odpoveď vypočítaná iba z textu zadania (v centoch, pri kusoch a týždňoch počet).
+function peniazeZTextu(druh, t) {
+  const s = [...t.matchAll(/(\d+),(\d\d)\u00a0€/g)].map((m) => Number(m[1]) * 100 + Number(m[2])), n = Number(t.match(/^(\d+) |medzi (\d+) /)?.slice(1).find(Boolean)), p = t.match(/o (\d+) % lacnejšie/);
+  return { spolu: () => s.reduce((a, b) => a + b, 0), chyba: () => s[0] - s[1], kus: () => s[1] / s[0], sporenie: () => s[1] / s[0], jeden: () => s[0] / n, rozdel: () => s[0] / n, zlava: () => (p ? s[0] * (100 - Number(p[1])) / 100 : s[0] - s[1]) }[druh]();
+}
+const druhyPenazi = {};
 for (let u = 1; u <= 10; u++) for (const sd of seedy('kd', u)) {
   const ul = kazdodenne.vytvor(vytvorRng(sd), u); const p = `kazdodenne u${u} ${sd} „${ul.zadanie}“`;
   over(!/NaN|undefined/.test(ul.zadanie + ul.napoveda + ul.vysvetlenie + ul.odpovedText), `${p}: texty`);
+  if (ul.data.druh !== 'cas') (druhyPenazi[u] ??= {})[ul.data.druh] = (druhyPenazi[u][ul.data.druh] || 0) + 1;
   if (ul.data.druh === 'peniaze') {
     const sucet = ul.data.polozky.reduce((a, b) => a + b, 0);
     over(ul.odpoved === ul.data.bankovka - sucet && ul.odpoved > 0, `${p}: výdavok = bankovka − nákup`);
@@ -230,6 +257,11 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('kd', u)) {
     over(kazdodenne.over(ul, ul.odpovedText) && kazdodenne.over(ul, ul.odpovedText.replace(',', '.')), `${p}: over(správna)`);
     over(!kazdodenne.over(ul, String((ul.odpoved + 1) / 100).replace('.', ',')), `${p}: over(zlá)`);
     if (u <= 2) over(ul.odpoved % 100 === 0, `${p}: celé eurá`);
+  } else if (ul.data.druh !== 'cas') {
+    const spravne = peniazeZTextu(ul.data.druh, ul.zadanie), pocet = ['kus', 'sporenie'].includes(ul.data.druh), znak = pocet ? String : (c) => `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')}`;
+    over(Number.isInteger(spravne) && spravne > 0 && ul.odpoved === spravne && ul.odpovedText === znak(spravne), `${p}: odpoveď ${ul.odpovedText}, z textu vychádza ${spravne}`);
+    over(kazdodenne.over(ul, znak(spravne)) && !kazdodenne.over(ul, znak(spravne + 1)) && !kazdodenne.over(ul, ''), `${p}: over`);
+    over(ul.data.stitok && (pocet ? ul.data.mena === '' && !ul.extra : ul.data.mena === '€' && ul.extra === ','), `${p}: nápis pri políčku a čiarka`);
   } else {
     const ciel = ((ul.data.zaciatok + ul.data.dlzka) % 1440 + 1440) % 1440;
     over(naMinuty(ul.odpovedText) === ciel, `${p}: čas sedí`);
@@ -237,6 +269,9 @@ for (let u = 1; u <= 10; u++) for (const sd of seedy('kd', u)) {
     over(kazdodenne.over(ul, cas(ciel >= 780 ? ciel - 720 : ciel + 720)) === (ciel >= 780), `${p}: 4:45 platí za 16:45, naopak nie`);
     if (u <= 2) over(ul.data.dlzka % 30 === 0, `${p}: polhodiny`);
   }
+}
+if (SEEDOV) { // nie stále „Koľko ti vrátia?“ (testovanie 23. 12.), a výsledok nemá stále rovnaké centy
+  for (let u = 1; u <= 10; u++) { const d = druhyPenazi[u], spolu = Object.values(d).reduce((a, b) => a + b, 0); over(Object.keys(d).length >= (u <= 2 ? 3 : u <= 4 ? 4 : 7) && Math.max(...Object.values(d)) < spolu * .5, `kazdodenne u${u}: druhy úloh s peniazmi ${JSON.stringify(d)}`); }
 }
 over(naCenty('2,36') === 236 && naCenty('3') === 300 && naCenty('2,5') === 250 && naCenty(',43') === 43 && naCenty('5,') === 500 && naCenty('x') === null && naCenty(',') === null && naCenty('') === null, 'naCenty');
 over(naMinuty('14:05') === 845 && naMinuty('1405') === 845 && naMinuty('9') === 540 && naMinuty('25:00') === null, 'naMinuty');

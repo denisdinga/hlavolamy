@@ -9,11 +9,45 @@
 //  4 dve váhy: 🍌 = 🍐 + b🍎, otázka 🍌    9 🍌 + b🍎 = 🍐🍐 (odčítanie), otázka 🍌🍌 alebo 🍌🍐
 //  5 dve váhy, otázka 🍌🍐 alebo 🍌🍌      10 tri váhy s odčítaním, otázka 🍊🍊 a k tomu nič, 🍐 alebo 🍌
 // Na miske je najviac 4 kúsky ovocia.
+//
+// Otázka je slovami a pod váhami ešte raz obrázkom: „Koľko jabĺk váži rovnako ako 2 banány?“, 🍌🍌 = ▢ 🍎. Veta „Koľko jabĺk treba na
+// poslednú váhu?“ bola nezrozumiteľná (testovanie 5. 12.). Súbor majú obe appky rovnaký, farby váh sú v CSS (--vaha-tmava, --vaha-rameno, --vaha-ciara).
 
 import { zobrazCiselnuUlohu, POLICKO } from '../klavesnica.js';
 
 const JABLKO = '🍎';
 const OVOCIE = ['🍐', '🍌', '🍊', '🍋', '🍑', '🍍', '🍉'];
+const T = {
+  sk: { otazka: 'Koľko jabĺk {j} váži rovnako ako {c}?', a: 'a',
+    napoveda: 'Pozri prvú váhu: {a}. Potom nahraď každé ovocie jablkami.', takze: 'Takže' },
+  cs: { otazka: 'Kolik jablek {j} váží stejně jako {c}?', a: 'a',
+    napoveda: 'Podívej se na první váhu: {a}. Pak nahraď každé ovoce jablky.', takze: 'Takže' },
+  en: { otazka: 'How many apples {j} weigh the same as {c}?', a: 'and',
+    napoveda: 'Look at the first scale: {a}. Then replace each fruit with apples.', takze: 'So' },
+};
+// Ovocie slovom: [1, 2–4, 5 a viac] (po „ako“ 1. pád: „ako 2 banány“, „ako hruška a jablko“).
+const SLOVOM = {
+  '🍎': { sk: ['jablko', 'jablká', 'jabĺk'], cs: ['jablko', 'jablka', 'jablek'], en: ['apple', 'apples', 'apples'] },
+  '🍐': { sk: ['hruška', 'hrušky', 'hrušiek'], cs: ['hruška', 'hrušky', 'hrušek'], en: ['pear', 'pears', 'pears'] },
+  '🍌': { sk: ['banán', 'banány', 'banánov'], cs: ['banán', 'banány', 'banánů'], en: ['banana', 'bananas', 'bananas'] },
+  '🍊': { sk: ['pomaranč', 'pomaranče', 'pomarančov'], cs: ['pomeranč', 'pomeranče', 'pomerančů'], en: ['orange', 'oranges', 'oranges'] },
+  '🍋': { sk: ['citrón', 'citróny', 'citrónov'], cs: ['citron', 'citrony', 'citronů'], en: ['lemon', 'lemons', 'lemons'] },
+  '🍑': { sk: ['broskyňa', 'broskyne', 'broskýň'], cs: ['broskev', 'broskve', 'broskví'], en: ['peach', 'peaches', 'peaches'] },
+  '🍍': { sk: ['ananás', 'ananásy', 'ananásov'], cs: ['ananas', 'ananasy', 'ananasů'], en: ['pineapple', 'pineapples', 'pineapples'] },
+  '🍉': { sk: ['melón', 'melóny', 'melónov'], cs: ['meloun', 'melouny', 'melounů'], en: ['melon', 'melons', 'melons'] },
+};
+export function ovocieSlovom(ciel, znaky, j = 'sk') {
+  const pocty = new Map();
+  [...ciel].sort((x, y) => y - x).forEach((i) => pocty.set(znaky[i], (pocty.get(znaky[i]) || 0) + 1));
+  const casti = [...pocty].map(([znak, n]) => {
+    const f = SLOVOM[znak]?.[j] || SLOVOM[znak]?.sk || [znak, znak, znak];
+    const slovo = n === 1 ? f[0] : (j !== 'en' && n >= 5) ? f[2] : f[1];
+    return n === 1 ? (j === 'en' ? `${/^[aeiou]/.test(slovo) ? 'an' : 'a'} ${slovo}` : slovo) : `${n} ${slovo}`;
+  });
+  return casti.length > 1 ? `${casti.slice(0, -1).join(', ')} ${T[j].a} ${casti.at(-1)}` : casti[0];
+}
+const dosad = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p[k]);
+const obrazky = (strana, znaky) => strana.map((i) => znaky[i]).join('');
 const krat = (n, x) => Array(n).fill(x);
 
 function navrh(rng, u) {
@@ -61,8 +95,9 @@ export default {
   nazov: 'Váhy',
   urovne: 10,
 
-  vytvor(rng, uroven) {
+  vytvor(rng, uroven, kontext) {
     const u = Math.min(10, Math.max(1, uroven));
+    const j = ['cs', 'en'].includes(kontext?.jazyk) ? kontext.jazyk : 'sk';
     let n, w;
     for (let pokus = 0; pokus < 50; pokus++) {
       n = navrh(rng, u);
@@ -79,9 +114,10 @@ export default {
       zadanie: `Koľko jabĺk ${JABLKO} váži ${zapis(n.ciel, znaky)}?`,
       odpoved,
       odpovedText: String(odpoved),
-      napoveda: `Nahraď každé ovocie jablkami. Začni prvou váhou: ${zapis(n.vahy[0][0], znaky)} = ${zapis(n.vahy[0][1], znaky)}.`,
-      vysvetlenie: `${kroky}. Takže ${zapis(n.ciel, znaky)} = ${odpoved} ${JABLKO}.`,
+      napoveda: dosad(T[j].napoveda, { a: `${obrazky(n.vahy[0][0], znaky)} = ${obrazky(n.vahy[0][1], znaky)}` }),
+      vysvetlenie: `${kroky}. ${T[j].takze} ${obrazky(n.ciel, znaky)} = ${odpoved} ${JABLKO}.`,
       data: { vahy: n.vahy, ciel: n.ciel, znaky },
+      jazyk: j,
     };
   },
 
@@ -94,9 +130,9 @@ export default {
     const { vahy, ciel, znaky } = uloha.data;
     const obr = (strana) => strana.map(i => znaky[i]);
     const ovl = zobrazCiselnuUlohu(kontajner, {
-      popis: `Váhy sú v rovnováhe. Koľko jabĺk ${JABLKO} treba na poslednú váhu?`,
+      popis: dosad(T[uloha.jazyk].otazka, { j: JABLKO, c: ovocieSlovom(ciel, znaky, uloha.jazyk) }),
       zadanieHtml: `<span class="vahy-rad">${vahy.map(([l, p]) => vahaSvg(obr(l), obr(p))).join('')}${vahaSvg(obr(ciel), null)}</span>`
-        + `<span class="vyraz">${POLICKO} ${JABLKO}</span>`,
+        + `<span class="vyraz">${obrazky(ciel, znaky)} = ${POLICKO} ${JABLKO}</span>`,
       maxZnakov: 3,
     }, priOdpovedi);
     kontajner.querySelector('.ciselna').classList.add('vahy');
@@ -110,13 +146,13 @@ export function vahaSvg(lavo, pravo) {
     const text = obsah.length
       ? `<text x="${x}" y="88" font-size="${velkost}" text-anchor="middle">${obsah.join('')}</text>`
       : `<text x="${x}" y="88" font-size="40" font-weight="700" text-anchor="middle" fill="#6B4100">?</text>`;
-    return `<line x1="${x}" y1="40" x2="${x - 42}" y2="92" stroke="#8C9AAE" stroke-width="2"/>`
-      + `<line x1="${x}" y1="40" x2="${x + 42}" y2="92" stroke="#8C9AAE" stroke-width="2"/>`
-      + `<path d="M${x - 56},92 L${x + 56},92 Q${x},128 ${x - 56},92 Z" fill="#fff" stroke="#14233C" stroke-width="3"/>` + text;
+    return `<line x1="${x}" y1="40" x2="${x - 42}" y2="92" style="stroke: var(--vaha-ciara, #8C9AAE)" stroke-width="2"/>`
+      + `<line x1="${x}" y1="40" x2="${x + 42}" y2="92" style="stroke: var(--vaha-ciara, #8C9AAE)" stroke-width="2"/>`
+      + `<path d="M${x - 56},92 L${x + 56},92 Q${x},128 ${x - 56},92 Z" fill="#fff" style="stroke: var(--vaha-tmava, #14233C)" stroke-width="3"/>` + text;
   };
   return '<svg class="vaha" viewBox="0 0 320 175" role="img" aria-label="Váhy v rovnováhe">'
-    + '<polygon points="160,44 138,160 182,160" fill="#14233C"/><rect x="110" y="158" width="100" height="10" rx="4" fill="#14233C"/>'
-    + '<rect x="58" y="36" width="204" height="8" rx="4" fill="#1F4E8C"/><circle cx="160" cy="40" r="9" fill="#14233C"/>'
+    + '<polygon points="160,44 138,160 182,160" style="fill: var(--vaha-tmava, #14233C)"/><rect x="110" y="158" width="100" height="10" rx="4" style="fill: var(--vaha-tmava, #14233C)"/>'
+    + '<rect x="58" y="36" width="204" height="8" rx="4" style="fill: var(--vaha-rameno, #1F4E8C)"/><circle cx="160" cy="40" r="9" style="fill: var(--vaha-tmava, #14233C)"/>'
     + misa(74, lavo) + misa(246, pravo || []) + '</svg>';
 }
 

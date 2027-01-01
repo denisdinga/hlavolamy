@@ -4,11 +4,11 @@
 // Miesto na vetu a na „Ďalej“ sa drží od začiatku (js/spodok.js). Keď naň nie je dosť miesta, dopredu sa nedrží najprv miesto na dlhé
 // vysvetlenie (trieda „uspora“) a potom ani na radu po omyle („uspora-2“).
 
+import { vyskaOkna } from './okno.js';
+
 const OBRAZOK = '.tvar-vzor svg, svg.cifernik, svg.vm-svg, svg.md-svg, svg.kt-vaza, svg.sn-svg, svg.so-obr';
 
 const telefon = () => window.matchMedia('(max-width: 600px)').matches;
-// innerHeight nestačí: keď je niečo na okamih širšie než telefón, prehliadač nahlási viac, než naozaj vidno
-const vyskaOkna = () => Math.round(window.visualViewport ? window.visualViewport.height * window.visualViewport.scale : window.innerHeight);
 const chyba = () => Math.ceil(document.getElementById('obsah').getBoundingClientRect().bottom + window.scrollY) - vyskaOkna();
 // prázdny okraj pod úlohou: na počítači a tablete neprekáža, keď ho nevidno celý
 const okraj = () => (telefon() ? 0 : parseFloat(getComputedStyle(document.getElementById('obsah')).paddingBottom) || 0);
@@ -43,6 +43,8 @@ function zuzPriklad(plocha) {
 
 export function zmestiNaTelefon(plocha, odZaciatku = false) {
   if (!plocha.isConnected) return;
+  const bludisko = plocha.querySelector('.bludisko');
+  if (bludisko) { bludisko.dispatchEvent(new Event('zmesti')); return; } // veľkosť políčok si počíta samo (typy/bludisko.js), vždy tak, aby ho bolo vidno celé
   if (odZaciatku) { odznova(plocha); plocha.classList.remove('tesne', 'tesne-2', 'tesny-text', 'uspora', 'uspora-2'); }
   if (!telefon()) {
     for (const trieda of ['tesne', 'tesne-2', 'uspora', 'uspora-2']) if (odZaciatku && chyba() > (trieda === 'uspora-2' ? okraj() : 0)) plocha.classList.add(trieda);

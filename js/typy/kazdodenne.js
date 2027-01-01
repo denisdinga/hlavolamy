@@ -1,14 +1,15 @@
-// Typ úlohy: Každodenné počty — nákup (eurá a centy) a čas (cestovné poriadky).
+// Typ úlohy: Každodenné počty — peniaze (eurá a centy) a čas (cestovné poriadky). Súbor majú obe appky rovnaký.
 // Odpoveď sa píše s čiarkou (2,36) alebo dvojbodkou (14:25). Polovica úloh peniaze, polovica čas.
 //
 // Úrovne:
-//  peniaze: najskôr málo vecí, potom pribúdajú (spätná väzba 19. 12.). Presne v tabuľke NAKUP nižšie:
-//           1–5 jedna až dve položky · 6 centy · 7 tri položky · 8 kusy („3 rožky po 0,15 €“) · 10 všetko spolu
+//  peniaze: nie je to stále „Koľko ti vrátia?“ (testovanie 23. 12.: ten istý postup dokola a na konci ,25 alebo ,35), druhov je sedem (DRUHY_PENAZI):
+//           1–2 výdavok, súčet, koľko chýba · 3–4 aj koľko kusov · od 5 cena jedného, zľava (od 8 v percentách), delenie účtu, sporenie
+//           Koľko vecí sa kupuje, hovorí tabuľka úrovní výdavku: rodinná appka ju má nižšie (VYDAVOK), Solmeo v typy-memo/kazdodenne.js.
 //  čas:     každá úroveň iná, presne v tabuľke CAS nižšie (krok, dĺžka, cez celú hodinu, podiel „dozadu“)
 
-// názov v akuzatíve („kúpiš chlieb, kávu, šunku…“)
-import { zobrazCiselnuUlohu } from '../klavesnica.js';
+import { zobrazCiselnuUlohu, POLICKO } from '../klavesnica.js';
 
+// názov v akuzatíve („kúpiš chlieb, kávu, šunku…“)
 const TOVAR = [
   ['chlieb', 120, 260], ['mlieko', 59, 129], ['maslo', 149, 289], ['jogurt', 35, 89], ['syr', 189, 399],
   ['kávu', 349, 699], ['cukor', 79, 139], ['jablká', 99, 249], ['šunku', 199, 459], ['vajcia', 179, 329],
@@ -58,38 +59,186 @@ export function casSedi(vstup, spravne) {
   return m !== null && (m === s || (s >= 13 * 60 && m === s - 720) || (s < 60 && m === s + 720));
 }
 
-// [počet položiek, krok ceny v centoch, posledná položka sú kusy]
-const NAKUP = [[1, 100], [2, 100], [1, 10], [2, 50], [2, 10], [2, 1], [3, 10], [2, 10, true], [3, 1], [3, 1, true]];
+// Výdavok v rodinnej appke: najskôr málo vecí, potom pribúdajú (spätná väzba 19. 12.). [krok ceny v centoch, počet položiek, z toho kusov]
+const VYDAVOK = [[100, 1, 0], [100, 2, 0], [10, 1, 0], [50, 2, 0], [10, 2, 0], [1, 2, 0], [10, 3, 0], [10, 2, 1], [1, 3, 0], [1, 3, 1]];
 
-function peniaze(r, u) {
-  const [pocet, centyKrok, sKusmi = false] = NAKUP[u - 1];
+function vydavok(r, [krok, pocet, kusov]) {
   const polozky = [];
-  const tovar = r.zamiesaj(TOVAR);
+  const tovar = r.zamiesaj(TOVAR), kusy = r.zamiesaj(KUSY);
   for (let i = 0; i < pocet; i++) {
-    if (sKusmi && i === pocet - 1) {
-      const [mn24, mn5, od, po] = r.vyber(KUSY);
+    if (i >= pocet - kusov) {
+      const [mn24, mn5, od, po] = kusy[pocet - 1 - i];
       const ks = r.cislo(3, 8), cena = r.cislo(od, po);
       polozky.push({ text: `${ks} ${ks <= 4 ? mn24 : mn5} po ${eura(cena)}`, spolu: ks * cena });
     } else {
       const [mn, od, po] = tovar[i];
-      let cena = Math.round(r.cislo(od, po) / centyKrok) * centyKrok;
-      if (cena === 0) cena = centyKrok;
+      const cena = Math.max(krok, Math.round(r.cislo(od, po) / krok) * krok);
       polozky.push({ text: `${mn} za ${eura(cena)}`, spolu: cena });
     }
   }
   const sucet = polozky.reduce((a, p) => a + p.spolu, 0);
-  const bankovka = [500, 1000, 2000, 5000].find(b => b > sucet) ?? 10000;
-  const vydavok = bankovka - sucet;
-  const zoznam = polozky.map(p => p.text);
-  const textZoznam = zoznam.length > 1 ? zoznam.slice(0, -1).join(', ') + ' a ' + zoznam.at(-1) : zoznam[0];
+  const bankovka = [500, 1000, 2000, 5000].find((b) => b > sucet) ?? 10000;
+  const vratia = bankovka - sucet;
+  const zoznam = polozky.map((p) => p.text);
+  const textZoznam = zoznam.length > 1 ? `${zoznam.slice(0, -1).join(', ')} a ${zoznam.at(-1)}` : zoznam[0];
   return {
     zadanie: `V obchode kúpiš ${textZoznam}. Platíš ${eura(bankovka)}. Koľko ti vrátia?`,
-    odpoved: vydavok,
-    odpovedText: eura(vydavok).replace('\u00a0€', ''),
-    napoveda: `Najprv sčítaj, koľko stojí celý nákup${sKusmi ? ' (kusy vynásob cenou)' : ''}. Potom to odčítaj od ${eura(bankovka)}.`,
-    vysvetlenie: `Nákup stojí ${eura(sucet)}, ${eura(bankovka)} − ${eura(sucet)} = ${eura(vydavok)}.`,
-    data: { druh: 'peniaze', polozky: polozky.map(p => p.spolu), bankovka },
+    odpoved: vratia,
+    odpovedText: eura(vratia).replace('\u00a0€', ''),
+    napoveda: `Najprv sčítaj, koľko stojí celý nákup${kusov ? ' (kusy vynásob cenou)' : ''}. Potom to odčítaj od ${eura(bankovka)}.`,
+    vysvetlenie: `Nákup stojí ${eura(sucet)}, ${eura(bankovka)} − ${eura(sucet)} = ${eura(vratia)}.`,
+    data: { druh: 'peniaze', polozky: polozky.map((p) => p.spolu), bankovka },
     extra: ',',
+  };
+}
+
+// [názov v akuzatíve, cena od, cena do] v Kč
+export const TOVAR_CS = [
+  ['chléb', 35, 70], ['mléko', 20, 35], ['máslo', 40, 75], ['jogurt', 10, 25], ['sýr', 40, 100],
+  ['kávu', 90, 180], ['cukr', 20, 40], ['jablka', 30, 60], ['šunku', 50, 110], ['vejce', 40, 80],
+];
+// Tovar pre „Koľko zaplatíš spolu“ (slovensky a anglicky; po česky TOVAR_CS). [názov, cena od, cena do] v centoch
+const TOVAR_SPOLU = {
+  sk: [['chlieb', 120, 260], ['mlieko', 59, 129], ['maslo', 149, 289], ['jogurt', 35, 89], ['syr', 189, 399],
+    ['kávu', 349, 699], ['cukor', 79, 139], ['jablká', 99, 249], ['šunku', 199, 459], ['vajcia', 179, 329]],
+};
+
+// [name, price from, price to] in cents
+export const TOVAR_EN = [
+  ['bread', 120, 260], ['milk', 59, 129], ['butter', 149, 289], ['a yoghurt', 35, 89], ['cheese', 189, 399],
+  ['coffee', 349, 699], ['sugar', 79, 139], ['apples', 99, 249], ['ham', 199, 459], ['eggs', 179, 329],
+];
+const eur = (c) => `€${(c / 100).toFixed(2)}`;
+TOVAR_SPOLU.en = TOVAR_EN;
+
+/* ---------- Iné úlohy s peniazmi ---------- */
+
+// [ceny v centoch / korunách]; „kusy“: [1. tvar, 2–4 tvar, 5+ tvar, „Jeden/Jedna“, cena od, cena do]
+const SLOVA = {
+  sk: {
+    kusy: [['rožok', 'rožky', 'rožkov', 'Jeden', 'jeden', 15, 30], ['žemľa', 'žemle', 'žemlí', 'Jedna', 'jedna', 20, 40],
+      ['banán', 'banány', 'banánov', 'Jeden', 'jeden', 20, 45], ['pomaranč', 'pomaranče', 'pomarančov', 'Jeden', 'jeden', 30, 70],
+      ['jogurt', 'jogurty', 'jogurtov', 'Jeden', 'jeden', 35, 90]],
+    zlava: [['Káva', 450, 900], ['Syr', 250, 450], ['Šunka', 250, 500], ['Maslo', 200, 320], ['Čokoláda', 150, 350], ['Knižka', 900, 2000], ['Tričko', 900, 2500],
+      ['Deka', 1500, 3500], ['Hrniec', 1800, 4500], ['Lampa', 1800, 4500], ['Sveter', 2500, 5500], ['Topánky', 3500, 8000]],
+    stitok: { spolu: 'Spolu:', chyba: 'Chýba:', kus: 'Kusov:', jeden: 'Jeden:', zlava: 'Cena:', rozdel: 'Každý:', sporenie: 'Týždňov:' },
+  },
+  cs: {
+    kusy: [['rohlík', 'rohlíky', 'rohlíků', 'Jeden', 'jeden', 3, 5], ['houska', 'housky', 'housek', 'Jedna', 'jedna', 4, 7],
+      ['banán', 'banány', 'banánů', 'Jeden', 'jeden', 5, 12], ['pomeranč', 'pomeranče', 'pomerančů', 'Jeden', 'jeden', 8, 16],
+      ['jogurt', 'jogurty', 'jogurtů', 'Jeden', 'jeden', 10, 25]],
+    zlava: [['Káva', 120, 250], ['Sýr', 60, 140], ['Šunka', 60, 150], ['Máslo', 50, 90], ['Čokoláda', 40, 90], ['Knížka', 200, 450], ['Tričko', 200, 500],
+      ['Deka', 400, 900], ['Hrnec', 450, 1100], ['Lampa', 400, 1000], ['Svetr', 600, 1400], ['Boty', 900, 2000]],
+    stitok: { spolu: 'Dohromady:', chyba: 'Chybí:', kus: 'Kusů:', jeden: 'Jeden:', zlava: 'Cena:', rozdel: 'Každý:', sporenie: 'Týdnů:' },
+  },
+  en: {
+    kusy: [['roll', 'rolls', 'rolls', 'One', 'one', 15, 30], ['bun', 'buns', 'buns', 'One', 'one', 20, 40],
+      ['banana', 'bananas', 'bananas', 'One', 'one', 20, 45], ['orange', 'oranges', 'oranges', 'One', 'one', 30, 70],
+      ['yoghurt', 'yoghurts', 'yoghurts', 'One', 'one', 35, 90]],
+    zlava: [['Coffee', 450, 900], ['Cheese', 250, 450], ['Ham', 250, 500], ['Butter', 200, 320], ['Chocolate', 150, 350], ['Book', 900, 2000], ['T-shirt', 900, 2500],
+      ['Blanket', 1500, 3500], ['Cooking pot', 1800, 4500], ['Lamp', 1800, 4500], ['Sweater', 2500, 5500], ['Shoes', 3500, 8000]],
+    stitok: { spolu: 'Total:', chyba: 'Missing:', kus: 'Pieces:', jeden: 'One:', zlava: 'Price:', rozdel: 'Each:', sporenie: 'Weeks:' },
+  },
+};
+export const DRUHY_PENAZI = (u) => (u <= 2 ? ['peniaze', 'spolu', 'chyba']
+  : u <= 4 ? ['peniaze', 'spolu', 'chyba', 'kus'] : ['peniaze', 'chyba', 'kus', 'jeden', 'zlava', 'rozdel', 'sporenie']);
+
+const POCTY = ['kus', 'sporenie']; // odpoveď je počet, nie suma
+
+/** Jedna z ďalších úloh s peniazmi. Sumy sa počítajú v centoch (po česky v korunách). */
+function inaUloha(r, u, j, druh) {
+  const kc = j === 'cs';
+  const S = SLOVA[j];
+  const jednotka = kc ? 1 : 100; // 1 Kč alebo 1 € v drobných
+  const krok = kc ? (u <= 2 ? 10 : u <= 5 ? 5 : 1) : [100, 100, 50, 10, 10, 5, 1, 1, 1, 1][u - 1];
+  const nahodne = (od, po, k = krok) => Math.max(k, Math.round(r.cislo(od, po) / k) * k);
+  const m = (x) => (kc ? `${x} Kč` : j === 'en' ? eur(x) : eura(x));
+  let zadanie, vysledok, napoveda, vysvetlenie;
+  if (druh === 'spolu') {
+    const tovar = r.zamiesaj(kc ? TOVAR_CS : TOVAR_SPOLU[j]);
+    const pocet = u <= 2 ? 2 : u <= 6 ? 3 : 4;
+    const polozky = tovar.slice(0, pocet).map(([nazov, od, po]) => ({ nazov, cena: nahodne(od, po) }));
+    vysledok = polozky.reduce((a, p) => a + p.cena, 0);
+    const texty = polozky.map((p) => (j === 'en' ? `${p.nazov} for ${m(p.cena)}` : `${p.nazov} za ${m(p.cena)}`));
+    const a = j === 'en' ? ' and ' : ' a ';
+    const zoznam = `${texty.slice(0, -1).join(', ')}${a}${texty.at(-1)}`;
+    zadanie = { sk: `V obchode kúpiš ${zoznam}. Koľko zaplatíš spolu?`, cs: `V obchodě koupíš ${zoznam}. Kolik zaplatíš dohromady?`,
+      en: `In the shop you buy ${zoznam}. How much do you pay altogether?` }[j];
+    napoveda = { sk: 'Sčítaj ceny jednu po druhej.', cs: 'Sečti ceny jednu po druhé.', en: 'Add the prices one after another.' }[j];
+    vysvetlenie = `${polozky.map((p) => m(p.cena)).join(' + ')} = ${m(vysledok)}.`;
+  } else if (druh === 'chyba') {
+    const nakup = kc ? nahodne(40 + u * 20, 150 + u * 80) : nahodne(300 + u * 100, 1000 + u * 500);
+    const chyba = nahodne(jednotka * (kc ? 5 : 1), Math.max(jednotka * (kc ? 20 : 2), Math.round(nakup / 3)));
+    const mas = nakup - chyba;
+    vysledok = chyba;
+    zadanie = { sk: `Nákup stojí ${m(nakup)}. V peňaženke máš ${m(mas)}. Koľko ti chýba?`, cs: `Nákup stojí ${m(nakup)}. V peněžence máš ${m(mas)}. Kolik ti chybí?`,
+      en: `Your shopping costs ${m(nakup)}. You have ${m(mas)} in your purse. How much more do you need?` }[j];
+    napoveda = { sk: 'Od ceny nákupu odčítaj to, čo už máš.', cs: 'Od ceny nákupu odečti to, co už máš.', en: 'Take away what you have from the price.' }[j];
+    vysvetlenie = `${m(nakup)} − ${m(mas)} = ${m(chyba)}.`;
+  } else if (druh === 'kus' || druh === 'jeden') {
+    const [sg, mn24, mn5, Jeden, jeden, od, po] = r.vyber(S.kusy);
+    const cena = kc ? r.cislo(od, po) : Math.max(5, Math.round(r.cislo(od, po) / (u <= 6 ? 5 : 1)) * (u <= 6 ? 5 : 1));
+    const n = druh === 'kus' ? r.cislo(3, u <= 4 ? 6 : 12) : r.cislo(2, u <= 6 ? 6 : 9);
+    const spolu = n * cena;
+    const tvar = n <= 4 ? mn24 : mn5;
+    if (druh === 'kus') {
+      vysledok = n;
+      zadanie = { sk: `${Jeden} ${sg} stojí ${m(cena)}. Koľko ${mn5} kúpiš za ${m(spolu)}?`, cs: `${Jeden} ${sg} stojí ${m(cena)}. Kolik ${mn5} koupíš za ${m(spolu)}?`,
+        en: `${Jeden} ${sg} costs ${m(cena)}. How many ${mn5} can you buy for ${m(spolu)}?` }[j];
+      napoveda = { sk: 'Skús, koľkokrát sa cena jedného zmestí do sumy.', cs: 'Zkus, kolikrát se cena jednoho vejde do částky.', en: 'How many times does the price of one go into the amount?' }[j];
+      vysvetlenie = `${n} × ${m(cena)} = ${m(spolu)}.`;
+    } else {
+      vysledok = cena;
+      zadanie = { sk: `${n} ${tvar} ${n <= 4 ? 'stoja' : 'stojí'} ${m(spolu)}. Koľko stojí ${jeden} ${sg}?`, cs: `${n} ${tvar} stojí ${m(spolu)}. Kolik stojí ${jeden} ${sg}?`,
+        en: `${n} ${tvar} cost ${m(spolu)}. How much is ${jeden} ${sg}?` }[j];
+      napoveda = { sk: `Sumu rozdeľ na ${n} rovnakých častí.`, cs: `Částku rozděl na ${n} stejných částí.`, en: `Split the amount into ${n} equal parts.` }[j];
+      vysvetlenie = `${m(spolu)} ÷ ${n} = ${m(cena)}.`;
+    }
+  } else if (druh === 'zlava') {
+    const [nazov, od, po] = r.vyber(S.zlava); // ceny ako v obchode: mlieko za 5,50 € by bolo na smiech
+    const percento = u >= 8 ? r.vyber([10, 20, 50]) : 0;
+    const povodna = percento ? nahodne(od, po, kc ? 10 : 50) : nahodne(od, po);
+    const zlava = percento ? (povodna * percento) / 100 : Math.min(povodna - krok, nahodne(Math.round(povodna / 10), Math.round(povodna * .4)));
+    vysledok = povodna - zlava;
+    const lacnejsie = percento ? (j === 'en' ? `${percento}% cheaper` : `o ${percento} % ${kc ? 'levněji' : 'lacnejšie'}`)
+      : (j === 'en' ? `${m(zlava)} cheaper` : `o ${m(zlava)} ${kc ? 'levněji' : 'lacnejšie'}`);
+    zadanie = { sk: `${nazov}: bežná cena ${m(povodna)}, dnes ${lacnejsie}. Koľko zaplatíš?`, cs: `${nazov}: běžná cena ${m(povodna)}, dnes ${lacnejsie}. Kolik zaplatíš?`,
+      en: `${nazov}: usual price ${m(povodna)}, today ${lacnejsie}. How much do you pay?` }[j];
+    napoveda = percento
+      ? { sk: `${percento} % je ${percento === 50 ? 'polovica' : percento === 10 ? 'desatina' : 'pätina'} ceny.`, cs: `${percento} % je ${percento === 50 ? 'polovina' : percento === 10 ? 'desetina' : 'pětina'} ceny.`,
+        en: `${percento}% is ${percento === 50 ? 'half' : percento === 10 ? 'a tenth' : 'a fifth'} of the price.` }[j]
+      : { sk: 'Od bežnej ceny odčítaj zľavu.', cs: 'Od běžné ceny odečti slevu.', en: 'Take the discount away from the usual price.' }[j];
+    vysvetlenie = `${m(povodna)} − ${m(zlava)} = ${m(vysledok)}.`;
+  } else if (druh === 'rozdel') {
+    const n = r.cislo(2, 4);
+    const kazdy = kc ? r.cislo(4, 25) * 10 : nahodne(150 + u * 50, 300 + u * 200);
+    const ucet = n * kazdy;
+    vysledok = kazdy;
+    zadanie = { sk: `Účet v kaviarni je ${m(ucet)}. Rozdelíte ho rovnako medzi ${n} ľudí. Koľko zaplatí každý?`, cs: `Účet v kavárně je ${m(ucet)}. Rozdělíte ho stejně mezi ${n} lidi. Kolik zaplatí každý?`,
+      en: `The café bill is ${m(ucet)}. ${n} people share it equally. How much does each person pay?` }[j];
+    napoveda = { sk: `Sumu rozdeľ na ${n} rovnakých častí.`, cs: `Částku rozděl na ${n} stejných částí.`, en: `Split the amount into ${n} equal parts.` }[j];
+    vysvetlenie = `${m(ucet)} ÷ ${n} = ${m(kazdy)}.`;
+  } else { // sporenie
+    // od úrovne 7 nie celé eurá (2,50 €, 7,50 €…), od 9 väčšie: „po 2 €, koľko týždňov do 12 €“ by tam bolo na smiech
+    const tyzdne = u <= 6 ? r.cislo(4, 10) : r.cislo(6, u <= 8 ? 12 : 18);
+    const tyzdenne = u <= 6 ? r.cislo(2, 10) * (kc ? 10 : 100) : (2 * r.cislo(u <= 8 ? 2 : 6, u <= 8 ? 9 : 19) + 1) * (kc ? 5 : 50);
+    const ciel = tyzdne * tyzdenne;
+    vysledok = tyzdne;
+    zadanie = { sk: `Každý týždeň odložíš ${m(tyzdenne)}. Za koľko týždňov našetríš ${m(ciel)}?`, cs: `Každý týden odložíš ${m(tyzdenne)}. Za kolik týdnů našetříš ${m(ciel)}?`,
+      en: `You put aside ${m(tyzdenne)} every week. After how many weeks do you have ${m(ciel)}?` }[j];
+    napoveda = { sk: 'Koľkokrát sa týždenná suma zmestí do cieľa?', cs: 'Kolikrát se týdenní částka vejde do cíle?', en: 'How many times does the weekly amount fit into the goal?' }[j];
+    vysvetlenie = `${tyzdne} × ${m(tyzdenne)} = ${m(ciel)}.`;
+  }
+  const pocet = POCTY.includes(druh);
+  const centy = kc ? vysledok * 100 : vysledok; // odpoveď v stotinách, ako pri výdavku
+  return {
+    zadanie,
+    odpoved: pocet ? vysledok : centy,
+    odpovedText: pocet ? String(vysledok) : kc ? String(vysledok) : (vysledok / 100).toFixed(2).replace('.', j === 'en' ? '.' : ','),
+    napoveda,
+    vysvetlenie,
+    data: { druh, stitok: S.stitok[druh], mena: pocet ? '' : kc ? 'Kč' : '€' },
+    extra: pocet || kc ? null : j === 'en' ? '.' : ',',
   };
 }
 
@@ -131,28 +280,38 @@ function casUloha(r, u) {
   };
 }
 
-export default {
+/** Typ s vlastnou tabuľkou výdavku. `mena` = výdavok v mene a jazyku príjemcu ({ cs: funkcia, en: funkcia }, iba Solmeo), inak v eurách. */
+export const kazdodennePocty = (tabulka, mena = {}) => ({
   id: 'kazdodenne',
   nazov: 'Každodenné počty',
   urovne: 10,
 
-  vytvor(rng, uroven) {
+  vytvor(rng, uroven, kontext) {
     const u = Math.min(10, Math.max(1, uroven));
-    return rng.dalsie() < 0.5 ? peniaze(rng, u) : casUloha(rng, u);
+    if (rng.dalsie() >= 0.5) return casUloha(rng, u);
+    const vEurach = vydavok(rng, tabulka[u - 1]);
+    const j = ['cs', 'en'].includes(kontext?.jazyk) ? kontext.jazyk : 'sk';
+    const druh = rng.vyber(DRUHY_PENAZI(u));
+    if (druh !== 'peniaze') return inaUloha(rng, u, j, druh);
+    return mena[j] ? mena[j](rng, u) : vEurach;
   },
 
   over(uloha, vstup) {
-    if (uloha.data.druh === 'peniaze') return naCenty(vstup) === uloha.odpoved;
-    return casSedi(vstup, uloha.odpoved);
+    const { druh } = uloha.data;
+    if (druh === 'cas') return casSedi(vstup, uloha.odpoved);
+    if (POCTY.includes(druh)) return Number(String(vstup).replace(/\s/g, '')) === uloha.odpoved;
+    return naCenty(vstup) === uloha.odpoved;
   },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const jePeniaze = uloha.data.druh === 'peniaze';
+    const { druh, stitok = druh === 'cas' ? 'Čas:' : 'Vrátia:', mena: znak = druh === 'cas' ? '' : '€' } = uloha.data;
     return zobrazCiselnuUlohu(kontajner, {
       popis: uloha.zadanie,
-      zadanieHtml: `<span class="vyraz">${jePeniaze ? 'Vrátia:' : 'Čas:'}</span> ${'<span class="odpoved prazdna" aria-label="Tvoja odpoveď"> </span>'}${jePeniaze ? '<span class="vyraz">€</span>' : ''}`,
+      zadanieHtml: `<span class="vyraz">${stitok}</span> ${POLICKO}${znak ? `<span class="vyraz">${znak}</span>` : ''}`,
       extra: uloha.extra,
-      maxZnakov: jePeniaze ? 6 : 5,
+      maxZnakov: druh === 'cas' ? 5 : POCTY.includes(druh) ? 3 : 6,
     }, priOdpovedi);
   },
-};
+});
+
+export default kazdodennePocty(VYDAVOK);

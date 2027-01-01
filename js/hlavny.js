@@ -127,15 +127,16 @@ function nastavDatum() {
   datumEl.textContent = vcera ? `Včera, ${text}` : velke(text);
 }
 
-function kresliBodky(aktualna) {
+/** Bodky a vedľa nich „Úloha 7 z 20“ (testovanie 23. 12.: nech je vidno, koľko ich ešte čaká). Po odpovedi číslo ostáva, bodka sa vyplní. */
+function kresliBodky(aktualna, cislo = aktualna + 1) {
   const hotove = hotovePoradia();
   bodky.classList.toggle('vela', DAVKA.length > 15); // viac bodiek je menších, aby sa zmestili do hlavičky
   bodky.setAttribute('role', 'img');
   bodky.innerHTML = DAVKA.map((_, i) => {
     const c = hotove.has(i) ? 'bodka hotova' : i === aktualna ? 'bodka aktualna' : 'bodka';
     return `<span class="${c}"></span>`;
-  }).join('');
-  bodky.setAttribute('aria-label', `Hotové ${hotove.size} z ${DAVKA.length} úloh`);
+  }).join('') + (cislo > 0 ? `<span class="poradie-text"><span>Úloha </span>${cislo} z ${DAVKA.length}</span>` : '');
+  bodky.setAttribute('aria-label', `${cislo > 0 ? `Úloha ${cislo} z ${DAVKA.length}. ` : ''}Hotové ${hotove.size} z ${DAVKA.length} úloh`);
 }
 
 /** Úloha navyše: v hlavičke je „Späť“ na záver dňa (všetky bodky sú už plné, css ich skryje). */
@@ -233,7 +234,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     ulozStavDna(stav, vcera);
     pridajDoFronty(zaznam);
     odosli(hrac.k);
-    if (!extra) kresliBodky(-1);
+    if (!extra) kresliBodky(-1, poradie + 1);
     plocha.classList.add('dorieseno'); // na telefóne sa schová číselná klávesnica, na jej mieste je „Ďalej“
     ukazDalej(dalej, extra ? 'Ešte jedna úloha' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej');
   };

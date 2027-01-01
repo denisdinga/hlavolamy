@@ -46,7 +46,9 @@ button:focus-visible { outline: 4px solid var(--modra); outline-offset: 3px; }
   max-width: 1120px; margin: 0 auto; padding: 18px 24px 8px;
 }
 .datum { margin: 0; font-size: 24px; font-weight: 700; }
-.bodky { display: flex; gap: 10px; }
+.bodky { display: flex; align-items: center; gap: 10px; }
+.poradie-text { flex: none; margin-left: 8px; font-size: 20px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.poradie-text > span { white-space: pre; }
 .bodka {
   width: 20px; height: 20px; border-radius: 50%;
   border: 3px solid var(--okraj); background: transparent;
@@ -56,11 +58,18 @@ button:focus-visible { outline: 4px solid var(--modra); outline-offset: 3px; }
 /* 20 úloh denne: menšie bodky, nech ostanú v jednom riadku vedľa dátumu */
 .bodky.vela { gap: 6px; }
 .bodky.vela .bodka { width: 15px; height: 15px; flex: none; border-width: 2px; }
-@media (min-width: 601px) and (max-width: 860px) { .bodky.vela { gap: 4px; } .bodky.vela .bodka { width: 12px; height: 12px; } }
+/* Tablet na výšku a telefón naležato: menšie bodky a iba „7 z 20“; na najužších iba „Úloha 7 z 20“ bez bodiek (s dátumom by sa nezmestili). */
+@media (min-width: 601px) and (max-width: 960px) {
+  .bodky { gap: 6px; } .bodka { width: 15px; height: 15px; border-width: 2px; }
+  .bodky.vela { gap: 4px; } .bodky.vela .bodka { width: 12px; height: 12px; }
+}
+@media (min-width: 741px) and (max-width: 860px) { .poradie-text > span { display: none; } }
+@media (min-width: 601px) and (max-width: 740px) { .bodka { display: none; } }
 /* Úloha navyše: „Späť“ namiesto bodiek (všetky sú už plné), na telefóne v riadku s dátumom. Hlavička ostane rovnako vysoká. */
 .hore { position: relative; }
 @media (min-width: 601px) { .bodky:has(.spat) .bodka { display: none; } }
-@media (max-width: 600px) { .bodky .spat { position: absolute; top: 7px; right: 10px; } }
+@media (max-width: 600px) { .bodky .spat { position: absolute; top: 7px; right: 10px; } .poradie-text { position: absolute; top: 12px; right: 10px; margin: 0; font-size: 17px; } }
+@media (max-width: 374px) { .poradie-text > span { display: none; } } /* úzky telefón: iba „7 z 20“ */
 
 .obsah { max-width: 1120px; margin: 0 auto; padding: 8px 24px 32px; }
 
@@ -135,7 +144,7 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 .spatna-vazba strong { font-size: 30px; }
 
 .klavesnica {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
   align-content: start;
 }
 .kl {
@@ -157,68 +166,8 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .kl { min-height: 88px; }
 }
 
-/* ---------- Bludisko ---------- */
-.list-bludisko { display: flex; flex-direction: column; align-items: center; padding: 12px 12px; }
-.list-bludisko .popis { font-size: 22px; margin-bottom: 6px; }
-.list-bludisko .spatna-vazba { min-height: 1.6em; }
-.bludisko {
-  --pole: clamp(16px, min(calc((100vw - 90px) / var(--n)), calc((100vh - 250px) / var(--n))), 60px);
-  --hr: max(1.5px, calc(var(--pole) * .07));
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--n), var(--pole));
-  grid-auto-rows: var(--pole);
-  border: 4px solid var(--stena);
-  background: var(--list);
-  margin: 6px auto 0;
-  touch-action: none;           /* ťah prstom kreslí, nehýbe stránkou */
-  user-select: none; -webkit-user-select: none;
-  cursor: crosshair;
-}
-.bludisko:focus-visible { outline: 4px solid var(--modra); outline-offset: 4px; }
-.pole {
-  --sh: 0px; --sp: 0px; --sd: 0px; --sl: 0px;
-  position: relative;
-  box-shadow:
-    inset 0 var(--sh) 0 var(--stena),
-    inset calc(-1 * var(--sp)) 0 0 var(--stena),
-    inset 0 calc(-1 * var(--sd)) 0 var(--stena),
-    inset var(--sl) 0 0 var(--stena);
-  display: flex; align-items: center; justify-content: center;
-  font-size: clamp(9px, calc(var(--pole) * .3), 16px); font-weight: 700; line-height: 1; text-align: center;
-}
-.pole.s-h { --sh: var(--hr); }
-.pole.s-p { --sp: var(--hr); }
-.pole.s-d { --sd: var(--hr); }
-.pole.s-l { --sl: var(--hr); }
-.pole.start { background: #9FD3B2; }
-.pole.ciel { background: #F4A26B; }
-.pole .znak { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; fill: #2B1F33; stroke: #2B1F33; stroke-width: .05; stroke-linejoin: round; pointer-events: none; }
-.pole.start .znak { fill: #14502F; stroke: #14502F; }
-
-.ciara { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
-.ciara polyline { fill: none; stroke: var(--zelena); stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
-.ciara circle { fill: rgba(255, 255, 255, .55); stroke: var(--zelena); stroke-width: 6px; }
-
-.bludisko-okno { max-width: 100%; }
-/* Priblížený výrez na telefóne: posúva ho iba aplikácia (za koncom čiary), prst kreslí. */
-.bludisko-okno.lupa {
-  width: calc(100vw - 32px); max-width: 100%;
-  height: clamp(280px, calc(100vh - 290px), 560px); height: clamp(280px, calc(100svh - 290px), 560px);
-  overflow: hidden; border: 3px solid var(--stena); border-radius: 8px; background: var(--list);
-}
-.bludisko-okno .bludisko { width: max-content; }
-.bludisko-okno.lupa .bludisko { margin: 0; border-width: 0; }
-.bludisko-obal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.list-bludisko { min-width: 0; }
-.bludisko-tlacidla { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.bludisko-tlacidla .tl { font-size: 24px; min-width: 0; padding: 0 28px; }
-
-@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  .bludisko-obal { grid-template-columns: 1fr auto; align-items: start; }
-  .bludisko-tlacidla { flex-direction: column; }
-  .bludisko { --pole: clamp(16px, min(calc((100vh - 200px) / var(--n)), calc((100vw - 420px) / var(--n))), 60px); }
-}
+/* Bludisko: css/spolocne.css */
+.bludisko-tlacidla .tl { padding: 0 28px; font-size: 24px; }
 
 /* ---------- Tvary ---------- */
 .tvary { display: grid; gap: 16px; }
@@ -268,13 +217,13 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
 .slot.ok { border-color: var(--zelena); background: var(--zelena-svetla); color: var(--zelena); }
 .slot.ukazana { border-color: var(--jantar); background: var(--jantar-svetly); color: var(--jantar); }
 .klavesnica-ops .kl-op { font-size: 48px; min-height: 96px; }
-.klavesnica-ops { grid-template-columns: repeat(2, 1fr); }
+.klavesnica-ops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* Na šírku: znamienka v jednom riadku, klávesnica pod úlohou */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .ciselna:has(.znamienka) { grid-template-columns: 1fr; gap: 16px; }
   .ciselna:has(.znamienka) .list { min-height: 280px; }
-  .klavesnica-ops { grid-template-columns: repeat(6, 1fr); }
+  .klavesnica-ops { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* ---------- Pyramída ---------- */
@@ -325,14 +274,8 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .zaver .tl + .tl, .pod-hlavnym .tl { margin-top: 14px; }
   #iny-den.tl-druhotne { padding: 0 14px; } /* „Včerajšie úlohy (ešte 11)“ v jednom riadku aj na 360 px */
   h1 { font-size: 34px; margin-bottom: 12px; } .veta { font-size: 20px; margin-bottom: 24px; }
-  .pyramida { font-size: 17px; gap: 3px; } .pyr-riadok { gap: 3px; }
+  .pyramida, .pyr-riadok { gap: 3px; }
   .tehla, .tehla .odpoved { min-width: 2.3em; height: 1.6em; }
-  .list-bludisko { padding: 8px 4px; }
-  .list-bludisko .popis { font-size: 15px; }
-  .bludisko { --pole: clamp(12px, calc((100vw - 44px) / var(--n)), 40px); }
-  .bludisko-obal { gap: 8px; }
-  .bludisko-tlacidla { gap: 8px; }
-  .bludisko-tlacidla .tl { font-size: 17px; padding: 0 12px; flex: 1; min-height: 48px; }
   .tvary { gap: 8px; }
   .tvar-vzor svg { width: min(170px, 45vw); max-height: 26vh; }
   .tvary-moznosti { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -411,8 +354,6 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .zadanie .rad { gap: 8px 12px; }
   .zadanie .rad .odpoved { min-width: 2.2em; padding: 0 8px; }
   .pyramida { font-size: clamp(24px, 4.6vh, 40px); }
-  .bludisko-okno.lupa { width: 100%; height: clamp(280px, calc(100vh - 200px), 560px); }
-  .bludisko-okno.lupa .bludisko { margin: 0 auto; }
 }
 
 /* ---------- Jeden riadok aj pri dlhých príkladoch ---------- */
@@ -453,5 +394,4 @@ h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.1; margin: 0 0 20px; }
   .vaha { width: min(240px, 21vh); }
   .tvary-moznosti.sest .moznost svg { max-width: 12vh; }
   .vahy-rad:has(> :nth-child(4)) { max-width: 520px; }
-  .bludisko { --pole: clamp(16px, min(calc((100vw - 72px) / var(--n)), calc((100vh - 300px) / var(--n))), 56px); }
 }
