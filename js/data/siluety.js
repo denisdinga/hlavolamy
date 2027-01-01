@@ -19,41 +19,41 @@ const ZLTA = '#F2B233', CERVENA = '#D9443A', HNEDA = '#9A6A42', SIVA = '#A9B0BF'
 export const SILUETY = [
   { // 0 sliepka
     meno: ['sliepka', 'slepice', 'hen'], smer: true,
-    casti: [C(['chvost', 'ocas', 'tail'], 956), C(['noha', 'noha', 'leg'], 157), C(['hrebeň', 'hřebínek', 'comb'], 86), C(['zobák', 'zobák', 'beak'], 104), C(['lalok', 'lalok', 'wattle'], 92)],
-    kresba: ([chvost, noha, hreben, zobak, lalok]) => rura(noha ? 'M48 86L39 95L47 103M47 103l-7 5M47 103l1 8M47 103l7 4' : 'M50 86V108M50 108l-10 4M50 108l2 5M50 108l9 3', 3, ZLTA) + rura('M68 86V108M68 108l-10 4M68 108l2 5M68 108l9 3', 3, ZLTA)
-      + p(chvost ? 'M82 52C98 54 112 68 116 90C108 88 103 86 99 81C100 90 97 96 89 100C86 92 80 86 72 82Z' : 'M76 64C83 52 82 40 75 29C86 27 94 33 97 41C98 31 104 24 112 22C118 44 108 66 86 80Z', '#C98B4E')
-      + p(hreben ? 'M24 25Q22 12 30 13Q33 9 37 13Q46 11 46 25Z' : 'M25 23L21 9L29 14L34 3L39 13L48 8L45 25Z', CERVENA)
+    casti: [C(['chvost', 'ocas', 'tail'], 1055), C(['noha', 'noha', 'leg'], 207), C(['hrebeň', 'hřebínek', 'comb'], 155), C(['zobák', 'zobák', 'beak'], 104), C(['lalok', 'lalok', 'wattle'], 92)],
+    kresba: ([chvost, noha, hreben, zobak, lalok]) => rura(noha ? 'M50 86L57 97L44 102M44 102l-9-2M44 102l-7 5M44 102l1 8' : 'M50 86V108M50 108l-10 4M50 108l2 5M50 108l9 3', 3, ZLTA) + rura('M68 86V108M68 108l-10 4M68 108l2 5M68 108l9 3', 3, ZLTA)
+      + p(chvost ? 'M70 56C86 53 104 56 118 67C114 71 110 72 106 71C111 75 114 80 115 86C109 87 104 85 100 82C101 87 101 91 99 96C90 95 82 90 76 82Z' : 'M70 60C73 46 74 34 81 25C88 28 91 34 91 41C93 31 98 23 107 19C112 27 111 35 107 43C110 40 114 39 118 41C119 58 106 78 84 84Z', '#C98B4E') + (chvost ? l('M86 66C96 66 102 68 106 71M84 73C92 76 97 79 100 82') : l('M91 41C90 50 88 58 84 66M107 43C102 54 96 63 88 71'))
+      + p(hreben ? 'M24 25Q22 12 30 13Q33 9 37 13Q46 11 46 25Z' : 'M26 23C20 17 19 10 23 7C27 8 29 11 30 14C29 8 31 3 35 2C39 4 40 9 40 13C42 9 46 7 49 9C51 15 49 21 45 26Z', CERVENA)
       + (lalok ? '' : p('M26 35C11 40 8 60 18 61C28 61 31 47 29 38Z', CERVENA))
       + p(zobak ? 'M25 23L7 23L22 31Z' : 'M24 25L7 32L24 38Z', ZLTA) + (zobak ? p('M22 31L10 40L26 38Z', ZLTA) : '')
-      + p('M45 26C47 38 50 50 60 55C70 60 84 58 93 50C97 66 91 80 79 87C66 94 46 94 34 86C22 78 18 62 21 48C23 38 24 32 25 26C27 13 43 13 45 26Z', KREM)
-      + l('M48 62C54 76 74 80 86 66M56 74C62 80 72 80 78 76') + oko(33, 28),
+      + p('M45 26C46 38 50 48 60 53C69 57 79 57 87 57C95 66 91 80 79 87C66 94 46 94 34 86C22 78 18 62 21 48C23 38 24 32 25 26C27 13 43 13 45 26Z', KREM)
+      + p('M45 62C54 57 68 61 86 68C83 73 79 75 75 74C74 78 69 80 65 78C57 82 45 76 45 62Z', '#E9D9B8') + oko(33, 28),
   },
   { // 1 mačka
     meno: ['mačka', 'kočka', 'cat'], smer: true,
-    casti: [C(['chvost', 'ocas', 'tail'], 606), C(['labka', 'tlapka', 'paw'], 266), C(['klbko', 'klubíčko', 'ball of wool'], 318), C(['ucho', 'ucho', 'ear'], 154)],
+    casti: [C(['chvost', 'ocas', 'tail'], 606), C(['labka', 'tlapka', 'paw'], 266), C(['klbko', 'klubíčko', 'ball of wool'], 318), C(['ucho', 'ucho', 'ear'], 128)],
     kresba: ([chvost, labka, klbko, ucho]) => rura(chvost ? 'M80 106C96 113 112 110 113 97C113 89 104 89 103 96' : 'M80 105C104 106 111 86 104 70C100 60 105 50 112 53', 8, '#E39445')
       + (klbko ? k(17, 101, 12, '#C7486B') + l('M8 96Q17 92 26 98M7 103Q17 98 28 104M12 111Q16 104 24 110', 1.8) : '')
       + p('M43 50C31 66 27 92 33 112H87C93 92 89 66 77 50Z', '#E39445') + p('M50 58C46 76 48 96 52 111H68C72 96 74 76 70 58Z', KREM)
       + (labka ? rura('M40 78C28 76 22 66 20 54', 10, '#E39445') : '') + l('M60 90V111')
-      + p('M37 30L35 6L55 17Z', '#E39445') + p(ucho ? 'M64 17C74 8 92 8 101 22C96 25 90 27 84 31Z' : 'M83 30L85 6L65 17Z', '#E39445')
+      + p('M37 30L35 6L55 17Z', '#E39445') + p(ucho ? 'M67 17L95 12L84 35Z' : 'M83 30L85 6L65 17Z', '#E39445')
       + e(60, 36, 26, 21, '#E39445') + e(60, 44, 12, 8.5, KREM) + oko(50, 34) + oko(70, 34) + p('M57 40h6l-3 4z', '#C7486B') + l('M60 44v3M60 47q-4 4-7 1M60 47q4 4 7 1', 1.8),
   },
   { // 2 pes
     meno: ['pes', 'pes', 'dog'], smer: true,
-    casti: [C(['chvost', 'ocas', 'tail'], 385), C(['ucho', 'ucho', 'ear'], 114), C(['predná laba', 'přední tlapka', 'front paw'], 237), C(['kosť', 'kost', 'bone'], 173)],
+    casti: [C(['chvost', 'ocas', 'tail'], 385), C(['ucho', 'ucho', 'ear'], 310), C(['predná laba', 'přední tlapka', 'front paw'], 237), C(['kosť', 'kost', 'bone'], 162)],
     kresba: ([chvost, ucho, laba, kost]) => rura(chvost ? 'M88 105C98 110 106 109 112 106' : 'M92 100C104 98 110 84 107 70', 7, '#B77F4C')
       + p('M30 50C32 64 34 74 34 84V112H48V92C54 88 58 92 58 98C58 106 56 112 62 112H92C102 104 100 84 88 72C76 62 62 58 56 42Z', '#B77F4C')
       + (laba ? rura('M38 80C26 82 18 78 13 70', 9, '#B77F4C') : '') + l('M92 112C98 96 86 82 72 88')
-      + (ucho ? p('M38 24L49 4L62 32Z', '#7A4E2A') : '')
-      + (kost ? k(9, 51, 4.6, KREM) + k(9, 60, 4.6, KREM) + k(34, 51, 4.6, KREM) + k(34, 60, 4.6, KREM) + r(8, 52.4, 27, 6.4, KREM, 1) : '')
+      + (ucho ? p('M28 24C27 14 30 7 36 2C41 7 44 14 45 22Z', '#7A4E2A') : '')
+      + ''
       + p('M30 20C44 10 60 20 60 36C60 52 46 56 32 52L12 50C4 48 4 38 10 35L24 31C25 27 26 23 30 20Z', '#C98F5C') + k(9, 38, 4.4, O)
-      + (ucho ? '' : p('M46 22C58 20 66 34 62 54C54 58 46 48 44 36Z', '#7A4E2A')) + oko(33, 31) + l('M12 49Q22 48 28 44'),
+      + (ucho ? p('M42 26C41 14 45 6 52 0C59 8 63 20 61 35C54 36 46 32 42 26Z', '#7A4E2A') : p('M46 22C58 20 66 34 62 54C54 58 46 48 44 36Z', '#7A4E2A')) + oko(33, 31) + (kost ? p('M11 48H27A4.8 4.8 0 1 1 34 52A4.8 4.8 0 1 1 27 56H11A4.8 4.8 0 1 1 4 52A4.8 4.8 0 1 1 11 48Z', KREM) : l('M12 49Q22 48 28 44')),
   },
   { // 3 zajac
     meno: ['zajac', 'zajíc', 'hare'], smer: true,
-    casti: [C(['uši', 'uši', 'ears'], 329), C(['mrkva', 'mrkev', 'carrot'], 155), C(['chvost', 'ocas', 'tail'], 122), C(['zadná laba', 'zadní tlapka', 'hind foot'], 152)],
+    casti: [C(['uši', 'uši', 'ears'], 749), C(['mrkva', 'mrkev', 'carrot'], 155), C(['chvost', 'ocas', 'tail'], 122), C(['zadná laba', 'zadní tlapka', 'hind foot'], 152)],
     kresba: ([usi, mrkva, chvost, laba]) => e(chvost ? 101 : 102, chvost ? 92 : 90, chvost ? 6 : 12, chvost ? 6 : 11, '#fff')
-      + (usi ? p('M48 38C44 22 52 8 62 14C72 20 88 24 90 36C80 42 66 32 60 40Z', '#B79C82') : e(58, 24, 7, 20, '#B79C82', 16)) + e(43, 23, 7, 20, '#C9AF95', -4) + l('M43 12V31', 1.8, '#E9A9A0')
+      + `<g${usi ? ' transform="rotate(58 46 42)"' : ''}>${e(58, 24, 7, 20, '#B79C82', 16)}${e(43, 23, 7, 20, '#C9AF95', -4)}${l('M43 12V31', 1.8, '#E9A9A0')}</g>`
       + p('M44 54C68 46 100 62 100 92C100 104 92 112 80 112H38C32 112 31 105 38 102C33 86 34 66 40 56Z', '#C9AF95')
       + p(laba ? 'M58 113C48 113 44 104 54 102C70 100 86 102 88 108C88 113 80 113 58 113Z' : 'M58 113C44 115 14 115 16 107C18 100 40 104 60 102C74 100 86 102 88 108C88 113 80 113 58 113Z', '#C9AF95') + l('M88 104C96 88 84 74 68 82')
       + (mrkva ? p('M30 74L4 88C2 90 4 94 8 92L36 84Z', '#E8843A') + l('M33 78l8-9M34 80l11-3', 4.4, ZELENA) : '') + rura('M44 78C38 82 34 82 30 79', 6, '#C9AF95')
@@ -61,10 +61,10 @@ export const SILUETY = [
   },
   { // 4 kačka
     meno: ['kačka', 'kachna', 'duck'], smer: true,
-    casti: [C(['krídlo', 'křídlo', 'wing'], 778), C(['chvost', 'ocas', 'tail'], 165), C(['zobák', 'zobák', 'bill'], 120), C(['chochol', 'chochol', 'crest'], 172)],
+    casti: [C(['krídlo', 'křídlo', 'wing'], 770), C(['chvost', 'ocas', 'tail'], 306), C(['zobák', 'zobák', 'bill'], 120), C(['chochol', 'chochol', 'crest'], 282)],
     kresba: ([kridlo, chvost, zobak, chochol]) => rura('M56 90V106M72 90V106', 3, '#E8843A') + p('M56 102L42 112H60Z', '#E8843A') + p('M72 102L58 112H76Z', '#E8843A')
-      + (chochol ? p('M42 13L60 5L57 13L67 14L60 20L65 27L50 25Z', '#2F6B4F') : '')
-      + (chvost ? rura('M100 58C98 42 114 38 113 50', 4, '#8C7B6B') : '')
+      + (chochol ? p('M34 12C48 6 62 11 71 21C66 21 62 22 60 24C64 27 67 31 68 37C63 35 58 35 55 36C57 39 58 42 57 46C50 44 46 40 44 34Z', '#2F6B4F') : '')
+      + (chvost ? p('M88 64C95 51 102 40 112 31C115 36 115 41 113 45C116 44 118 45 119 47C118 57 112 66 104 72Z', '#7D6D5E') : '')
       + (kridlo ? p('M56 60C62 36 80 16 106 12C106 20 102 24 98 28C102 29 102 34 96 38C99 40 98 46 90 48C90 56 84 64 76 68Z', '#8C7B6B') : '')
       + p('M26 36C22 58 24 84 50 93C76 98 104 86 114 54C100 64 84 63 72 58C58 53 51 48 51 32Z', '#B9A78F')
       + p(zobak ? 'M26 22L5 22C6 28 14 31 26 30Z' : 'M26 24C16 24 6 28 4 33C10 39 18 38 27 35Z', ZLTA) + (zobak ? p('M25 31L9 38C12 43 20 42 28 37Z', ZLTA) : '')
@@ -73,11 +73,12 @@ export const SILUETY = [
   },
   { // 5 ťava
     meno: ['ťava', 'velbloud', 'camel'], smer: true,
-    casti: [C(['hrb', 'hrb', 'hump'], 206), C(['predná noha', 'přední noha', 'front leg'], 200), C(['zvonček', 'zvonek', 'bell'], 90), C(['chvost', 'ocas', 'tail'], 259)],
+    casti: [C(['hrb', 'hrb', 'hump'], 194), C(['predná noha', 'přední noha', 'front leg'], 200), C(['zvonček', 'zvonek', 'bell'], 90), C(['chvost', 'ocas', 'tail'], 259)],
     kresba: ([hrb, noha, zvoncek, chvost]) => rura(chvost ? 'M102 58C110 56 114 50 115 44' : 'M102 58C110 62 111 72 110 80', 3, '#B98A55') + e(chvost ? 115 : 110, chvost ? 41 : 84, 3.4, 5, '#7A5230')
-      + rura('M54 72V110M92 70V110', 6, '#B98A55') + p(hrb ? 'M38 58C40 30 58 28 64 50C70 28 90 30 98 60Z' : 'M44 58C50 20 84 20 92 58Z', '#CDA06A')
+      + rura('M54 72V110M92 70V110', 6, '#B98A55')
       + (zvoncek ? l('M24 50v6') + p('M17 68C18 58 30 58 31 68Z', ZLTA) + k(24, 70, 2.6, ZLTA) : '')
       + p('M8 26C8 20 16 14 26 15C34 16 36 24 34 34C33 44 36 50 46 50H92C104 52 106 66 102 76C90 84 54 84 42 76C28 66 22 52 23 36L12 34C8 33 7 29 8 26Z', '#CDA06A')
+      + `<path d="${hrb ? 'M42 55C44 28 60 26 66 47C72 26 90 28 94 55Z' : 'M47 55C52 20 84 20 90 55Z'}" fill="#CDA06A" stroke="none"/>` + l(hrb ? 'M42 50C45 28 60 26 66 47C72 26 89 28 93 50' : 'M47 50C53 20 84 20 89 50')
       + p('M28 16l6-8 2 11z', '#CDA06A') + rura(noha ? 'M44 72L34 88L46 98' : 'M44 72V110', 6, '#CDA06A') + rura('M100 68V110', 6, '#CDA06A') + oko(24, 23, 2.4) + l('M10 30q5 2 8 0', 1.8),
   },
   { // 6 slon
@@ -99,10 +100,10 @@ export const SILUETY = [
   },
   { // 8 čajník
     meno: ['čajník', 'čajník', 'teapot'], smer: true,
-    casti: [C(['ucho', 'ucho', 'handle'], 158), C(['hubica', 'hubička', 'spout'], 138), C(['pokrievka', 'poklička', 'lid'], 89), C(['nožičky', 'nožičky', 'feet'], 162)],
+    casti: [C(['ucho', 'ucho', 'handle'], 158), C(['hubica', 'hubička', 'spout'], 138), C(['pokrievka', 'poklička', 'lid'], 166), C(['nožičky', 'nožičky', 'feet'], 162)],
     kresba: ([ucho, hubica, gombik, nozicky]) => rura(ucho ? 'M84 60H108V94H84' : 'M84 60C112 48 118 96 86 94', 5, MODRA) + p(hubica ? 'M30 92L4 54L16 46L40 70Z' : 'M28 90C10 88 18 60 4 50L17 42C31 52 26 62 36 66Z', MODRA)
       + (nozicky ? k(40, 105, 6, '#4F7FB2') + k(58, 108, 6, '#4F7FB2') + k(76, 105, 6, '#4F7FB2') : r(42, 101, 32, 8, '#4F7FB2', 2))
-      + e(58, 76, 34, 28, MODRA) + p(gombik ? 'M46 46L58 14L70 46Z' : 'M49 37a9 9 0 1 1 18 0a9 9 0 1 1-18 0Z', '#4F7FB2') + p('M34 55C40 41 76 41 82 55Z', '#8FB4DA') + l('M32 70Q58 84 84 70', 4, '#fff'),
+      + e(58, 76, 34, 28, MODRA) + (gombik ? k(58, 15, 5.5, '#4F7FB2') + p('M34 55C47 51 51 34 58 20C65 34 69 51 82 55Z', '#8FB4DA') : k(58, 37, 9, '#4F7FB2') + p('M34 55C40 41 76 41 82 55Z', '#8FB4DA')) + l('M32 70Q58 84 84 70', 4, '#fff'),
   },
   { // 9 dom
     meno: ['dom', 'dům', 'house'], smer: true,
@@ -120,10 +121,10 @@ export const SILUETY = [
   },
   { // 11 kľúč
     meno: ['kľúč', 'klíč', 'key'], smer: true,
-    casti: [C(['hlava', 'hlava', 'top'], 236), C(['zuby', 'zuby', 'teeth'], 79), C(['krúžok', 'kroužek', 'ring'], 113), C(['koniec', 'konec', 'end'], 92)],
-    kresba: ([hlava, zuby, kruzok, koniec]) => `<g transform="rotate(-45 60 60)" fill="#E0B23C" fill-rule="evenodd">${p(koniec ? 'M53 30H67V112L60 130L53 112Z' : 'M53 30H67V114H53Z', '#E0B23C')}`
+    casti: [C(['hlava', 'hlava', 'top'], 800), C(['zuby', 'zuby', 'teeth'], 79), C(['krúžok', 'kroužek', 'ring'], 113), C(['koniec', 'konec', 'end'], 154)],
+    kresba: ([hlava, zuby, kruzok, koniec]) => `<g transform="rotate(-45 60 60)" fill="#E0B23C" fill-rule="evenodd">${p(koniec ? `M53 ${hlava ? 12 : 30}H67V106H64.5V127Q60 133 55.5 127V106H53Z` : `M53 ${hlava ? 12 : 30}H67V114H53Z`, '#E0B23C')}`
       + `${r(65, 92, 20, 10, '#E0B23C', 1)}${r(65, 76, zuby ? 20 : 9, 10, '#E0B23C', 1)}${kruzok ? '' : r(44, 44, 32, 9, '#E0B23C', 3)}`
-      + `<path d="${hlava ? 'M60 38C40 26 32 12 40 0C48-9 57-5 60 2C63-5 72-9 80 0C88 12 80 26 60 38ZM60 24C70 17 73 10 70 6C66 2 62 6 60 12C58 6 54 2 50 6C47 10 50 17 60 24Z' : 'M38 14a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM49 14a11 11 0 1 1 22 0a11 11 0 1 1-22 0Z'}"/></g>`,
+      + `${(hlava ? [[43, 17, 14, 6.5], [77, 17, 14, 6.5], [60, -3, 14, 6.5]] : [[60, 14, 22, 11]]).map(([x, y, a, b]) => `<path d="M${x - a} ${y}a${a} ${a} 0 1 0 ${2 * a} 0a${a} ${a} 0 1 0-${2 * a} 0ZM${x - b} ${y}a${b} ${b} 0 1 1 ${2 * b} 0a${b} ${b} 0 1 1-${2 * b} 0Z"/>`).join('')}</g>`,
   },
   { // 12 kvet v črepníku
     meno: ['kvet v kvetináči', 'květina v květináči', 'flower in a pot'], smer: false,
@@ -135,8 +136,8 @@ export const SILUETY = [
   },
   { // 13 auto
     meno: ['auto', 'auto', 'car'], smer: true,
-    casti: [C(['batožina na streche', 'zavazadlo na střeše', 'roof luggage'], 339), C(['koleso vzadu', 'kolo vzadu', 'spare wheel'], 216), C(['anténa', 'anténa', 'aerial'], 95), C(['svetlo', 'světlo', 'headlight'], 80)],
-    kresba: ([kufor, koleso, antena, svetlo]) => (kufor ? r(48, 20, 32, 15, HNEDA, 2) + l('M58 20v-5h12v5M56 20v15M72 20v15') : '') + (antena ? l('M42 46L26 16', 3.4) + k(26, 15, 3.4, O) : '')
+    casti: [C(['batožina na streche', 'zavazadlo na střeše', 'roof luggage'], 339), C(['koleso vzadu', 'kolo vzadu', 'spare wheel'], 216), C(['anténa', 'anténa', 'aerial'], 91), C(['svetlo', 'světlo', 'headlight'], 80)],
+    kresba: ([kufor, koleso, antena, svetlo]) => (kufor ? r(48, 20, 32, 15, HNEDA, 2) + l('M58 20v-5h12v5M56 20v15M72 20v15') : '') + (antena ? l('M85 40L99 12', 3.4) + k(99, 11, 3.4, O) : '')
       + (koleso ? r(104, 52, 12, 30, '#3A3346', 5) : '') + (svetlo ? '' : e(7, 72, 6.5, 9, ZLTA))
       + p('M8 92V74C8 65 14 62 21 62L33 60L44 36H78C84 36 86 38 88 43L94 60C102 62 106 67 106 76V92Z', MODRA) + p('M40 60L49 42H60V60ZM66 42H77C80 42 81 43 82 45L87 60H66Z', '#DCEFF9') + l('M63 62V88M68 72h7')
       + k(31, 94, 14, '#3A3346') + k(31, 94, 6, SIVA) + k(85, 94, 14, '#3A3346') + k(85, 94, 6, SIVA),
@@ -164,8 +165,8 @@ export const SILUETY = [
   },
   { // 17 sova
     meno: ['sova', 'sova', 'owl'], smer: false,
-    casti: [C(['krídlo', 'křídlo', 'wing'], 533), C(['uši', 'ouška', 'ear tufts'], 414), C(['chvost', 'ocas', 'tail'], 158), C(['list', 'list', 'leaf'], 241)],
-    kresba: ([kridlo, usi, chvost, list]) => (chvost ? '' : p('M50 98L46 117H74L70 98Z', '#8A5F3C')) + (kridlo ? p('M38 46C16 44 4 60 4 86C11 80 16 82 18 88C22 80 28 80 31 86C35 79 41 79 46 86Z', '#8A5F3C') : '')
+    casti: [C(['krídlo', 'křídlo', 'wing'], 591), C(['uši', 'ouška', 'ear tufts'], 414), C(['chvost', 'ocas', 'tail'], 158), C(['list', 'list', 'leaf'], 241)],
+    kresba: ([kridlo, usi, chvost, list]) => (chvost ? '' : p('M50 98L46 117H74L70 98Z', '#8A5F3C')) + (kridlo ? p('M44 52C34 38 20 27 3 22C2 29 4 34 8 37C4 39 4 45 10 48C7 51 9 57 16 59C15 65 20 71 28 73C30 78 36 82 46 84Z', '#8A5F3C') : '')
       + (usi ? '' : p('M33 42L29 12L57 26Z', '#A9794F') + p('M87 42L91 12L63 26Z', '#A9794F')) + p('M32 42C27 74 36 102 60 102C84 102 93 74 88 42C86 22 34 22 32 42Z', '#A9794F') + e(60, 78, 18, 20, '#E6CFA8') + l('M52 72l4 4 4-4 4 4 4-4M54 83l3 4 3-4 3 4 3-4', 1.8)
       + k(47, 46, 12, '#fff') + k(73, 46, 12, '#fff') + oko(48, 46, 5) + oko(72, 46, 5) + p('M60 50L54 57L60 66L66 57Z', ZLTA) + rura('M6 104H114', 5, HNEDA) + (list ? p('M94 99C92 86 100 76 115 76C116 90 108 99 94 99Z', ZELENA) : '') + l('M50 99v6M55 99v6M65 99v6M70 99v6', 4, ZLTA),
   },
@@ -179,9 +180,9 @@ export const SILUETY = [
   },
   { // 19 korytnačka
     meno: ['korytnačka', 'želva', 'turtle'], smer: true,
-    casti: [C(['hlava', 'hlava', 'head'], 589), C(['predná noha', 'přední noha', 'front leg'], 270), C(['pancier', 'krunýř', 'shell'], 530), C(['chvost', 'ocas', 'tail'], 105)],
+    casti: [C(['hlava', 'hlava', 'head'], 502), C(['predná noha', 'přední noha', 'front leg'], 270), C(['pancier', 'krunýř', 'shell'], 530), C(['chvost', 'ocas', 'tail'], 105)],
     kresba: ([hlava, noha, slimak, chvost]) => (chvost ? '' : p('M102 80L119 99L98 102Z', ZELENA)) + rura('M90 88V106', 13, ZELENA) + rura(noha ? 'M44 88L26 103' : 'M42 88V106', 13, ZELENA)
-      + (hlava ? rura('M36 82C28 82 22 80 18 78', 12, ZELENA) + e(14, 76, 12, 10, ZELENA) + oko(11, 73) : rura('M36 86C22 84 17 70 18 50', 12, ZELENA) + e(15, 41, 13, 10.5, ZELENA) + oko(11, 38))
+      + (hlava ? rura('M36 82C28 82 22 80 18 78', 12, ZELENA) + e(14, 76, 12, 10, ZELENA) + oko(11, 73) : rura('M38 86C28 84 21 74 19 62', 11, ZELENA) + e(15, 53, 13, 10.5, ZELENA) + oko(11, 50))
       + (slimak ? p('M46 52C56 54 78 54 84 46C88 42 86 36 90 32L86 28C80 34 78 42 72 44H46Z', '#E3C49A') + k(62, 35, 12, '#C96F4A') + l('M62 35m-5 0a5 5 0 1 1 5 5M90 31l4-6M87 29l-1-7', 2.6) : '')
       + p('M24 86C26 36 106 36 108 86Z', '#8AA552') + l('M50 54L44 84M82 54L88 84M50 54H82M36 66L46 74M96 66L86 74') + r(20, 80, 92, 12, '#A9C06F', 6),
   },
@@ -200,17 +201,17 @@ export const SILUETY = [
   },
   { // 22 veverička
     meno: ['veverička', 'veverka', 'squirrel'], smer: true,
-    casti: [C(['chvost', 'ocas', 'tail'], 1234), C(['oriešok', 'oříšek', 'nut'], 227), C(['ucho', 'ucho', 'ear'], 109), C(['zadná laba', 'zadní tlapka', 'hind foot'], 81)],
+    casti: [C(['chvost', 'ocas', 'tail'], 1234), C(['oriešok', 'oříšek', 'nut'], 227), C(['ucho', 'ucho', 'ear'], 108), C(['zadná laba', 'zadní tlapka', 'hind foot'], 81)],
     kresba: ([chvost, orech, ucho, laba]) => p(chvost ? 'M72 110C96 117 118 108 118 82C118 62 100 54 90 66C97 70 97 82 86 86C78 90 72 94 68 98Z' : 'M76 110C102 110 116 92 110 68C106 50 114 38 106 24C95 7 70 16 74 38C76 50 88 56 86 72C84 86 74 92 68 98Z', '#B65F33')
       + p('M44 52C34 64 32 92 42 110H82C92 92 86 66 64 50Z', '#CF7B49') + p('M42 64C38 78 38 94 44 110H58C60 92 56 74 48 62Z', KREM) + (laba ? rura('M66 106H56', 7, '#CF7B49') : rura('M66 106H32', 7, '#CF7B49')) + l('M80 100C84 84 74 76 62 82')
       + (orech ? p('M10 62C8 78 28 80 28 62Z', '#D9A45B') + p('M7 62C8 52 30 52 31 62Z', HNEDA) : '') + rura('M52 70C44 76 36 74 29 68', 6, '#CF7B49')
-      + (ucho ? e(56, 25, 7, 8, '#B65F33', 20) : p('M45 30L59 6L70 36Z', '#B65F33')) + p('M28 26C36 18 58 20 62 36C64 50 52 56 40 54C28 54 16 50 15 44C15 38 22 30 28 26Z', '#CF7B49') + k(16, 43, 3.4, O) + oko(38, 35, 3.2) + l('M20 49q5 2 9 0', 1.8),
+      + (ucho ? e(56, 25, 7, 8, '#B65F33', 20) : p('M46 28C44 18 49 10 57 3C59 12 64 21 62 33Z', '#B65F33')) + p('M28 26C36 18 58 20 62 36C64 50 52 56 40 54C28 54 16 50 15 44C15 38 22 30 28 26Z', '#CF7B49') + k(16, 43, 3.4, O) + oko(38, 35, 3.2) + l('M20 49q5 2 9 0', 1.8),
   },
   { // 23 mlynček na kávu
     meno: ['mlynček na kávu', 'mlýnek na kávu', 'coffee grinder'], smer: true,
-    casti: [C(['kľuka', 'klika', 'crank'], 770), C(['zásuvka', 'zásuvka', 'drawer'], 228), C(['nožičky', 'nožičky', 'feet'], 148), C(['koniec kľuky', 'konec kliky', 'end of the crank'], 117)],
-    kresba: ([kluka, zasuvka, nozicky, gombik]) => { const x = kluka ? 18 : 102; return (zasuvka ? r(6, 82, 26, 18, '#C58A54', 1) + k(5, 91, 3.6, ZLTA) : '') + (nozicky ? k(34, 109, 7, O) + k(86, 109, 7, O) : '') + l('M60 48V30', 5) + rura(`M60 30H${x}`, 4, SIVA) + (gombik ? r(x - 5, 4, 10, 26, HNEDA, 4) : k(x, 20, 10, HNEDA))
-      + p('M34 62C36 42 84 42 86 62Z', SIVA) + r(24, 60, 72, 46, HNEDA, 2) + r(18, 98, 84, 9, '#7A4E2A', 2) + r(38, 74, 44, 17, '#C58A54', 1) + k(60, 82.5, 3.6, ZLTA); },
+    casti: [C(['kľuka', 'klika', 'crank'], 770), C(['zásuvka', 'zásuvka', 'drawer'], 160), C(['nožičky', 'nožičky', 'feet'], 148), C(['koniec kľuky', 'konec kliky', 'end of the crank'], 117)],
+    kresba: ([kluka, zasuvka, nozicky, gombik]) => { const x = kluka ? 18 : 102; return r(zasuvka ? 6 : 19, 80, 26, 17, '#C58A54', 1) + k(zasuvka ? 5 : 18, 88.5, 3.6, ZLTA) + (nozicky ? k(34, 109, 7, O) + k(86, 109, 7, O) : '') + l('M60 48V30', 5) + rura(`M60 30H${x}`, 4, SIVA) + (gombik ? r(x - 5, 4, 10, 26, HNEDA, 4) : k(x, 20, 10, HNEDA))
+      + p('M34 62C36 42 84 42 86 62Z', SIVA) + r(24, 60, 72, 46, HNEDA, 2) + r(18, 98, 84, 9, '#7A4E2A', 2) + e(60, 82, 19, 12, '#E8D3AE') + e(60, 82, 9, 6, '#6E4526', -25) + l('M52.5 85.5Q59 84 60 82T67.5 78.5', 1.8, '#E8D3AE'); },
   },
   { // 24 traktor
     meno: ['traktor', 'traktor', 'tractor'], smer: true,
