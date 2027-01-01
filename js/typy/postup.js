@@ -53,7 +53,7 @@ export const CINNOSTI = [
   P('Upečieme chlieb.', 'Upečeme chléb.', 'Baking bread.', [
     K('🌾', 'odmerať múku', 'odměřit mouku', 'measure the flour'), K('🤲', 'vymiesiť cesto', 'zadělat těsto', 'knead the dough'), K('⏳', 'nechať vykysnúť', 'nechat vykynout', 'let it rise'), K('🔥', 'upiecť v rúre', 'upéct v troubě', 'bake it'), K('❄️', 'nechať vychladnúť', 'nechat vychladnout', 'let it cool'), K('🔪', 'nakrájať', 'nakrájet', 'slice it')]),
   P('Ideme si zaplávať.', 'Jdeme si zaplavat.', 'Going for a swim.', [
-    K('🎫', 'kúpiť lístok', 'koupit lístek', 'buy a ticket'), K('🩱', 'obliecť si plavky', 'obléct si plavky', 'put on a swimsuit'), K('🏊', 'zaplávať si', 'zaplavat si', 'have a swim'), K('🦶', 'vyjsť z vody', 'vylézt z vody', 'get out of the water'), K('🧖', 'utrieť sa uterákom', 'utřít se ručníkem', 'dry off with a towel'), K('👕', 'obliecť sa', 'obléct se', 'get dressed')]),
+    K('🎫', 'kúpiť lístok', 'koupit lístek', 'buy a ticket'), K('🩱', 'prezliecť sa do plaviek', 'převléct se do plavek', 'change into a swimsuit'), K('🏊', 'zaplávať si', 'zaplavat si', 'have a swim'), K('🦶', 'vyjsť z vody', 'vylézt z vody', 'get out of the water'), K('🧖', 'utrieť sa uterákom', 'utřít se ručníkem', 'dry off with a towel'), K('👕', 'obliecť sa', 'obléct se', 'get dressed')]),
   // 19–22: tri kroky
   P('Zjeme jablko.', 'Sníme jablko.', 'Eating an apple.', [
     K('🍎', 'umyť jablko', 'umýt jablko', 'wash the apple'), K('🔪', 'nakrájať ho', 'nakrájet ho', 'slice it'), K('😋', 'zjesť kúsky', 'sníst kousky', 'eat the pieces')]),
@@ -85,7 +85,7 @@ export const CINNOSTI = [
   P('Ideme na túru.', 'Jdeme na túru.', 'Going on a hike.', [
     K('🎒', 'zbaliť batoh', 'sbalit batoh', 'pack the rucksack'), K('🚌', 'odviezť sa k horám', 'dojet k horám', 'ride to the mountains'), K('🥾', 'vyjsť na vrchol', 'vyjít na vrchol', 'climb to the top'), K('🏞️', 'pokochať sa výhľadom', 'pokochat se výhledem', 'enjoy the view'), K('⤵️', 'zísť dolu', 'sejít dolů', 'walk back down'), K('🏠', 'vrátiť sa domov', 'vrátit se domů', 'return home')]),
   P('Vymaľujeme izbu.', 'Vymalujeme pokoj.', 'Painting a room.', [
-    K('🪑', 'vyniesť nábytok', 'vynést nábytek', 'move the furniture out'), K('📰', 'zakryť podlahu', 'zakrýt podlahu', 'cover the floor'), K('🎨', 'natrieť steny', 'natřít stěny', 'paint the walls'), K('⏳', 'nechať uschnúť', 'nechat uschnout', 'let them dry'), K('🧹', 'odkryť podlahu', 'odkrýt podlahu', 'uncover the floor'), K('🛋️', 'vrátiť nábytok', 'vrátit nábytek', 'bring the furniture back')]),
+    K('🪑', 'vyniesť nábytok', 'vynést nábytek', 'move the furniture out'), K('📰', 'zakryť podlahu', 'zakrýt podlahu', 'cover the floor'), K('🎨', 'natrieť steny', 'natřít stěny', 'paint the walls'), K('⏳', 'nechať uschnúť', 'nechat uschnout', 'let them dry'), K('🖌️', 'natrieť ich druhý raz', 'natřít je podruhé', 'paint a second coat'), K('🛋️', 'vrátiť nábytok', 'vrátit nábytek', 'bring the furniture back')]),
   P('Zavárame uhorky.', 'Zavařujeme okurky.', 'Pickling cucumbers.', [
     K('🥒', 'umyť uhorky', 'umýt okurky', 'wash the cucumbers'), K('🥛', 'naskladať do pohárov', 'naskládat do sklenic', 'pack them into jars'), K('🧂', 'zaliať nálevom', 'zalít nálevem', 'pour in the brine'), K('🤲', 'zatvoriť viečkom', 'zavřít víčkem', 'close the lids'), K('♨️', 'zavariť v hrnci', 'zavařit v hrnci', 'heat the jars in a pot'), K('🗄️', 'odložiť do komory', 'uklidit do spíže', 'store them in the pantry')]),
   P('Vyrobíme vtáčiu búdku.', 'Vyrobíme ptačí budku.', 'Making a bird box.', [

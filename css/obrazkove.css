@@ -371,6 +371,11 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .tesne-2 .kl { min-height: 66px; }
   .tesne-2 .cifernik { width: min(260px, 42vw, 23vh); }
 }
+@media (min-width: 601px) and (min-height: 501px) { /* „Obleč sa podľa počasia“: deväť vecí s cenami a dlhá veta, inak veta po odpovedi zakryje ceny */
+  .tesne .t-pc .pc-obr { margin-bottom: 0; font-size: 48px; }
+  .tesne .t-pc .pc-b { gap: 2px; min-height: 96px; padding: 5px 6px; font-size: 40px; line-height: 1.15; }
+}
+@media (min-width: 601px) and (min-height: 501px) and (max-height: 730px) { .tesne-2 .t-pc .pc-obr { display: none; } } /* nízke okno: obrázok hovorí to isté čo veta */
 #dalej.este { pointer-events: none; } /* prvých 0,4 s: druhé ťuknutie z dvojitého nesmie preskočiť vysvetlenie */
 .uspora .merak.koniec, .uspora-2 .merak.napoveda:not(.bola) { display: none; }
 :is(.vyber, .tvary) > .spodok { grid-column: 1 / -1; margin-top: 0; }
@@ -633,6 +638,9 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   .tesny-text .pc-b { min-height: 62px; padding: 2px; } .tesny-text .pc-b .mp-meno, .tesny-text .sn-b { font-size: 16px; line-height: 1.05; }
   .tesny-text .pc-b, .tesny-text .sn-b { gap: 1px; } .tesny-text .sn-b { min-height: 64px; }
   .tesny-text .pc-volby, .tesny-text .sn-ponuka { --g: 6px; }
+  /* nákup: vzhľad cenoviek je v spolocne.css (načíta sa neskôr), preto silnejšie pravidlá */
+  .mensi .pc-nakup .pc-obr { font-size: max(30px, calc(46px - var(--menej, 0px) / 2)); }
+  .tesny-text .pc-nakup .pc-b { gap: 0; min-height: 80px; padding: 2px 0 3px; font-size: 28px; line-height: 1.08; } .tesny-text .pc-nakup .pc-b .mp-meno { font-size: 16px; line-height: 1.02; }
 }
 /* najmenšie telefóny (320 px): menšie popisy, nech sa zmestí aj „Hotovo“ */
 @media (max-width: 345px) {

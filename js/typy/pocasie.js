@@ -1,6 +1,6 @@
 // Typ úlohy: Obleč sa podľa počasia. Vyberajú sa veci do dažďa, na svadbu, na túru…, potom Hotovo.
 // Od 30. 12. 2026 šesť druhov otázok, nech to nie je iba vyklikávanie, ale aj na zamyslenie:
-//   VYBER   čo sa hodí                                   NIE      čo nebudeš potrebovať
+//   VYBER   čo sa hodí                                   NIE      čo sa vôbec nehodí
 //   ROBIT   z pripravených vecí zistiť, čo sa chystá     DVA      dva plány v jeden deň, treba veci na oba
 //   CENA    vhodné veci, ktoré stoja spolu presne toľko  NAJVIAC  čo najviac vhodných vecí za peniaze, ktoré máš
 //
@@ -13,60 +13,79 @@ import { formatuj } from '../rng.js';
 import { karta, cele, celePole, vyberViac } from '../karta.js';
 import { emoji, nazov, obr, platnyObrazok } from '../obrazky.js';
 
-const S = (e, sk, cs, en, dobre, zle) => ({ e, sk, cs, en, dobre, zle });
-// Situácie (poradie nemeniť, číslo je vo výsledkoch). Iba veci, o ktorých nie je spor: nejasné sa neponúkajú vôbec.
+const S = (e, sk, cs, en, dobre, zle, mozno = []) => ({ e, sk, cs, en, dobre, zle, mozno });
+// Situácie (poradie nemeniť, číslo je vo výsledkoch). „Plavky na oslavu? Záleží, kde je“ (testovanie 31. 12. 2026): o ničom, čo sa tu ponúkne, sa nesmie dať hádať.
+//   veta   povie, kde a kedy to je (leto, k jazeru, zeleninová polievka), nie iba „ideš na túru“
+//   dobre  nikto nepovie, že sa to nehodí         zle   nikto nepovie, že by si to vzal
+//   mozno  dá sa to obhájiť: neponúkne sa ako správne ani ako nesprávne (tu iba veci, ktoré sú správne inde, kvôli otázke ROBIT; celý zoznam je v teste)
 export const SITUACIE = [
-  S('🌧️', 'Vonku prší. Čo si vezmeš so sebou?', 'Venku prší. Co si vezmeš s sebou?', 'It is raining. What will you take?',
-    [35, 127, 100], [129, 130, 131, 105, 133, 45, 110, 118, 112]),
-  S('❄️', 'Sneží a mrzne. Čo si oblečieš?', 'Sněží a mrzne. Co si oblečeš?', 'It is snowing and freezing. What will you wear?',
-    [100, 103, 104, 127, 102], [130, 131, 105, 45, 91, 110, 118, 112, 40]),
-  S('☀️', 'Je horúci slnečný deň. Čo si vezmeš?', 'Je horký slunečný den. Co si vezmeš?', 'It is a hot sunny day. What will you take?',
-    [105, 129, 133, 134, 130], [103, 104, 100, 45, 91, 107, 108, 142, 143, 144, 110, 118]),
-  S('🏖️', 'Ideš sa kúpať k vode. Čo si zbalíš?', 'Jdeš se koupat k vodě. Co si sbalíš?', 'You are going swimming. What will you pack?',
-    [131, 133, 105, 134, 129], [103, 104, 100, 45, 108, 91, 93, 142, 143, 144, 110, 40, 106]),
-  S('⛰️', 'Ideš na túru do hôr. Čo si zbalíš?', 'Jdeš na túru do hor. Co si sbalíš?', 'You are going hiking. What will you pack?',
-    [127, 128, 135, 134, 100], [101, 136, 131, 93, 91, 46, 39, 118, 137, 106]),
-  S('💒', 'Ideš na svadbu. Čo sa hodí?', 'Jdeš na svatbu. Co se hodí?', 'You are going to a wedding. What fits?',
-    [101, 136, 137, 138, 44], [131, 130, 127, 45, 109, 108, 107, 142, 143, 118, 106, 110]),
-  S('🌱', 'Ideš pracovať do záhrady. Čo si vezmeš?', 'Jdeš pracovat na zahradu. Co si vezmeš?', 'You are going gardening. What will you take?',
-    [103, 105, 127, 134], [136, 101, 131, 91, 93, 40, 143, 142, 144, 110, 137, 138, 46]),
-  S('🛒', 'Ideš na nákup. Čo si vezmeš?', 'Jdeš na nákup. Co si vezmeš?', 'You are going shopping. What will you take?',
-    [139, 140, 141], [131, 45, 93, 91, 108, 143, 142, 110, 118, 107, 109, 133]),
-  S('🎿', 'Ideš si zalyžovať. Čo si vezmeš?', 'Jdeš si zalyžovat. Co si vezmeš?', 'You are going skiing. What will you take?',
-    [143, 103, 104, 100, 102], [130, 131, 105, 45, 91, 110, 93, 137, 118, 108, 112]), // 8
-  S('🚲', 'Ideš na výlet na bicykli. Čo si vezmeš?', 'Jedeš na výlet na kole. Co si vezmeš?', 'You are going on a bike trip. What will you take?',
-    [34, 132, 134, 128, 135], [110, 116, 93, 109, 92, 142, 39, 101, 143, 118, 136, 40, 46]),
-  S('🛷', 'Ideš sa sánkovať. Čo si vezmeš?', 'Jdeš sáňkovat. Co si vezmeš?', 'You are going sledging. What will you take?',
-    [142, 103, 104, 100, 127], [130, 131, 105, 92, 108, 112, 115, 110, 45, 118, 101]),
-  S('🏡', 'Ideš opraviť plot. Čo si vezmeš?', 'Jdeš opravit plot. Co si vezmeš?', 'You are going to mend the fence. What will you take?',
-    [45, 108, 106, 103], [131, 101, 137, 91, 93, 110, 144, 143, 142, 138, 112, 159]),
-  S('🍲', 'Ideš variť obed. Čo budeš potrebovať?', 'Jdeš vařit oběd. Co budeš potřebovat?', 'You are going to cook lunch. What will you need?',
-    [110, 77, 7, 10, 76], [45, 108, 131, 35, 91, 143, 116, 142, 127, 129, 128, 107, 137]),
-  S('🎂', 'Ideš na narodeninovú oslavu. Čo sa hodí?', 'Jdeš na oslavu narozenin. Co se hodí?', 'You are going to a birthday party. What fits?',
-    [138, 137, 159, 63, 150], [45, 108, 107, 109, 110, 106, 118, 142, 143, 131]), // 13
+  S('🌧️', 'Je zima, prší a ideš na prechádzku. Čo si vezmeš?', 'Je zima, prší a jdeš na procházku. Co si vezmeš?', 'It is cold and raining, and you are going for a walk. What will you take?',
+    [35, 127, 100, 104], [130, 131, 105, 45, 108, 110, 118, 112, 91, 40, 46, 106, 107, 115, 116]),
+  S('❄️', 'Sneží, mrzne a ideš na prechádzku. Čo si vezmeš?', 'Sněží, mrzne a jdeš na procházku. Co si vezmeš?', 'It is snowing and freezing, and you are going for a walk. What will you take?',
+    [100, 103, 104, 127, 102], [130, 131, 105, 45, 108, 110, 118, 112, 91, 40, 46, 106, 115, 116]),
+  S('☀️', 'Je horúco, svieti slnko a ideš na prechádzku. Čo si vezmeš?', 'Je horko, svítí slunce a jdeš na procházku. Co si vezmeš?', 'It is hot and sunny, and you are going for a walk. What will you take?',
+    [105, 129, 133, 134, 130], [103, 104, 100, 142, 143, 45, 108, 110, 118, 112, 91, 40, 46, 106, 107, 116]),
+  S('🏖️', 'Je leto a ideš sa kúpať k jazeru. Čo si zbalíš?', 'Je léto a jdeš se koupat k jezeru. Co si sbalíš?', 'It is summer and you are going swimming in the lake. What will you pack?',
+    [131, 133, 105, 134, 129, 130], [103, 104, 100, 142, 136, 108, 91, 93, 46, 106, 107],
+    [132, 128, 141, 135, 127, 101, 47, 139, 150, 102, 113, 7, 140, 45, 63, 34, 35, 159, 143]),
+  S('⛰️', 'Je leto a ideš na túru do hôr. Čo si zbalíš?', 'Je léto a jdeš na túru do hor. Co si sbalíš?', 'It is summer and you are going hiking in the mountains. What will you pack?',
+    [127, 128, 135, 134, 132, 129, 133], [136, 142, 143, 144, 93, 46, 106, 108, 45, 115, 116],
+    [102, 100, 103, 104, 130, 105, 47, 139, 150, 113, 7, 131, 141, 101, 140, 35, 34, 159, 137]),
+  S('💒', 'Je leto a ideš s rodinou na svadbu. Čo sa hodí?', 'Je léto a jdeš s rodinou na svatbu. Co se hodí?', 'It is summer and you are going to a wedding with your family. What fits?',
+    [101, 136, 137, 138, 47], [142, 143, 144, 45, 108, 107, 106, 118, 46, 115, 116],
+    [139, 141, 150, 63, 105, 129, 133, 134, 135, 100, 104, 103, 102, 127, 130, 132, 131, 128, 140, 35, 159, 113]),
+  S('🌱', 'Je leto a ideš pracovať do záhrady. Čo si vezmeš?', 'Je léto a jdeš pracovat na zahradu. Co si vezmeš?', 'It is summer and you are going to work in the garden. What will you take?',
+    [103, 105, 134, 133], [136, 142, 143, 144, 138, 110, 91, 92, 93, 40, 46],
+    [127, 129, 130, 131, 132, 101, 102, 137, 47, 45, 108, 113, 7, 76, 77, 80, 81, 100, 104, 141, 140, 128, 35, 34]),
+  S('🛒', 'Ideš nakúpiť potraviny. Čo si vezmeš?', 'Jdeš nakoupit potraviny. Co si vezmeš?', 'You are going food shopping. What will you take?',
+    [139, 140, 141], [45, 107, 109, 106, 110, 118, 91, 92, 93, 40, 112, 115, 116, 143],
+    [35, 100, 101, 102, 103, 104, 105, 127, 128, 129, 130, 131, 132, 133, 134, 136, 137, 138, 47, 7, 76, 77, 80, 81, 150, 159, 63, 142, 34, 108]),
+  S('🎿', 'Mrzne, svieti slnko a ideš lyžovať. Čo si vezmeš?', 'Mrzne, svítí slunce a jdeš lyžovat. Co si vezmeš?', 'It is freezing and sunny, and you are going skiing. What will you take?',
+    [143, 103, 104, 102, 129], [130, 105, 136, 45, 91, 92, 93, 46, 115, 116],
+    [100, 127, 128, 133, 134, 135, 132, 139, 47, 150, 131, 141, 140, 142, 108, 137]), // 8
+  S('🚲', 'Je leto a ideš na výlet na bicykli. Čo si vezmeš?', 'Je léto a jedeš na výlet na kole. Co si vezmeš?', 'It is summer and you are going on a bike trip. What will you take?',
+    [34, 134, 128, 135, 129, 130], [142, 143, 136, 116, 93, 118, 107, 115],
+    [132, 133, 127, 102, 103, 105, 47, 139, 108, 45, 150, 7, 101, 131, 141, 113, 140, 100, 104, 35, 137]),
+  S('🛷', 'Mrzne a ideš sa sánkovať. Čo si vezmeš?', 'Mrzne a jdeš sáňkovat. Co si vezmeš?', 'It is freezing and you are going sledging. What will you take?',
+    [142, 103, 104, 100, 127, 102], [130, 131, 105, 136, 91, 92, 93, 45, 108, 115, 118, 46, 40, 106],
+    [129, 133, 128, 134, 139, 47, 150, 132, 135, 141, 143]),
+  S('🏡', 'Ideš opraviť drevený plot. Čo si vezmeš?', 'Jdeš opravit dřevěný plot. Co si vezmeš?', 'You are going to mend a wooden fence. What will you take?',
+    [45, 108, 103], [136, 137, 138, 142, 143, 144, 159, 91, 92, 93, 110, 112, 40, 46, 115, 116],
+    [127, 105, 129, 130, 131, 132, 133, 134, 100, 102, 104, 139, 141, 128, 47, 101, 140, 35]),
+  S('🍲', 'Ideš variť zeleninovú polievku. Čo budeš potrebovať?', 'Jdeš vařit zeleninovou polévku. Co budeš potřebovat?', 'You are going to make vegetable soup. What will you need?',
+    [113, 7, 76, 77, 80, 81], [4, 150, 151, 64, 45, 108, 35, 91, 143, 142, 144, 116, 127, 128, 107, 46, 106, 138, 131, 115],
+    [134, 140, 103, 101, 102, 130, 129, 136, 139, 141, 137, 159]),
+  S('🎂', 'Ideš k priateľom na narodeniny. Čo sa hodí?', 'Jdeš k přátelům na narozeniny. Co se hodí?', 'You are going to a friend’s birthday party. What fits?',
+    [138, 137, 159, 63, 150], [45, 108, 107, 106, 118, 46, 115, 116],
+    [101, 136, 47, 134, 128, 141, 139, 100, 104, 103, 102, 129, 131, 130, 105, 132, 127, 133, 140, 142, 143, 34, 35, 113]), // 13
 ];
 const POCASIE = 3, NAKUP = 7; // situácie 0 až 2 sú počasie, ostatné činnosti
-// Činnosť ako odpoveď na „Čo sa chystáš robiť?“ [sk, cs, en] a ako časť dňa po slove „Ráno“ alebo „potom“.
+// Činnosť [sk, cs, en]: ako odpoveď na „Čo sa chystáš robiť?“, vo vete po slove „Ráno“ alebo po počasí, a ako druhý plán po slove „potom“ (v angličtine oba plány).
 const ROBOTA = {
-  3: [['kúpať sa', 'koupat se', 'go swimming'], ['sa ideš kúpať k vode', 'se jdeš koupat k vodě', 'you are going swimming']],
-  4: [['ísť na túru', 'jít na túru', 'go hiking'], ['ideš na túru', 'jdeš na túru', 'you are going hiking']],
-  5: [['ísť na svadbu', 'jít na svatbu', 'go to a wedding'], ['ideš na svadbu', 'jdeš na svatbu', 'you are going to a wedding']],
-  6: [['pracovať v záhrade', 'pracovat na zahradě', 'work in the garden'], ['pracuješ v záhrade', 'pracuješ na zahradě', 'you are working in the garden']],
-  7: [['nakupovať', 'nakupovat', 'go shopping'], ['ideš na nákup', 'jdeš na nákup', 'you are going shopping']],
-  8: [['lyžovať', 'lyžovat', 'go skiing'], ['ideš lyžovať', 'jdeš lyžovat', 'you are going skiing']],
-  9: [['ísť na bicykel', 'projet se na kole', 'go cycling'], ['ideš na výlet na bicykli', 'jedeš na výlet na kole', 'you are going on a bike trip']],
-  10: [['sánkovať sa', 'sáňkovat', 'go sledging'], ['sa ideš sánkovať', 'jdeš sáňkovat', 'you are going sledging']],
-  11: [['opraviť plot', 'opravit plot', 'mend the fence'], ['opravuješ plot', 'opravuješ plot', 'you are mending the fence']],
-  12: [['variť obed', 'vařit oběd', 'cook lunch'], ['varíš obed', 'vaříš oběd', 'you are cooking lunch']],
-  13: [['ísť na oslavu', 'jít na oslavu', 'go to a party'], ['ideš na oslavu narodenín', 'jdeš na oslavu narozenin', 'you are going to a birthday party']],
+  3: [['kúpať sa', 'koupat se', 'go swimming'], ['sa ideš kúpať k jazeru', 'se jdeš koupat k jezeru', 'you are going swimming in the lake'], ['sa kúpať k jazeru', 'se koupat k jezeru', 'a swim in the lake']],
+  4: [['ísť na túru', 'jít na túru', 'go hiking'], ['ideš na túru do hôr', 'jdeš na túru do hor', 'you are going hiking in the mountains'], ['na túru do hôr', 'na túru do hor', 'a hike in the mountains']],
+  5: [['ísť na svadbu', 'jít na svatbu', 'go to a wedding'], ['ideš s rodinou na svadbu', 'jdeš s rodinou na svatbu', 'you are going to a wedding with your family'], ['s rodinou na svadbu', 's rodinou na svatbu', 'a wedding with your family']],
+  6: [['pracovať v záhrade', 'pracovat na zahradě', 'work in the garden'], ['ideš pracovať do záhrady', 'jdeš pracovat na zahradu', 'you are going to work in the garden'], ['pracovať do záhrady', 'pracovat na zahradu', 'work in the garden']],
+  7: [['nakupovať', 'nakupovat', 'go shopping'], ['ideš nakúpiť potraviny', 'jdeš nakoupit potraviny', 'you are going food shopping'], ['nakúpiť potraviny', 'nakoupit potraviny', 'food shopping']],
+  8: [['lyžovať', 'lyžovat', 'go skiing'], ['ideš lyžovať', 'jdeš lyžovat', 'you are going skiing'], ['lyžovať', 'lyžovat', 'skiing']],
+  9: [['ísť na bicykel', 'projet se na kole', 'go cycling'], ['ideš na výlet na bicykli', 'jedeš na výlet na kole', 'you are going on a bike trip'], ['na výlet na bicykli', 'na výlet na kole', 'a bike trip']],
+  10: [['sánkovať sa', 'sáňkovat', 'go sledging'], ['sa ideš sánkovať', 'jdeš sáňkovat', 'you are going sledging'], ['sa sánkovať', 'sáňkovat', 'sledging']],
+  11: [['opraviť plot', 'opravit plot', 'mend the fence'], ['ideš opraviť drevený plot', 'jdeš opravit dřevěný plot', 'you are going to mend a wooden fence'], ['opraviť drevený plot', 'opravit dřevěný plot', 'mending a wooden fence']],
+  12: [['variť polievku', 'vařit polévku', 'make soup'], ['ideš variť zeleninovú polievku', 'jdeš vařit zeleninovou polévku', 'you are going to make vegetable soup'], ['varíš zeleninovú polievku', 'vaříš zeleninovou polévku', 'making vegetable soup']],
+  13: [['ísť na oslavu', 'jít na oslavu', 'go to a party'], ['ideš k priateľom na narodeniny', 'jdeš k přátelům na narozeniny', 'you are going to a friend’s birthday party'], ['k priateľom na narodeniny', 'k přátelům na narozeniny', 'a friend’s birthday party']],
 };
-const VONKU = [['Vonku prší a', 'Venku prší a', 'It is raining and'], ['Sneží, mrzne a', 'Sněží, mrzne a', 'It is snowing and'], ['Je horúco a', 'Je horko a', 'It is hot and']];
+const VONKU = [['Je zima, prší a', 'Je zima, prší a', 'It is cold and raining, and'], ['Sneží, mrzne a', 'Sněží, mrzne a', 'It is snowing and freezing, and'], ['Je horúco, svieti slnko a', 'Je horko, svítí slunce a', 'It is hot and sunny, and']];
+// Kedy to je, keď od toho závisí, čo sa hodí (krátke nohavice na bicykel, slnečné okuliare na lyže). Pri dvoch plánoch stojí na začiatku vety.
+const LETO = ['Je leto. ', 'Je léto. ', 'It is summer. '], KEDY = { 4: LETO, 5: LETO, 6: LETO, 9: LETO, 8: ['Mrzne a svieti slnko. ', 'Mrzne a svítí slunce. ', 'It is freezing and sunny. '] };
 // Dva plány v jeden deň: počasie a činnosť, alebo dve činnosti, ktoré sa dajú stihnúť za sebou.
-export const DVOJICE_P = [[0, 5], [7, 12], [2, 9], [6, 5], [1, 7], [11, 13], [4, 13], [2, 11], [9, 3], [0, 13], [8, 13], [6, 12], [1, 5], [7, 3], [10, 12], [2, 6], [7, 4], [0, 7], [11, 3], [1, 13],
-  [6, 13], [2, 5], [7, 13], [10, 13], [2, 7], [9, 13], [3, 12], [7, 5]];
+export const DVOJICE_P = [[0, 5], [7, 12], [2, 9], [11, 13], [1, 7], [9, 3], [4, 13], [2, 11], [6, 5], [0, 13], [8, 13], [6, 12], [1, 5], [7, 3], [10, 12], [2, 7], [7, 4], [0, 7], [11, 3], [1, 13],
+  [6, 3], [8, 12], [7, 13], [11, 5], [10, 13], [4, 3], [9, 13], [3, 12], [7, 5], [9, 12], [3, 13], [4, 12]];
+// Počasie a činnosť naraz: čo v tom počasí nedáva zmysel nikde, a čo je sporné v tom počasí (opaľovací krém v zime, rukavice do záhrady v horúčave) alebo pri tej činnosti (pevné topánky na svadbu).
+const PROTI = [[130, 105], [130, 105], [100, 104, 142, 143]];
+const SPORNE_V = [[129, 133], [129, 133], [103]], SPORNE_NA = { 5: [127, 102], 7: [133, 134], 9: [105], 11: [130], 13: [127, 102] };
 // Ceny v eurách [od, do]; v češtine ×10 Kč, v angličtine libry. Čo tu nie je, v úlohách s nákupom nepríde (klavír, jedna skrutka…).
 const CENY = { 35: [8, 20], 39: [3, 8], 40: [10, 20], 45: [8, 18], 46: [3, 8], 63: [2, 4], 100: [50, 90], 101: [30, 70], 102: [3, 8], 103: [8, 20], 104: [8, 20], 105: [10, 20], 106: [6, 15], 107: [20, 35],
-  109: [20, 40], 110: [15, 35], 112: [4, 10], 118: [2, 4], 127: [45, 80], 128: [25, 50], 129: [10, 30], 130: [12, 30], 131: [15, 35], 132: [8, 20], 133: [6, 15], 134: [2, 4], 135: [5, 12], 136: [30, 50],
+  92: [30, 60], 109: [20, 40], 110: [15, 35], 112: [4, 10], 115: [15, 35], 118: [2, 4], 127: [45, 80], 128: [25, 50], 129: [10, 30], 130: [12, 30], 131: [15, 35], 132: [8, 20], 133: [6, 15], 134: [2, 4], 135: [5, 12], 136: [30, 50],
   137: [10, 30], 138: [10, 40], 139: [15, 35], 141: [10, 30], 142: [25, 50], 144: [40, 70], 150: [3, 8], 159: [18, 35] };
 
 export const [VYBER, NIE, ROBIT, DVA, CENA, NAJVIAC] = [0, 1, 2, 3, 4, 5];
@@ -85,17 +104,17 @@ export const UROVNE = [
 ];
 
 /* ---------- Čo sa kam hodí ---------- */
-const dvoje = (a, b) => { // [správne, nesprávne] pre dva plány naraz; v počasí nesmie prekážať ani vec na činnosť (kabát v horúčave)
-  const A = SITUACIE[a], B = SITUACIE[b];
-  const dobre = [...new Set([...A.dobre, ...B.dobre])].filter((v) => a >= POCASIE || !(A.zle.includes(v) || B.zle.includes(v)));
-  return [dobre, A.zle.filter((v) => B.zle.includes(v))];
+const dvoje = (a, b) => { // [správne, nesprávne] pre dva plány naraz
+  const A = SITUACIE[a], B = SITUACIE[b], dobre = [...new Set([...A.dobre, ...B.dobre])], obom = A.zle.filter((v) => B.zle.includes(v));
+  if (a >= POCASIE) return [dobre, obom];
+  return [dobre.filter((v) => ![PROTI[a], B.zle, SPORNE_V[a], SPORNE_NA[b]].some((z) => z.includes(v))), [...new Set([...PROTI[a].filter((v) => !B.dobre.includes(v)), ...obom])]];
 };
 const veciTemy = (t) => (Array.isArray(t) ? dvoje(...t) : [SITUACIE[t].dobre, SITUACIE[t].zle]);
 const maCenu = (v, krok = 1) => CENY[v] && Math.floor(CENY[v][1] / krok) * krok >= CENY[v][0];
 const rad = (n) => Array.from({ length: n }, (_, i) => i);
-/** Ktoré iné činnosti pripravené veci vylučujú (a koľkými vecami). */
-const vylucene = (veci, s) => rad(SITUACIE.length).filter((p) => p >= POCASIE && p !== s)
-  .map((p) => [p, veci.filter((v) => SITUACIE[p].zle.includes(v)).length]).filter(([, n]) => n > 0);
+const nepatri = (p, v) => !SITUACIE[p].dobre.includes(v) && !SITUACIE[p].mozno.includes(v);
+/** Ktoré iné činnosti pripravené veci vylučujú: aspoň s jednou z nich by tam nikto nešiel. */
+const vylucene = (veci, s) => rad(SITUACIE.length).filter((p) => p >= POCASIE && p !== s && veci.some((v) => nepatri(p, v)));
 const vyberN = (p, n) => (n === 0 ? [[]] : p.flatMap((x, i) => vyberN(p.slice(i + 1), n - 1).map((r) => [x, ...r])));
 
 /** Pri otázke „Čo sa chystáš robiť?“ sa neukáže vec, ktorá odpoveď rovno prezradí (sánky pri sánkovaní, lyže pri lyžovaní, torta pri oslave). */
@@ -110,7 +129,8 @@ export function temy(sp) {
     if (sp.q === ROBIT) return t >= POCASIE && vyberN(bezPrezradenia(t, dobre), sp.d).some((v) => vylucene(v, t).length >= sp.z);
     if (sp.q === NIE) return zle.length >= sp.d && dobre.length >= sp.z;
     if (sp.q === CENA || sp.q === NAJVIAC) {
-      const n = dobre.filter((v) => maCenu(v, sp.krok)).length; // aspoň o jednu menej, ako je v predpise: svadba a lyže majú štyri
+      if (dva && !t.every((x, i) => dobre.some((v) => maCenu(v) && SITUACIE[x].dobre.includes(v) && !SITUACIE[t[1 - i]].dobre.includes(v)))) return false; // kupuje sa na oba plány
+      const n = dobre.filter((v) => maCenu(v, sp.krok)).length; // aspoň o jednu menej, ako je v predpise: svadba, lyže a bicykel majú štyri
       return n >= Math.max(3, dva ? sp.zo : Math.min(sp.zo, 4)) && zle.filter((v) => maCenu(v, sp.krok)).length >= sp.z;
     }
     return dobre.length >= sp.d && zle.length >= sp.z;
@@ -139,7 +159,7 @@ function nakup(rng, dobre, zle, { q, d, krok = 1 }) {
     const cena = new Map(), pouzite = new Set();
     for (const v of [...dobre, ...zle]) { // vhodné veci majú každá inú cenu, nevhodná môže stáť toľko čo vhodná
       const [od, po] = CENY[v], moz = [];
-      for (let c = Math.ceil(od / krok) * krok; c <= po; c += krok) if (!pouzite.has(c)) moz.push(c);
+      for (let c = Math.ceil(od / krok) * krok; c <= po; c += krok) if (!dobre.includes(v) || !pouzite.has(c)) moz.push(c);
       if (!moz.length) break;
       const c = rng.vyber(moz);
       cena.set(v, c);
@@ -176,27 +196,27 @@ function nakup(rng, dobre, zle, { q, d, krok = 1 }) {
 /* ---------- Texty ---------- */
 const vec = { sk: (n) => (n === 1 ? 'vec' : n < 5 ? 'veci' : 'vecí'), cs: (n) => (n === 1 ? 'věc' : n < 5 ? 'věci' : 'věcí'), en: (n) => `thing${n === 1 ? '' : 's'}` };
 const T = {
-  sk: { hotovo: 'Hotovo', vyber: (n) => `Vyber ${n}\u00a0${vec.sk(n)}.`, vsetko: 'Vyber všetko, čo sa hodí.', nie: 'Vyber všetko, čo nebudeš potrebovať.', dva: 'Vyber všetko, čo budeš potrebovať.',
+  sk: { hotovo: 'Hotovo', vyber: (n) => `Vyber ${n}\u00a0${vec.sk(n)}.`, vsetko: 'Vyber všetko, čo sa hodí.', nie: 'Vyber všetko, čo sa vôbec nehodí.', dva: 'Vyber všetko, čo sa hodí aspoň na jedno.', aniJedno: 'Vyber všetko, čo sa nehodí ani na jedno.',
     robit: 'Toto máš pripravené. Čo sa chystáš robiť?', cena: (n, c) => `Kúp ${n ? `${n}\u00a0${vec.sk(n)}` : 'veci'}, ktoré sa hodia, presne za ${c}.`, najviac: (c) => `Máš ${c}. Kúp čo najviac vecí, ktoré sa hodia.`,
     den: (a, b) => `Ráno ${a}, potom ${b}.`,
     nap: (n) => `${n === 1 ? 'Správna vec je len 1' : n < 5 ? `Správne veci sú ${n}` : `Správnych vecí je ${n}`}. Predstav si, že tam stojíš.`,
-    napNie: (n) => `Zbytočné veci sú ${n}. Predstav si, že tam stojíš.`, napRobit: (s) => `Pomôže ti toto: ${s}.`, napDva: (n) => `${n < 5 ? `Správne veci sú ${n}` : `Správnych vecí je ${n}`}. Prejdi si najprv jedno, potom druhé.`,
+    napNie: (n) => `Nehodí sa ${n}\u00a0${vec.sk(n)}. Predstav si, že tam stojíš.`, napRobit: (s) => `Pomôže ti toto: ${s}.`, napDva: (n) => `${n < 5 ? `Správne veci sú ${n}` : `Správnych vecí je ${n}`}. Prejdi si najprv jedno, potom druhé.`,
     napCena: (s) => `Nehodí sa: ${s}. Zvyšné ceny skús sčítať.`, napNajviac: (s) => `Nehodí sa: ${s}. Zo zvyšku začni najlacnejšími.`,
-    vys: (s) => `Hodí sa: ${s}.`, vysNie: (s) => `Netreba: ${s}.`, vysRobit: (s) => `Správne je: ${s}.`, vysCena: (s) => `${s}.`, vysNajviac: (s, m) => `${s}. Viac vecí sa za ${m} kúpiť nedá.` },
-  cs: { hotovo: 'Hotovo', vyber: (n) => `Vyber ${n}\u00a0${vec.cs(n)}.`, vsetko: 'Vyber všechno, co se hodí.', nie: 'Vyber všechno, co nebudeš potřebovat.', dva: 'Vyber všechno, co budeš potřebovat.',
+    vys: (s) => `Hodí sa: ${s}.`, vysNie: (s) => `Nehodí sa: ${s}.`, vysRobit: (s) => `Správne je: ${s}.`, vysCena: (s) => `${s}.`, vysNajviac: (s, m) => `${s}. Viac vecí sa za ${m} kúpiť nedá.` },
+  cs: { hotovo: 'Hotovo', vyber: (n) => `Vyber ${n}\u00a0${vec.cs(n)}.`, vsetko: 'Vyber všechno, co se hodí.', nie: 'Vyber všechno, co se vůbec nehodí.', dva: 'Vyber všechno, co se hodí aspoň na jedno.', aniJedno: 'Vyber všechno, co se nehodí ani na jedno.',
     robit: 'Tohle máš připravené. Co se chystáš dělat?', cena: (n, c) => `Kup ${n ? `${n}\u00a0${vec.cs(n)}` : 'věci'}, které se hodí, přesně za ${c}.`, najviac: (c) => `Máš ${c}. Kup co nejvíc věcí, které se hodí.`,
     den: (a, b) => `Ráno ${a}, potom ${b}.`,
     nap: (n) => `${n === 1 ? 'Správná věc je jen 1' : n < 5 ? `Správné věci jsou ${n}` : `Správných věcí je ${n}`}. Představ si, že tam stojíš.`,
-    napNie: (n) => `Zbytečné věci jsou ${n}. Představ si, že tam stojíš.`, napRobit: (s) => `Pomůže ti tohle: ${s}.`, napDva: (n) => `${n < 5 ? `Správné věci jsou ${n}` : `Správných věcí je ${n}`}. Projdi si nejdřív jedno, potom druhé.`,
+    napNie: (n) => `Nehodí se ${n}\u00a0${vec.cs(n)}. Představ si, že tam stojíš.`, napRobit: (s) => `Pomůže ti tohle: ${s}.`, napDva: (n) => `${n < 5 ? `Správné věci jsou ${n}` : `Správných věcí je ${n}`}. Projdi si nejdřív jedno, potom druhé.`,
     napCena: (s) => `Nehodí se: ${s}. Zbylé ceny zkus sečíst.`, napNajviac: (s) => `Nehodí se: ${s}. Ze zbytku začni nejlevnějšími.`,
-    vys: (s) => `Hodí se: ${s}.`, vysNie: (s) => `Netřeba: ${s}.`, vysRobit: (s) => `Správně je: ${s}.`, vysCena: (s) => `${s}.`, vysNajviac: (s, m) => `${s}. Víc věcí se za ${m} koupit nedá.` },
-  en: { hotovo: 'Done', vyber: (n) => `Pick ${n}\u00a0${vec.en(n)}.`, vsetko: 'Pick everything that fits.', nie: 'Pick everything you will not need.', dva: 'Pick everything you will need.',
+    vys: (s) => `Hodí se: ${s}.`, vysNie: (s) => `Nehodí se: ${s}.`, vysRobit: (s) => `Správně je: ${s}.`, vysCena: (s) => `${s}.`, vysNajviac: (s, m) => `${s}. Víc věcí se za ${m} koupit nedá.` },
+  en: { hotovo: 'Done', vyber: (n) => `Pick ${n}\u00a0${vec.en(n)}.`, vsetko: 'Pick everything that fits.', nie: 'Pick everything that does not fit at all.', dva: 'Pick everything that fits at least one.', aniJedno: 'Pick everything that fits neither.',
     robit: 'This is what you have ready. What are you going to do?', cena: (n, c) => `Buy ${n ? `${n}\u00a0${vec.en(n)}` : 'things'} that fit, for exactly ${c}.`, najviac: (c) => `You have ${c}. Buy as many things that fit as you can.`,
-    den: (a, b) => `In the morning ${a}, then ${b}.`,
+    den: (a, b) => `First ${a}, then ${b}.`,
     nap: (n) => `${n === 1 ? 'There is 1 right thing' : `There are ${n} right things`}. Imagine you are there.`,
-    napNie: (n) => `There are ${n} things you do not need. Imagine you are there.`, napRobit: (s) => `This is the clue: ${s}.`, napDva: (n) => `There are ${n} right things. Go through one plan first, then the other.`,
+    napNie: (n) => `${n}\u00a0${vec.en(n)} do not fit. Imagine you are there.`, napRobit: (s) => `This is the clue: ${s}.`, napDva: (n) => `There are ${n} right things. Go through one plan first, then the other.`,
     napCena: (s) => `These do not fit: ${s}. Try adding up the other prices.`, napNajviac: (s) => `These do not fit: ${s}. Start with the cheapest of the rest.`,
-    vys: (s) => `These fit: ${s}.`, vysNie: (s) => `Not needed: ${s}.`, vysRobit: (s) => `The answer is: ${s}.`, vysCena: (s) => `${s}.`, vysNajviac: (s, m) => `${s}. You cannot buy more things for ${m}.` },
+    vys: (s) => `These fit: ${s}.`, vysNie: (s) => `These do not fit: ${s}.`, vysRobit: (s) => `The answer is: ${s}.`, vysCena: (s) => `${s}.`, vysNajviac: (s, m) => `${s}. You cannot buy more things for ${m}.` },
 };
 const PORADIE_J = { sk: 0, cs: 1, en: 2 };
 const peniaze = (c, j) => (j === 'cs' ? `${formatuj(c * 10)}\u00a0Kč` : j === 'en' ? `£${c}` : `${c}\u00a0€`);
@@ -205,7 +225,7 @@ const oznam = (t, j) => {
   const i = PORADIE_J[j];
   if (!Array.isArray(t)) return SITUACIE[t][j].slice(0, SITUACIE[t][j].indexOf('. ') + 1);
   const [a, b] = t;
-  return a < POCASIE ? `${VONKU[a][i]} ${ROBOTA[b][1][i]}.` : T[j].den(ROBOTA[a][1][i], ROBOTA[b][1][i]);
+  return a < POCASIE ? `${VONKU[a][i]} ${ROBOTA[b][1][i]}.` : `${(KEDY[a] || KEDY[b])?.[i] ?? ''}${T[j].den(ROBOTA[a][j === 'en' ? 2 : 1][i], ROBOTA[b][2][i])}`;
 };
 const veta = (s, j) => s.map((i) => `${emoji(i)}\u00a0${nazov(i, j)}`).join(', ');
 /** „6 + 20 + 9 = 35 €“ v poradí, v akom sú veci na obrazovke. Tie správne sú zvýraznené aj s cenou, s názvami by bola veta pridlhá. */
@@ -238,11 +258,11 @@ export default {
       const moznostiVeci = rng.zamiesaj(vyberN(bezPrezradenia(s, dobre), sp.d)).map((v) => [v, rng.zamiesaj(vylucene(v, s))]).filter(([, p]) => p.length >= sp.z);
       // ťažšie: iné možnosti sú také, na ktoré by sa časť vecí tiež hodila (rukavice a topánky aj na sánky)
       const spolocne = (veci, p) => veci.filter((v) => SITUACIE[p].dobre.includes(v)).length;
-      const podobne = ([v, ine]) => [...ine].sort((x, y) => spolocne(v, y[0]) - spolocne(v, x[0])).slice(0, sp.z).map(([p]) => p);
+      const podobne = ([v, ine]) => [...ine].sort((x, y) => spolocne(v, y) - spolocne(v, x)).slice(0, sp.z);
       const kolkoSpolu = (x) => podobne(x).reduce((a, p) => a + spolocne(x[0], p), 0);
       const vybraty = sp.podobne ? moznostiVeci.slice(0, 3).reduce((a, x) => (kolkoSpolu(x) > kolkoSpolu(a) ? x : a)) : moznostiVeci[0];
-      const [veci, ine] = vybraty, vybrane = sp.podobne ? podobne(vybraty) : ine.slice(0, sp.z).map(([p]) => p);
-      const stopa = [...veci].sort((x, y) => vybrane.filter((p) => SITUACIE[p].zle.includes(y)).length - vybrane.filter((p) => SITUACIE[p].zle.includes(x)).length)[0];
+      const [veci, ine] = vybraty, vybrane = sp.podobne ? podobne(vybraty) : ine.slice(0, sp.z);
+      const stopa = [...veci].sort((x, y) => vybrane.filter((p) => nepatri(p, y)).length - vybrane.filter((p) => nepatri(p, x)).length)[0];
       const moznosti = rng.zamiesaj([s, ...vybrane]);
       return { zadanie: t.robit, odpoved: String(s), odpovedText: robota(s, j), napoveda: t.napRobit(veta([stopa], j)), vysvetlenie: t.vysRobit(robota(s, j)), data: { ...zaklad, moznosti, spravne: [s], c: rng.zamiesaj(veci) } };
     }
@@ -264,7 +284,8 @@ export default {
 
     const [hladane, ostatne] = sp.q === NIE ? [nevhodne, vhodne] : [vhodne, nevhodne];
     const spravne = vzostupne(hladane(sp.d)), moznosti = rng.zamiesaj([...spravne, ...ostatne(sp.z)]);
-    const zadanie = sp.q === NIE ? `${oznam(tema, j)} ${t.nie}` : sp.q === DVA ? `${oznam(tema, j)} ${t.dva}` : sp.pocet ? `${SITUACIE[s][j]} ${t.vyber(sp.d)}` : `${oznam(tema, j)} ${t.vsetko}`;
+    const zaSebou = b >= 0 && s >= POCASIE, coVybrat = sp.q === NIE ? (zaSebou ? t.aniJedno : t.nie) : zaSebou ? t.dva : t.vsetko;
+    const zadanie = sp.pocet ? `${SITUACIE[s][j]} ${t.vyber(sp.d)}` : `${oznam(tema, j)} ${coVybrat}`;
     return {
       zadanie,
       odpoved: spravne.join(','),
