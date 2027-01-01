@@ -12,7 +12,8 @@ import tvary from './typy/tvary.js';
 import hodiny from './typy/hodiny.js';
 import vahy from './typy/vahy.js';
 import pexeso from './typy/pexeso.js';
-import prislovia from './typy/prislovia.js';
+import { prisloviaAj } from './typy/prislovia.js';
+import { PRISLOVIA as PRISLOVIA_EN } from './data/prislovia-en.js';
 import triedenie from './typy/triedenie.js';
 import vymalovanka from './typy/vymalovanka.js';
 import tiene from './typy/tiene.js';
@@ -38,6 +39,8 @@ import mapa from './typy/mapa.js';
 import sedenie from './typy/sedenie.js';
 import kjedlu from './typy/kjedlu.js';
 import chybastol from './typy/chybastol.js';
+
+const prislovia = prisloviaAj({ en: PRISLOVIA_EN });
 
 export const TYPY = {
   priklady, postupnosti, bludisko, pamat, znamienka, pyramida, kazdodenne, tvary, hodiny, vahy, pexeso, prislovia,
@@ -247,7 +250,7 @@ export function koloTypu(typId, datum) {
   return navstev(OTACANIE_V18, miestoV18(DNI_V118)) + navstev(OTACANIE_V118, miestoVKolotoci(datum, 0)) - navstev(OTACANIE_V118, POSUN_V118);
 }
 
-const kontext = (typId, datum, k) => ({ den: cisloDna(datum), k, jazyk: 'sk', kolo: koloTypu(typId, datum) });
+const kontext = (typId, datum, k, jazyk) => ({ den: cisloDna(datum), k, jazyk, kolo: koloTypu(typId, datum) });
 // Typ z kolotoča, ktorý dnes iba zaskakuje: obsah berie o dva ďalej, aby ho o pár dní nezopakovala jeho riadna návšteva.
 const zaskok = (typId, datum) => (KOLOTOC.includes(typId) && !noveDna(datum).includes(typId) ? 2 : 0);
 
@@ -285,7 +288,8 @@ function vytvorInu(typId, seed, uroven, kon, videne, nedavne) {
   return najstarsia?.v || prva;
 }
 
-export function ulohaDna(datum, poradie, urovne, nedavne = null, davka = davkaDna(datum)) {
+/** `jazyk` = sk alebo en (každý hráč má svoj): mení iba texty, druhy úloh a ich poradie v daný deň ostávajú. */
+export function ulohaDna(datum, poradie, urovne, nedavne = null, davka = davkaDna(datum), jazyk = 'sk') {
   const typId = davka[poradie];
   const uroven = urovne[typId] ?? 1;
   if (datum < ZACIATOK_V18) { // staršie dni presne ako predtým
@@ -296,7 +300,7 @@ export function ulohaDna(datum, poradie, urovne, nedavne = null, davka = davkaDn
   let k = zaskok(typId, datum), vysledok;
   for (let i = 0; i <= poradie; i++) { // aj skoršie úlohy toho istého typu (rovnaký deň = rovnaké úlohy)
     if (davka[i] !== typId) continue;
-    vysledok = vytvorInu(typId, `${datum}|${typId}|${i}`, uroven, kontext(typId, datum, k++), videne, nedavne);
+    vysledok = vytvorInu(typId, `${datum}|${typId}|${i}`, uroven, kontext(typId, datum, k++, jazyk), videne, nedavne);
     videne.add(vysledok.kluc);
   }
   return vysledok;
@@ -319,11 +323,11 @@ export function poradieExtra(datum, davka = davkaDna(datum), oddych = []) {
   return [...zoznam.filter(t => !davka.includes(t)), ...zoznam.filter(t => davka.includes(t))];
 }
 
-export function extraUloha(datum, k, urovne, nedavne = null, davka = davkaDna(datum), oddych = []) {
+export function extraUloha(datum, k, urovne, nedavne = null, davka = davkaDna(datum), oddych = [], jazyk = 'sk') {
   const vsetky = poradieExtra(datum, davka, oddych);
   if (datum < ZACIATOK_V18) return vytvorUlohu(vsetky[k % vsetky.length], `${datum}|extra|${k}`, urovne[vsetky[k % vsetky.length]] ?? 1, { den: cisloDna(datum), k: 10 + k });
-  const dnesne = (typId) => new Set(davka.flatMap((t, i) => (t === typId ? [ulohaDna(datum, i, urovne, nedavne, davka).kluc] : [])));
-  const vytvor = (typId, j, videne) => vytvorInu(typId, `${datum}|extra|${j}`, urovne[typId] ?? 1, kontext(typId, datum, 10 + j), videne, nedavne);
+  const dnesne = (typId) => new Set(davka.flatMap((t, i) => (t === typId ? [ulohaDna(datum, i, urovne, nedavne, davka, jazyk).kluc] : [])));
+  const vytvor = (typId, j, videne) => vytvorInu(typId, `${datum}|extra|${j}`, urovne[typId] ?? 1, kontext(typId, datum, 10 + j, jazyk), videne, nedavne);
   // Druh, z ktorého už za posledných 10 dní videl všetko (napr. skladačka má 8 obrázkov), sa medzi úlohami navyše vynechá.
   const nove = nedavne?.size ? vsetky.filter((t, j) => { const v = dnesne(t), x = vytvor(t, j, v).kluc; return !nedavne.has(x) && !v.has(x); }) : vsetky;
   const typy = nove.length ? nove : vsetky, typId = typy[k % typy.length], videne = dnesne(typId);

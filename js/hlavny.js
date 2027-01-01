@@ -5,6 +5,8 @@ import { formatuj } from './rng.js';
 import { strazTelefon } from './telefon.js';
 import { pridajSpodok, ukazDalej } from './spodok.js';
 import { vetaRiesenia } from './klavesnica.js';
+import { NAPISY } from './napisy.js';
+import { prelozEn } from './preklad-en.js';
 
 const obsah = document.getElementById('obsah');
 const bodky = document.getElementById('bodky');
@@ -12,7 +14,10 @@ const datumEl = document.getElementById('datum');
 
 const DNES = dnes(), VCERAJSOK = denPred(DNES);
 const POKUSY = 4; // po koľkej chybe sa ukáže riešenie (od 28. 12. 2026, predtým po 2.)
-const { hrac, urovne, oddych, viac } = nacitajZOdkazu();
+const { hrac, urovne, oddych, viac, jazyk } = nacitajZOdkazu();
+const T = NAPISY[jazyk];
+document.documentElement.lang = jazyk;
+document.title = T.titulok;
 let vcera = false, datum, stav, DAVKA, NEDAVNE; // vcera = na obrazovke sú včerajšie úlohy; NEDAVNE = úlohy z posledných dní, ktoré sa nemajú zopakovať
 let zvysok = 0;        // koľko úloh ostalo zo včera
 let zoServera = null;  // čo je hotové a videné na iných zariadeniach (nacitajDen)
@@ -76,6 +81,22 @@ function prepniDen(naVcera) {
   scrollTo(0, 0);
 }
 
+/* ---------- Anglický hráč: staršie druhy úloh a klávesnica majú texty po slovensky, na obrazovke ich hneď preloží preklad-en.js (ako v Solmeu). ---------- */
+let typNaObrazovke = '';
+function prelozObrazovku() {
+  if (jazyk !== 'en') return;
+  const texty = document.createTreeWalker(obsah, NodeFilter.SHOW_TEXT);
+  for (let n = texty.nextNode(); n; n = texty.nextNode()) {
+    const t = prelozEn(n.nodeValue, typNaObrazovke);
+    if (t !== n.nodeValue) n.nodeValue = t;
+  }
+  for (const e of obsah.querySelectorAll('[aria-label]')) {
+    const popis = e.getAttribute('aria-label'), t = prelozEn(popis, typNaObrazovke);
+    if (t !== popis) e.setAttribute('aria-label', t);
+  }
+}
+if (jazyk === 'en') new MutationObserver(prelozObrazovku).observe(obsah, { childList: true, subtree: true });
+
 /* ---------- Čo je hotové na inom zariadení, povie server. Nikdy sa naň nečaká dlhšie ako 3 sekundy. ---------- */
 let pytaSa = null, zistene = 0, caka = false, novinky = false;
 function dozisti() {
@@ -108,7 +129,7 @@ async function zacni() {
   if (dozisti()) {
     caka = true;
     for (const b of obsah.querySelectorAll('.tl')) b.disabled = true;
-    document.getElementById('zacat').textContent = 'Chvíľku…';
+    document.getElementById('zacat').textContent = T.chvilku;
     await Promise.race([pytaSa, new Promise((ok) => { setTimeout(ok, 3000); })]);
     caka = false;
   }
@@ -123,8 +144,8 @@ hrac.o = bezpecne(hrac.o);
 function nastavDatum() {
   const [r, m, d] = datum.split('-').map(Number);
   // včera bez dňa v týždni: na tablete by sa vedľa bodiek zalomilo na dva riadky a ubralo miesto úlohe
-  const text = new Date(r, m - 1, d).toLocaleDateString('sk-SK', { ...(vcera ? {} : { weekday: 'long' }), day: 'numeric', month: 'long' });
-  datumEl.textContent = vcera ? `Včera, ${text}` : velke(text);
+  const text = new Date(r, m - 1, d).toLocaleDateString(T.lokalita, { ...(vcera ? {} : { weekday: 'long' }), day: 'numeric', month: 'long' });
+  datumEl.textContent = vcera ? T.vcera(text) : velke(text);
 }
 
 /** Bodky a vedľa nich „Úloha 7 z 20“ (testovanie 23. 12.: nech je vidno, koľko ich ešte čaká). Po odpovedi číslo ostáva, bodka sa vyplní. */
@@ -135,15 +156,15 @@ function kresliBodky(aktualna, cislo = aktualna + 1) {
   bodky.innerHTML = DAVKA.map((_, i) => {
     const c = hotove.has(i) ? 'bodka hotova' : i === aktualna ? 'bodka aktualna' : 'bodka';
     return `<span class="${c}"></span>`;
-  }).join('') + (cislo > 0 ? `<span class="poradie-text"><span>Úloha </span>${cislo} z ${DAVKA.length}</span>` : '');
-  bodky.setAttribute('aria-label', `${cislo > 0 ? `Úloha ${cislo} z ${DAVKA.length}. ` : ''}Hotové ${hotove.size} z ${DAVKA.length} úloh`);
+  }).join('') + (cislo > 0 ? `<span class="poradie-text"><span>${T.uloha} </span>${T.zPoctu(cislo, DAVKA.length)}</span>` : '');
+  bodky.setAttribute('aria-label', `${cislo > 0 ? `${T.uloha} ${T.zPoctu(cislo, DAVKA.length)}. ` : ''}${T.hotoveZ(hotove.size, DAVKA.length)}`);
 }
 
 /** Úloha navyše: v hlavičke je „Späť“ na záver dňa (všetky bodky sú už plné, css ich skryje). */
 function kresliSpat() {
   kresliBodky(-1);
   bodky.setAttribute('role', 'group');
-  bodky.insertAdjacentHTML('beforeend', '<button type="button" class="spat"><span aria-hidden="true">‹</span> Späť</button>');
+  bodky.insertAdjacentHTML('beforeend', `<button type="button" class="spat"><span aria-hidden="true">‹</span> ${T.spat}</button>`);
   bodky.lastElementChild.addEventListener('click', () => novyDen() || zaver());
 }
 
@@ -154,7 +175,7 @@ function prvaObrazovka() {
 
 /** Druhé tlačidlo: z dnešných úloh na nedokončené včerajšie a späť. */
 const tlacidloDna = (trieda = 'tl-druhotne') => (vcera || zvysok
-  ? `<button type="button" class="tl ${trieda}" id="iny-den">${vcera ? 'Dnešné úlohy' : `Včerajšie úlohy (ešte\u00a0${zvysok})`}</button>` : '');
+  ? `<button type="button" class="tl ${trieda}" id="iny-den">${vcera ? T.dnesne : T.zostalo(zvysok)}</button>` : '');
 const obsluzDen = () => document.getElementById('iny-den')?.addEventListener('click', () => prepniDen(!vcera));
 
 function uvod() {
@@ -162,11 +183,9 @@ function uvod() {
   const h = riadne(stav).length, n = DAVKA.length;
   obsah.innerHTML = `
     <section class="obrazovka uvod">
-      <h1>${vcera ? 'Včerajšie úlohy' : `Ahoj, ${hrac.o}!`}</h1>
-      <p class="veta">${vcera ? `Hotové ${h} z ${n} úloh.` : h
-        ? `Dnes už máš hotové ${h} z ${n} úloh. Poďme dokončiť zvyšok.`
-        : `Dnes ťa čaká ${n} úloh: príklady, ${DAVKA.includes('postupnosti') ? 'číselné rady, ' : ''}pamäť, obrázky a ďalšie. Každý deň je to trochu iné.`}</p>
-      <button type="button" class="tl tl-hlavne" id="zacat">${h ? 'Pokračovať' : 'Začať'}</button>
+      <h1>${vcera ? T.vcerajsie : T.ahoj(hrac.o)}</h1>
+      <p class="veta">${vcera ? `${T.hotoveZ(h, n)}.` : h ? T.rozrobene(h, n) : T.caka(n, DAVKA.includes('postupnosti'))}</p>
+      <button type="button" class="tl tl-hlavne" id="zacat">${h ? T.pokracovat : T.zacat}</button>
       <div class="pod-hlavnym">${tlacidloDna()}</div>
     </section>`;
   document.getElementById('zacat').addEventListener('click', zacni);
@@ -179,10 +198,10 @@ function zaver() {
   const prve = stav.hotove.filter(h => !h.extra && h.vysledok === 'prvy').length;
   obsah.innerHTML = `
     <section class="obrazovka zaver">
-      <h1>${vcera ? 'Včerajšie úlohy sú hotové.' : 'Hotovo na dnes.'}</h1>
-      <p class="veta">${prve >= DAVKA.length * 0.7 ? 'Výborná práca' : 'Dobrá práca'}, ${hrac.o}.${vcera ? '' : ' Zajtra ráno prídu nové úlohy.'}</p>
+      <h1>${vcera ? T.vceraHotovo : T.hotovo}</h1>
+      <p class="veta">${prve >= DAVKA.length * 0.7 ? T.vyborna : T.dobra}, ${hrac.o}.${vcera ? '' : ` ${T.zajtra}`}</p>
       ${tlacidloDna(vcera ? 'tl-hlavne' : 'tl-druhotne')}
-      ${vcera ? '' : '<button type="button" class="tl tl-druhotne" id="extra">Ešte jedna úloha</button>'}
+      ${vcera ? '' : `<button type="button" class="tl tl-druhotne" id="extra">${T.este}</button>`}
     </section>`;
   obsluzDen();
   document.getElementById('extra')?.addEventListener('click', navyse);
@@ -194,7 +213,7 @@ function navyse() {
   zapracuj();
   kresliSpat();
   const k = stav.extra;
-  hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych), { extra: true, poradie: DAVKA.length + k });
+  hrajUlohu(extraUloha(datum, k, urovne, NEDAVNE, DAVKA, oddych, jazyk), { extra: true, poradie: DAVKA.length + k });
 }
 
 function dalsia() {
@@ -202,15 +221,16 @@ function dalsia() {
   const i = dalsiePoradie();
   if (i >= DAVKA.length) return zaver();
   kresliBodky(i);
-  hrajUlohu(ulohaDna(datum, i, urovne, NEDAVNE, DAVKA), { extra: false, poradie: i });
+  hrajUlohu(ulohaDna(datum, i, urovne, NEDAVNE, DAVKA, jazyk), { extra: false, poradie: i });
 }
 
 function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
+  typNaObrazovke = typId;
   zapamatajUlohu(datum, kluc);
   obsah.innerHTML = `
     <section class="obrazovka uloha">
       <div id="plocha"></div>
-      <div class="dalej-obal"><button type="button" class="tl tl-hlavne${extra ? ' este-jedna' : ''}" id="dalej" hidden>${extra ? 'Ešte jedna úloha' : 'Ďalej'}</button></div>
+      <div class="dalej-obal"><button type="button" class="tl tl-hlavne${extra ? ' este-jedna' : ''}" id="dalej" hidden>${extra ? T.este : T.dalej}</button></div>
     </section>`;
   const plocha = document.getElementById('plocha');
   const dalej = document.getElementById('dalej');
@@ -236,7 +256,7 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
     odosli(hrac.k);
     if (!extra) kresliBodky(-1, poradie + 1);
     plocha.classList.add('dorieseno'); // na telefóne sa schová číselná klávesnica, na jej mieste je „Ďalej“
-    ukazDalej(dalej, extra ? 'Ešte jedna úloha' : dalsiePoradie() >= DAVKA.length ? 'Dokončiť' : 'Ďalej');
+    ukazDalej(dalej, extra ? T.este : dalsiePoradie() >= DAVKA.length ? T.dokoncit : T.dalej);
   };
 
   dalej.addEventListener('click', () => (extra ? navyse() : dalsia()));
@@ -244,18 +264,18 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
   const ovladanie = typ.zobraz(plocha, uloha, (vstup) => {
     if (typ.vysledok) { // bludisko, pexeso, skladačka, triedenie…
       const v = typ.vysledok(vstup, uloha);
-      if (v !== 'ukazane') ovladanie.spravne(v === 'prvy' ? 'Výborne!' : (typ.vetaHotovo || 'Správne.'));
+      if (v !== 'ukazane') ovladanie.spravne(v === 'prvy' ? T.vyborne : (typ.vetaHotovo || T.spravne));
       return ukonci(v);
     }
     if (typ.over(uloha, vstup)) {
-      ovladanie.spravne(pokus === 1 ? 'Správne.' : 'Správne, teraz to sedí.');
+      ovladanie.spravne(pokus === 1 ? T.spravne : T.druhy);
       return ukonci(pokus === 1 ? 'prvy' : 'druhy');
     }
     if (pokus < POKUSY) {
       pokus++;
       stav.rozrobena = { poradie, extra, typ: typId, kluc, pokus, sekundy: Math.round((Date.now() - zaciatok) / 1000) };
       ulozStavDna(stav, vcera);
-      ovladanie.napoveda('Skúsme ešte raz.', uloha.napoveda);
+      ovladanie.napoveda(T.znova, uloha.napoveda);
       return;
     }
     ovladanie.ukazOdpoved(uloha.odpovedText ?? formatuj(uloha.odpoved), uloha.vysvetlenie);
@@ -266,10 +286,11 @@ function hrajUlohu({ typId, typ, uroven, uloha, kluc }, { extra, poradie }) {
   plocha.querySelector('.ciselna, .bludisko-obal')?.append(dalej.parentElement);
   const vys = uloha.vysvetlenie || '', nap = typ.rada ? typ.rada(uloha) : uloha.napoveda;
   pridajSpodok(plocha, dalej.parentElement, {
-    riadok: '<strong>Správne, teraz to sedí.</strong>',
-    rada: typ.vysledok ? typ.rada?.(uloha) && `<strong>${typ.rada(uloha)}</strong>` : `<strong>Skúsme ešte raz.</strong>${nap ? `<br>${nap}` : ''}`,
-    koniec: [plocha.querySelector('.ciselna') ? typ.riesenie?.(uloha) ?? vetaRiesenia(uloha.odpovedText ?? formatuj(uloha.odpoved), vys) : typ.vysledok || plocha.querySelector('.tvary') ? `<strong>Správne.</strong>${vys ? `<br>${vys}` : ''}` : vys],
+    riadok: `<strong>${T.druhy}</strong>`,
+    rada: typ.vysledok ? typ.rada?.(uloha) && `<strong>${typ.rada(uloha)}</strong>` : `<strong>${T.znova}</strong>${nap ? `<br>${nap}` : ''}`,
+    koniec: [plocha.querySelector('.ciselna') ? typ.riesenie?.(uloha) ?? vetaRiesenia(uloha.odpovedText ?? formatuj(uloha.odpoved), vys) : typ.vysledok || plocha.querySelector('.tvary') ? `<strong>${T.spravne}</strong>${vys ? `<br>${vys}` : ''}` : vys],
   }, () => !!plocha.querySelector('.t-list, .m-list'));
+  prelozObrazovku(); // ešte pred meraním, či sa úloha zmestí
   strazTelefon(plocha, () => ukoncena);
 }
 

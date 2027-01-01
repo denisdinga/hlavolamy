@@ -111,6 +111,39 @@ export const TOVAR_EN = [
 const eur = (c) => `€${(c / 100).toFixed(2)}`;
 TOVAR_SPOLU.en = TOVAR_EN;
 
+const KUSY_EN = [['rolls', 9, 19], ['buns', 12, 25], ['bananas', 20, 45], ['oranges', 30, 69]];
+/** Výdavok po anglicky (v eurách) podľa tej istej tabuľky úrovní ako slovenský. */
+const vydavokEn = (tabulka) => (r, u) => {
+  const [krok, pocet, kusov] = tabulka[u - 1];
+  const tovar = r.zamiesaj(TOVAR_EN), kusy = r.zamiesaj(KUSY_EN);
+  const polozky = [];
+  for (let i = 0; i < pocet; i++) {
+    if (i >= pocet - kusov) {
+      const [nazov, od, po] = kusy[pocet - 1 - i];
+      const ks = r.cislo(3, 8), cena = r.cislo(od, po);
+      polozky.push({ text: `${ks} ${nazov} at ${eur(cena)} each`, spolu: ks * cena });
+    } else {
+      const [nazov, od, po] = tovar[i];
+      const cena = Math.round(r.cislo(od, po) / krok) * krok || krok;
+      polozky.push({ text: `${nazov} for ${eur(cena)}`, spolu: cena });
+    }
+  }
+  const sucet = polozky.reduce((a, p) => a + p.spolu, 0);
+  const bankovka = [500, 1000, 2000, 5000].find((b) => b > sucet) ?? 10000;
+  const vratia = bankovka - sucet;
+  const texty = polozky.map((p) => p.text);
+  const zoznam = texty.length > 1 ? `${texty.slice(0, -1).join(', ')} and ${texty.at(-1)}` : texty[0];
+  return {
+    zadanie: `In the shop you buy ${zoznam}. You pay ${eur(bankovka)}. How much change do you get?`,
+    odpoved: vratia,
+    odpovedText: (vratia / 100).toFixed(2),
+    napoveda: `First add up what the whole shopping costs${kusov ? ' (multiply the pieces by their price)' : ''}. Then take it away from ${eur(bankovka)}.`,
+    vysvetlenie: `The shopping costs ${eur(sucet)}, ${eur(bankovka)} − ${eur(sucet)} = ${eur(vratia)}.`,
+    data: { druh: 'peniaze', polozky: polozky.map((p) => p.spolu), bankovka },
+    extra: '.',
+  };
+};
+
 /* ---------- Iné úlohy s peniazmi ---------- */
 
 // [ceny v centoch / korunách]; „kusy“: [1. tvar, 2–4 tvar, 5+ tvar, „Jeden/Jedna“, cena od, cena do]
@@ -280,8 +313,8 @@ function casUloha(r, u) {
   };
 }
 
-/** Typ s vlastnou tabuľkou výdavku. `mena` = výdavok v mene a jazyku príjemcu ({ cs: funkcia, en: funkcia }, iba Solmeo), inak v eurách. */
-export const kazdodennePocty = (tabulka, mena = {}) => ({
+/** Typ s vlastnou tabuľkou výdavku. `mena` = výdavok v inej mene ({ cs: funkcia }, koruny má iba Solmeo), inak v eurách po slovensky alebo anglicky. */
+export const kazdodennePocty = (tabulka, mena = {}, vydavky = { en: vydavokEn(tabulka), ...mena }) => ({
   id: 'kazdodenne',
   nazov: 'Každodenné počty',
   urovne: 10,
@@ -293,7 +326,7 @@ export const kazdodennePocty = (tabulka, mena = {}) => ({
     const j = ['cs', 'en'].includes(kontext?.jazyk) ? kontext.jazyk : 'sk';
     const druh = rng.vyber(DRUHY_PENAZI(u));
     if (druh !== 'peniaze') return inaUloha(rng, u, j, druh);
-    return mena[j] ? mena[j](rng, u) : vEurach;
+    return vydavky[j] ? vydavky[j](rng, u) : vEurach;
   },
 
   over(uloha, vstup) {

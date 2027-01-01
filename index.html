@@ -18,11 +18,13 @@
     .tmavy .nacitavam button { background: #A6CDFF; color: #0F1828; }
   </style>
   <script>
-    // Tmavý vzhľad ešte pred vykreslením, aby stránka neblikla na bielo: podľa odkazu z e-mailu (&v=tmavy), bez neho ako naposledy (ulozisko.js).
+    // Jazyk a tmavý vzhľad ešte pred vykreslením, aby stránka neblikla po slovensky či na bielo: podľa odkazu z e-mailu (&j=en, &v=tmavy),
+    // bez neho ako naposledy (ulozisko.js).
     (function () {
       function citaj(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
-      var p = new URLSearchParams(location.search), h = p.get('h') || citaj('hl.hrac').h;
-      if ((p.get('u') ? p.get('v') : citaj('hl.urovne.' + h)._vzhlad) !== 'tmavy') return;
+      var p = new URLSearchParams(location.search), h = p.get('h') || citaj('hl.hrac').h, ulozene = citaj('hl.urovne.' + h);
+      if ((p.get('u') ? p.get('j') : ulozene._jazyk) === 'en') { document.documentElement.lang = 'en'; document.title = 'Today’s puzzles'; }
+      if ((p.get('u') ? p.get('v') : ulozene._vzhlad) !== 'tmavy') return;
       document.documentElement.classList.add('tmavy');
       document.querySelector('meta[name=theme-color]').setAttribute('content', '#0F1828');
     })();
@@ -40,14 +42,20 @@
   <script>
     // Appka je jeden súbor (spolu.js). Keď sa nenačíta, dvakrát sa to skúsi znova samo, potom sa ukáže veta a tlačidlo, nikdy nie prázdna stránka.
     (function () {
-      var pokus = 0, okno = document.querySelector('.nacitavam'), tlacidlo = okno.querySelector('button');
+      var pokus = 0, okno = document.querySelector('.nacitavam'), tlacidlo = okno.querySelector('button'), T = document.documentElement.lang === 'en'
+        ? { nacitavam: 'Loading your puzzles…', znova: 'Try again', nejde: 'Your puzzles could not be loaded. Check the internet and tap the button.',
+          dlho: 'This is taking longer than usual. Wait a moment or tap the button.' }
+        : { nacitavam: 'Úlohy sa načítavajú…', znova: 'Skúsiť znova', nejde: 'Úlohy sa nepodarilo načítať. Skontroluj internet a ťukni na tlačidlo.',
+          dlho: 'Načítava sa to dlhšie ako zvyčajne. Chvíľku počkaj alebo ťukni na tlačidlo.' };
+      okno.querySelector('p').textContent = T.nacitavam;
+      tlacidlo.textContent = T.znova;
       function bezi() { return !document.querySelector('.nacitavam'); } // appka obrazovku načítavania prepíše
       function povedz(veta) {
         if (bezi()) return;
         okno.querySelector('p').textContent = veta;
         tlacidlo.hidden = false;
       }
-      function nejde() { povedz('Úlohy sa nepodarilo načítať. Skontroluj internet a ťukni na tlačidlo.'); }
+      function nejde() { povedz(T.nejde); }
       tlacidlo.addEventListener('click', function () { location.reload(); });
       window.nenacitane = function () {
         if (bezi()) return;
@@ -59,7 +67,7 @@
         }, pokus * 1500);
       };
       window.addEventListener('error', function (e) { if (e.message) nejde(); }); // chyba pri štarte appky
-      setTimeout(function () { povedz('Načítava sa to dlhšie ako zvyčajne. Chvíľku počkaj alebo ťukni na tlačidlo.'); }, 15000);
+      setTimeout(function () { povedz(T.dlho); }, 15000);
     })();
   </script>
   <link rel="stylesheet" href="css/styl.css">
