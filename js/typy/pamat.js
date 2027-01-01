@@ -51,15 +51,14 @@ export default {
 
     const ukaz = () => {
       ovl.zamkni(true);
-      odpoved.hidden = true;
-      pole.hidden = false;
+      odpoved.classList.add('zhasnute');
+      pole.classList.remove('zhasnute');
       pole.textContent = cisla.join(' ');
       pole.classList.add('ukazane');
       setTimeout(() => {
         if (!kontajner.isConnected) return;
-        pole.textContent = '';
-        pole.hidden = true;
-        odpoved.hidden = false;
+        pole.classList.add('zhasnute'); // číslice nevidno, ale riadok má stále rovnakú výšku a nič neposkočí
+        odpoved.classList.remove('zhasnute');
         ovl.zamkni(false);
       }, casUkazania(cisla.length));
     };

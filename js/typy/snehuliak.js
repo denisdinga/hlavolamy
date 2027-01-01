@@ -11,7 +11,9 @@ import { priTuknuti } from '../klavesnica.js';
 const C = '#2B1F33';
 const o = (w = 2) => `stroke="${C}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const HNEDA = '#8B5E3C';
-const sal = (f) => `<path d="M69 57l9 20-10 3-6-20z" fill="${f}" ${o()}/><path d="M43 51q17 8 34 0l1 8q-18 9-36 0z" fill="${f}" ${o()}/>`;
+// šál: obtočený okolo krku, uzol a dva konce so strapcami (vpravo, nech nezakryje gombíky)
+const koniecSalu = (x, y, uhol, v, f) => `<g transform="translate(${x} ${y}) rotate(${uhol})"><path d="M-3.9 ${v}v4.6M-1.3 ${v}v5.4M1.3 ${v}v5.4M3.9 ${v}v4.6" stroke="${f}" stroke-width="1.9" stroke-linecap="round"/><path d="M-4.2 0h8.4l1 ${v}h-10.4z" fill="${f}" ${o(1.8)}/><path d="M-4.7 ${v - 5}h9.4" stroke="#fff" stroke-width="2.2"/></g>`;
+const sal = (f) => `${koniecSalu(73, 57, -28, 18, f)}${koniecSalu(70, 58, -4, 20, f)}<path d="M43 50q17 8.5 34 0 2.6 4 1.6 8.6-18.6 9.6-37.2 0-1-4.6 1.6-8.6z" fill="${f}" ${o()}/><path d="M47 57.6q9 3.2 17 2.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><rect x="65" y="52.5" width="11" height="9.5" rx="3.6" fill="${f}" ${o(1.8)}/>`;
 const gombiky = (y) => y.map((v) => `<circle cx="60" cy="${v}" r="3.6" fill="${C}"/>`).join('');
 // palčiak: prsty hore, manžeta dole; `uhol` ho natočí v smere ruky, `z` = −1 je zrkadlový (palec na druhej strane)
 const palciak = (x, y, f, z, uhol = 0) => `<g transform="translate(${x} ${y}) rotate(${uhol}) scale(${z} 1)"><path d="M-7 8V-3q0-9 7-9t7 9l5-4q4 1 2 6l-7 8v1z" fill="${f}" ${o()}/><rect x="-8" y="7" width="16" height="6" rx="2" fill="#fff" ${o(1.6)}/></g>`;
@@ -26,13 +28,13 @@ const na = ([x, y], h) => `<g transform="translate(${x} ${y})">${h}</g>`;
 export const VECI_SN = [
   { miesto: 'hlava', rez: '34 2 52 32', kresba: () => `<rect x="47" y="5" width="26" height="22" rx="2" fill="#3A3346" ${o()}/><path d="M47 20h26" stroke="#D9534F" stroke-width="5"/><rect x="38" y="25" width="44" height="6" rx="3" fill="#3A3346" ${o()}/>` },
   { miesto: 'hlava', rez: '34 2 52 32', kresba: () => `<path d="M44 29V13q0-5 6-5h20q6 0 6 5v16z" fill="#D9534F" ${o()}/><path d="M44 17h-6v7h6M76 17h6v7h-6" fill="none" ${o(3)}/><rect x="41" y="26" width="38" height="5" rx="2.5" fill="#D9534F" ${o()}/>` },
-  { miesto: 'krk', rez: '38 46 44 36', kresba: () => sal('#D9534F') },
-  { miesto: 'krk', rez: '38 46 44 36', kresba: () => sal('#3B6E9E') },
-  { miesto: 'krk', rez: '38 46 44 36', kresba: () => sal('#3E9D63') },
+  { miesto: 'krk', rez: '38 46 52 38', kresba: () => sal('#D9534F') },
+  { miesto: 'krk', rez: '38 46 52 38', kresba: () => sal('#3B6E9E') },
+  { miesto: 'krk', rez: '38 46 52 38', kresba: () => sal('#3E9D63') },
   { miesto: 'nos', rez: '54 30 32 22', kresba: () => `<path d="M59 38l22 5-22 4q-3-4 0-9z" fill="#E8894A" ${o(1.8)}/>` },
   { miesto: 'telo', rez: '44 60 32 32', kresba: () => gombiky([70, 82]) },
   { miesto: 'telo', rez: '44 60 32 38', kresba: () => gombiky([68, 79, 90]) },
-  { miesto: 'boky', rez: '84 6 36 52', kresba: () => `<path d="M102 142V34" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/><path d="M96 36h12l5-26q-11 6-22 0z" fill="#E9B45C" ${o()}/><path d="M98 32l-2-18M102 32V15M106 32l2-18" stroke="#B97A42" stroke-width="1.6"/>` },
+  { miesto: 'boky', rez: '84 6 36 52', kresba: () => `<path d="M102 142V34" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/><path d="M97 37L96 30 90 10l4 2 2-4 4 4 2-5 2 5 4-4 2 4 4-2-6 20-1 7z" fill="#E9B45C" ${o(1.8)}/><path d="M98.5 28l-3.5-14M102 28V13M105.5 28l3.5-14M100.3 28l-1.3-10M103.700 28l1.3-10" stroke="#B97A42" stroke-width="1.3" stroke-linecap="round"/><path d="M95.8 31.5h12.4" stroke="#C0392B" stroke-width="3.6"/>` },
   // Neponúkajú sa, ostávajú iba kvôli starým výsledkom: rukavice (30. 12. 2026, kresba nebola podarená), srdce a hviezda na najväčšej guli (1. 1. 2027, „strašne divné“).
   { miesto: 'ruky', rez: '0 0 60 32', ikona: '#D9534F', vyradene: true, kresba: ({ ruky }) => rukavice(ruky, '#D9534F') },
   { miesto: 'ruky', rez: '0 0 60 32', ikona: '#3E9D63', vyradene: true, kresba: ({ ruky }) => rukavice(ruky, '#3E9D63') },
@@ -198,7 +200,6 @@ export default {
     const k = karta(kontajner, {
       popis: uloha.zadanie, trieda: `t-sn${druh === 'vzor' ? ' so-vzorom' : ''}`,
       html: `<div class="sn-plocha">${druh === 'vzor' ? `<div class="sn-vzor">${postavaSvg(ciel, leto, 'sn-maly')}</div>` : ''}<div class="sn-obr"></div></div>
-        <div class="sn-odpocet"></div>
         <div class="sn-ponuka">${ponuka.map((i) => `<button type="button" class="sn-b" data-i="${i}" aria-pressed="false">${ikona(i)}<span>${MENA[i][j][0]}</span></button>`).join('')}</div>`,
       hotovo: t.hotovo,
     });
@@ -217,7 +218,7 @@ export default {
     const skry = () => {
       zamknute = false;
       k.zadanie(t.potom, uloha.zadanie);
-      ponukaEl.hidden = false;
+      ponukaEl.classList.remove('caka');
       k.tlacidlo.parentElement.classList.remove('zhasnute');
       if (k.vazba.classList.contains('napoveda')) k.sprava('', '');
       kresli();
@@ -225,10 +226,10 @@ export default {
     const ukaz = () => { // vzor spamäti: vidno ho iba pár sekúnd (3 veci 8 s, 5 vecí 12 s)
       zamknute = true;
       k.zadanie(uloha.zadanie, t.potom);
-      ponukaEl.hidden = true;
+      ponukaEl.classList.add('caka'); // zatiaľ prázdne políčka: miesto je od začiatku, po uplynutí času nič neposkočí
       k.tlacidlo.parentElement.classList.add('zhasnute');
       obr.innerHTML = postavaSvg(ciel, leto);
-      odpocet(k.$('.sn-odpocet'), 2 * ciel.length + 2, skry);
+      odpocet(k.vazba.closest('.list'), 2 * ciel.length + 2, skry);
     };
     if (druh === 'pamat') ukaz(); else kresli();
 

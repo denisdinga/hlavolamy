@@ -119,11 +119,12 @@ const T = {
 
 /* ---------- Kresby ---------- */
 const HLAVY = [
-  () => '<circle cx="30" cy="26" r="17" fill="#C0392B"/><path d="M30 14c8 2 12 7 11 13-2 7-10 9-15 6-4-3-4-9 0-11 3-2 8 0 7 3" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/>',
+  () => `<g stroke="#8E2318" stroke-width="1.1" stroke-linecap="round">${[0, 72, 144, 216, 288].map((u) => `<path d="M30 27C18 24 17 9 30 9.4 43 9 42 24 30 27z" fill="#B23226" transform="rotate(${u} 30 26)"/>`).join('')}${[36, 108, 180, 252, 324].map((u) => `<path d="M30 27C21 25 21 14.6 30 15 39 14.6 39 25 30 27z" fill="#CB4034" transform="rotate(${u} 30 26)"/>`).join('')}<circle cx="30" cy="26" r="6" fill="#DB5A4C"/><path d="M26.2 27.6c-.6-4.4 6-5.6 7.2-1.8.8 3-3.4 4.6-4.6 2.2-.6-1.4.8-2.4 1.8-1.8" fill="none"/></g>`,
   () => `${Array.from({ length: 14 }, (_, i) => `<ellipse cx="30" cy="10" rx="4.5" ry="10" fill="#F2C14E" transform="rotate(${(i * 360) / 14} 30 26)"/>`).join('')}<circle cx="30" cy="26" r="9" fill="#6B4226"/>`,
   () => `${Array.from({ length: 10 }, (_, i) => `<ellipse cx="30" cy="12" rx="4" ry="9" fill="#fff" stroke="#8A8494" stroke-width="1" transform="rotate(${i * 36} 30 26)"/>`).join('')}<circle cx="30" cy="26" r="6.5" fill="#F2C14E"/>`,
   () => '<path d="M15 14c4 6 8 8 10 2 2-6 8-6 10 0 2 6 6 4 10-2 3 16-1 27-15 27s-18-11-15-27z" fill="#E8894A"/>',
-  () => `${[0, 72, 144, 216, 288].map((u) => `<circle cx="30" cy="15" r="9" fill="#7D4BA8" transform="rotate(${u} 30 26)"/>`).join('')}<circle cx="30" cy="26" r="4.5" fill="#F2C14E"/>`,
+  () => `<g fill="#65399A"><ellipse cx="22.5" cy="16" rx="8.6" ry="10" transform="rotate(-22 22.5 16)"/><ellipse cx="37.5" cy="16" rx="8.6" ry="10" transform="rotate(22 37.5 16)"/></g><g fill="#8A55B8"><ellipse cx="19" cy="29" rx="9.6" ry="7.6" transform="rotate(-14 19 29)"/><ellipse cx="41" cy="29" rx="9.6" ry="7.6" transform="rotate(14 41 29)"/><ellipse cx="30" cy="36" rx="9.4" ry="8.6"/></g>
+    <path d="M24 28.4l-7 1M24.6 30.4l-5 3M36 28.4l7 1M35.4 30.4l5 3M30 32v8M27.6 32l-2 6M32.4 32l2 6" stroke="#42235F" stroke-width="1.3" stroke-linecap="round"/><path d="M30 23.4c3.4 0 5.4 2.2 4.6 5-1 3-8.2 3-9.2 0-.8-2.8 1.2-5 4.6-5z" fill="#F7C948"/>`,
   () => `${[0, 72, 144, 216, 288].map((u) => `<circle cx="30" cy="19" r="6.5" fill="#63A9E8" transform="rotate(${u} 30 26)"/>`).join('')}<circle cx="30" cy="26" r="3.6" fill="#F7D154" stroke="#fff" stroke-width="1.2"/>`,
 ];
 const stonka = '<path d="M30 30v58" stroke="#3E7D46" stroke-width="4" fill="none"/><path d="M30 62c-12-2-16-10-16-16 12 0 16 8 16 16z" fill="#4E9E62"/>';

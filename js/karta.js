@@ -36,12 +36,7 @@ export function karta(kontajner, { popis, trieda = '', html = '', hotovo = '', v
     $$: (s) => [...el.querySelectorAll(s)],
     zhasni,
     skryHotovo() { zhasni(tlacidlo?.parentElement); },
-    /** Zadanie sa počas úlohy zmení (najprv „zapamätaj si“, potom otázka): miesto má od začiatku na najdlhšie znenie. */
-    zadanie(text, ...znenia) {
-      const p = el.querySelector('.popis');
-      p.classList.add('znenia');
-      p.innerHTML = [text, ...znenia].map((z, i) => `<span${i ? ' class="merak" aria-hidden="true"' : ''}>${z}</span>`).join('');
-    },
+    zadanie: (text, ...dalsie) => znenia(el.querySelector('.popis'), text, ...dalsie),
     /** Vetu ukáže na mieste veci, ktorú už netreba (vzor, vec do ruky). Miesto ostane rovnako veľké, nič neposkočí. */
     vetaNamiesto(miesto) {
       Object.assign(miesto.style, { boxSizing: 'border-box', width: `${miesto.offsetWidth}px`, minHeight: `${miesto.offsetHeight}px` });
@@ -52,6 +47,18 @@ export function karta(kontajner, { popis, trieda = '', html = '', hotovo = '', v
     dobre: (veta) => sprava('spravne', `<strong>${veta}</strong>`),
     riesenie: (h) => sprava('ukazana', h),
   };
+}
+
+/** Zadanie sa počas úlohy zmení (najprv „zapamätaj si“, potom otázka): miesto má od začiatku na najdlhšie znenie, takže nič neposkočí. */
+export function znenia(popis, text, ...dalsie) {
+  const vsetky = [text, ...dalsie];
+  let s = [...popis.children];
+  if (s.length !== vsetky.length || !vsetky.every((z) => s.some((x) => x.dataset.z === z))) {
+    s = vsetky.map((z) => { const x = document.createElement('span'); x.dataset.z = z; x.innerHTML = z; return x; });
+    popis.classList.add('znenia');
+    popis.replaceChildren(...s);
+  } // inak sa iba prepne, ktoré vidno: veľkosť písma prispôsobená displeju ostane
+  for (const x of s) { const nie = x.dataset.z !== text; x.classList.toggle('merak', nie); x.toggleAttribute('aria-hidden', nie); if (nie) x.setAttribute('aria-hidden', 'true'); }
 }
 
 /**

@@ -1,14 +1,18 @@
 // Typ úlohy: Cesta po mape. Mriežka s miestami; treba prejsť cestu (šípky alebo pokyny) a povedať, kam vedie.
 //
-// Úrovne (mapa, kroky): 1 3×3,2  2 3×3,3  3 4×3,3  4 4×4,4  5 4×4,5  6 5×4,6
-//   7 5×4 tri pokyny slovami  8 5×4 odzadu (kde sa cesta začala), 6  9 5×4 „zaboč doľava/doprava“ (3 pokyny)  10 5×5 (4 pokyny)
+// Úrovne (mapa, kroky): 1 3×3,2  2 3×3,3  3 4×3,3  4 4×4,4  5 4×4,5  6 5×4,6  8 5×4 odzadu (kde sa cesta začala), 6. Všade šípky.
+//   Na troch úrovniach sa striedajú slová a šípky, aby šípky neprestali nikomu chodiť (pripomienka 1. 1. 2027):
+//   7 5×4 tri pokyny slovami | 8 šípok  9 5×4 „zaboč doľava/doprava“ (3 pokyny) | odzadu 8 šípok  10 5×5 (4 pokyny) | odzadu 10 šípok
 import { zobrazMriezku, jazyk } from '../memo-ui.js';
 import { emoji, nazov } from '../obrazky.js';
 import { cele } from '../karta.js';
+import { poRade } from '../kolobeh.js';
 
 const DOM = 54;
 const MIESTA = [55, 56, 57, 69, 70, 71, 72, 73];
-const UROVNE = [[3, 3, 2, 4], [3, 3, 3, 4], [4, 3, 3, 4], [4, 4, 4, 5], [4, 4, 5, 5], [5, 4, 6, 5], [5, 4, 0, 6], [5, 4, 6, 6], [5, 4, 0, 6], [5, 5, 0, 6]];
+// [šírka, výška, miest, druh, krokov alebo pokynov]
+export const UROVNE = [[[3, 3, 4, 'sipky', 2]], [[3, 3, 4, 'sipky', 3]], [[4, 3, 4, 'sipky', 3]], [[4, 4, 5, 'sipky', 4]], [[4, 4, 5, 'sipky', 5]], [[5, 4, 5, 'sipky', 6]],
+  [[5, 4, 6, 'slova', 3], [5, 4, 6, 'sipky', 8]], [[5, 4, 6, 'spat', 6]], [[5, 4, 6, 'relativ', 3], [5, 4, 6, 'spat', 8]], [[5, 5, 6, 'relativ', 4], [5, 5, 6, 'spat', 10]]];
 // Smery: 0 hore, 1 doprava, 2 dole, 3 doľava
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 const T = {
@@ -61,8 +65,9 @@ export default {
   vytvor(rng, uroven, kontext) {
     const u = Math.min(10, Math.max(1, uroven));
     const j = jazyk(kontext);
-    const [w, h, krokov, pocetMiest] = UROVNE[u - 1];
-    const slovne = u === 7, spat = u === 8, relativ = u >= 9;
+    const ponuka = UROVNE[u - 1];
+    const [w, h, pocetMiest, druh, krokov] = ponuka.length > 1 ? poRade(rng, ponuka, kontext) : ponuka[0];
+    const slovne = druh === 'slova', spat = druh === 'spat', relativ = druh === 'relativ';
     let start, kroky, cesta, prikazy;
     for (;;) {
       start = rng.cislo(0, w * h - 1);
@@ -70,12 +75,12 @@ export default {
       if (slovne) {
         let d = rng.cislo(0, 3);
         kroky = [];
-        for (let k = 0; k < 3; k++) { kroky.push({ d, n: rng.cislo(1, 3) }); d = (d + rng.vyber([1, 3])) % 4; }
+        for (let k = 0; k < krokov; k++) { kroky.push({ d, n: rng.cislo(1, 3) }); d = (d + rng.vyber([1, 3])) % 4; }
         if (kroky.reduce((s, k) => s + k.n, 0) < 5) continue; // kratšia cesta by bola ľahšia ako šesť šípok
       } else if (relativ) {
         let d = 0;
         kroky = [];
-        for (let k = 0; k < (u === 9 ? 3 : 4); k++) {
+        for (let k = 0; k < krokov; k++) {
           const o = k === 0 ? 0 : rng.vyber([-1, 1]);
           d = (d + o + 4) % 4;
           const n = rng.cislo(1, 2);
@@ -133,7 +138,8 @@ export default {
       const trieda = !spat && p === start ? 'mp-start' : spat && p === koniec ? 'mp-koniec' : '';
       return `<span class="mp-p ${trieda}">${mapa.has(p) ? `<span class="t-emoji">${emoji(mapa.get(p))}</span>` : ''}</span>`;
     }).join('');
-    const sipkyHtml = sipky.length ? `<div class="mp-sipky">${sipky.map(sipkaSvg).join('')}</div>` : '';
+    const pol = sipky.length > 6 ? Math.ceil(sipky.length / 2) : sipky.length; // viac šípok: dva rovnaké riadky na telefóne, na širokej obrazovke jeden
+    const sipkyHtml = sipky.length ? `<div class="mp-sipky">${[sipky.slice(0, pol), sipky.slice(pol)].filter((r) => r.length).map((r) => `<span>${r.map(sipkaSvg).join('')}</span>`).join('')}</div>` : '';
     return zobrazMriezku(kontajner, {
       popis: uloha.zadanie,
       zadanieHtml: `${sipkyHtml}<div class="mp" style="--w:${w}">${polia}</div>`,

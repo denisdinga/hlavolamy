@@ -4,8 +4,8 @@
 //
 // Úrovne (v zátvorke koľko kociek): 1 výber: súčet (2), rozdiel, koľko chýba do 10  2 výber: súčet (3), krát (2), rozdiel, do 15 a 20
 //   3 výber: súčet (4), súčet krát kocka, biele mínus červená, červená dvakrát  4 súčet (6), iba párne, počet kociek, 42 + 35, otáznik, súčet troch krát kocka
-//   5 iba nepárne, kôpka krát kôpka (4), 64 − 35, biele mínus červené, rozdiel kôpok (6), súčin troch  6 43 × 6, červené dvakrát, otáznik v násobení, súčin + súčin, párne mínus nepárne
-//   7 červené trikrát, kôpka krát kôpka (5), delenie, súčin − súčin, do 1 000  8 425 + 316, 642 − 315, kôpka krát kôpka (6)  9 43 × súčet dvoch, súčin štyroch, súčin troch + súčin dvoch
+//   5 iba nepárne, rámček krát rámček (4), 64 − 35, biele mínus červené, rozdiel rámčekov (6), súčin troch  6 43 × 6, červené dvakrát, otáznik v násobení, súčin + súčin, párne mínus nepárne
+//   7 červené trikrát, rámček krát rámček (5), delenie, súčin − súčin, do 1 000  8 425 + 316, 642 − 315, rámček krát rámček (6)  9 43 × súčet dvoch, súčin štyroch, súčin troch + súčin dvoch
 //   10 43 × súčet troch, 43 × 25, súčin troch − súčin troch. Koľko práce ktorá úroveň dá, meria memo/testy/tvorive.mjs.
 import { zobrazCiselnuUlohu, POLICKO } from '../klavesnica.js';
 import { zobrazMriezku, jazyk } from '../memo-ui.js';
@@ -18,10 +18,10 @@ export const kockaSvg = (n, cervena = false) => `<svg class="t-svg hk" viewBox="
   <rect x="3" y="3" width="60" height="60" rx="13" fill="${cervena ? '#B8322A' : '#fff'}" stroke="#2B1F33" stroke-width="3.5"/>
   ${n ? '' : '<text x="33" y="48" text-anchor="middle" font-size="42" font-weight="700" fill="#2B1F33">?</text>'}
   ${BODKY[n].map((p) => `<circle cx="${15 + (p % 3) * 18}" cy="${15 + Math.floor(p / 3) * 18}" r="6.2" fill="${cervena ? '#fff' : '#2B1F33'}"/>`).join('')}</svg>`;
-/** Kocky v rade. `kopka` = koľko ich je v ľavej kôpke (0 = bez kôpok), `cervene` = poradia červených kociek, `otaznik` = poradie kocky, ktorú treba zistiť. */
-const rad = (k, kopka = 0, cervene = [], otaznik = -1) => {
+/** Kocky v rade. `kopka` = koľko ich je v ľavom rámčeku (0 = bez rámčekov), `cervene` = poradia červených kociek, `otaznik` = poradie kocky, ktorú treba zistiť, `znak` = čo sa s rámčekmi robí (× alebo +). */
+const rad = (k, kopka = 0, cervene = [], otaznik = -1, znak = '') => {
   const svg = k.map((n, i) => kockaSvg(i === otaznik ? 0 : n, cervene.includes(i)));
-  return `<span class="hk-rad">${kopka ? `<span class="hk-kopka">${svg.slice(0, kopka).join('')}</span><span class="hk-kopka">${svg.slice(kopka).join('')}</span>` : svg.join('')}</span>`;
+  return `<span class="hk-rad">${kopka ? `<span class="hk-kopka">${svg.slice(0, kopka).join('')}</span>${znak ? `<b class="hk-znak">${znak}</b>` : ''}<span class="hk-kopka">${svg.slice(kopka).join('')}</span>` : svg.join('')}</span>`;
 };
 
 const T = {
@@ -32,7 +32,7 @@ const T = {
     trikrat: ['Bodky na červenej kocke rátaj trikrát. Koľko je to spolu?', 'Bodky na červených kockách rátaj trikrát. Koľko je to spolu?'],
     sucin: { 2: 'Vynásob bodky na oboch kockách.', 3: 'Vynásob bodky na všetkých troch kockách.', 4: 'Vynásob bodky na všetkých štyroch kockách.' },
     skryta: 'Spolu je tu {n} bodiek. Koľko ich má kocka s otáznikom?', skrytaKrat: 'Súčet bodiek vľavo krát kocka s otáznikom je {n}. Koľko bodiek má kocka s otáznikom?',
-    krat: 'Sčítaj bodky vľavo a výsledok vynásob počtom bodiek vpravo.', kratKopka: 'Sčítaj bodky v každej kôpke zvlášť a výsledky vynásob.',
+    krat: 'Sčítaj bodky vľavo a výsledok vynásob počtom bodiek vpravo.', kratKopka: 'Sčítaj bodky v každom rámčeku zvlášť a výsledky vynásob.',
     parne: 'Sčítaj bodky iba na kockách s párnym počtom bodiek.', neparne: 'Sčítaj bodky iba na kockách s nepárnym počtom bodiek.', pocet: 'Koľko kociek má párny počet bodiek?',
     parneMinus: 'Sčítaj bodky na kockách s párnym počtom a odčítaj bodky na kockách s nepárnym.', delenie: 'Sčítaj všetky bodky a výsledok vydeľ číslom {n}.',
     sucinyPlus: 'Vynásob bodky vľavo, vynásob bodky vpravo a výsledky sčítaj.', sucinyMinus: 'Vynásob bodky vľavo aj vpravo. O\u00a0koľko je výsledok vľavo väčší?',
@@ -41,11 +41,11 @@ const T = {
     cisloKratCislo: 'Bodky čítaj ako číslice, napríklad {p}. Vynásob obe čísla.',
     priklad: { 2: '4 a 2 je 42', 3: '4, 2 a 5 je 425' },
     nap: {
-      dve: 'Spočítaj bodky na jednej kocke a pridaj bodky z\u00a0druhej.', sucet: 'Sčítaj bodky po dvoch kockách a výsledky potom spoj.', chyba: 'Najprv spočítaj všetky bodky, potom dopočítaj do {n}.', kopky: 'Najprv spočítaj bodky v každej kôpke zvlášť.',
+      dve: 'Spočítaj bodky na jednej kocke a pridaj bodky z\u00a0druhej.', sucet: 'Sčítaj bodky po dvoch kockách a výsledky potom spoj.', chyba: 'Najprv spočítaj všetky bodky, potom dopočítaj do {n}.', kopky: 'Najprv spočítaj bodky v každom rámčeku zvlášť.',
       farby: 'Najprv spočítaj bodky na bielych, potom na červených.', dvakrat: 'Najprv sčítaj všetky bodky, potom pridaj bodky na červených ešte raz.', trikrat: 'Najprv sčítaj všetky bodky, potom pridaj bodky na červených ešte dvakrát.',
       sucin: 'Najprv vynásob prvé dve kocky, výsledok potom ďalšou.', sucin2: 'Spočítaj bodky na každej kocke a obe čísla vynásob.', skryta: 'Sčítaj bodky, ktoré vidíš. Koľko ešte chýba do {n}?', skrytaKrat: 'Najprv sčítaj bodky vľavo. Koľkokrát sa to zmestí do {n}?',
       parne: 'Párny počet je 2, 4 alebo 6. Sčítaj všetky bodky na týchto kockách.', neparne: 'Nepárny počet je 1, 3 alebo 5. Sčítaj všetky bodky na týchto kockách.', pocet: 'Teraz počítaj kocky, nie bodky. Párny počet je 2, 4 alebo 6.',
-      parneMinus: 'Párny počet je 2, 4 alebo 6, nepárny 1, 3 alebo 5. Spočítaj ich zvlášť.', delenie: 'Najprv sčítaj všetky bodky, potom výsledok vydeľ.', suciny: 'Najprv vynásob bodky v každej kôpke zvlášť.',
+      parneMinus: 'Párny počet je 2, 4 alebo 6, nepárny 1, 3 alebo 5. Spočítaj ich zvlášť.', delenie: 'Najprv sčítaj všetky bodky, potom výsledok vydeľ.', suciny: 'Najprv vynásob bodky v každom rámčeku zvlášť.',
       cisla: 'Vľavo je číslo {a}, vpravo {b}.', cislo: 'Na kockách je číslo {a}.', cisloKrat: 'Vľavo je číslo {a}. Vynásob ho číslom {b}.',
     },
     vysPocet: (p) => `Párne: ${p.join(', ')}. Počet kociek: ${p.length}.`,
@@ -57,7 +57,7 @@ const T = {
     trikrat: ['Tečky na červené kostce počítej třikrát. Kolik je to dohromady?', 'Tečky na červených kostkách počítej třikrát. Kolik je to dohromady?'],
     sucin: { 2: 'Vynásob tečky na obou kostkách.', 3: 'Vynásob tečky na všech třech kostkách.', 4: 'Vynásob tečky na všech čtyřech kostkách.' },
     skryta: 'Dohromady je tu {n} teček. Kolik jich má kostka s otazníkem?', skrytaKrat: 'Součet teček vlevo krát kostka s otazníkem je {n}. Kolik teček má kostka s otazníkem?',
-    krat: 'Sečti tečky vlevo a výsledek vynásob počtem teček vpravo.', kratKopka: 'Sečti tečky v každé hromádce zvlášť a výsledky vynásob.',
+    krat: 'Sečti tečky vlevo a výsledek vynásob počtem teček vpravo.', kratKopka: 'Sečti tečky v každém rámečku zvlášť a výsledky vynásob.',
     parne: 'Sečti tečky jen na kostkách se sudým počtem teček.', neparne: 'Sečti tečky jen na kostkách s lichým počtem teček.', pocet: 'Kolik kostek má sudý počet teček?',
     parneMinus: 'Sečti tečky na kostkách se sudým počtem a odečti tečky na kostkách s lichým.', delenie: 'Sečti všechny tečky a výsledek vyděl číslem {n}.',
     sucinyPlus: 'Vynásob tečky vlevo, vynásob tečky vpravo a výsledky sečti.', sucinyMinus: 'Vynásob tečky vlevo i\u00a0vpravo. O\u00a0kolik je výsledek vlevo větší?',
@@ -66,11 +66,11 @@ const T = {
     cisloKratCislo: 'Tečky čti jako číslice, například {p}. Vynásob obě čísla.',
     priklad: { 2: '4 a 2 je 42', 3: '4, 2 a 5 je 425' },
     nap: {
-      dve: 'Spočítej tečky na jedné kostce a přidej tečky z\u00a0druhé.', sucet: 'Sčítej tečky po dvou kostkách a výsledky pak spoj.', chyba: 'Nejdřív spočítej všechny tečky, potom dopočítej do {n}.', kopky: 'Nejdřív spočítej tečky v každé hromádce zvlášť.',
+      dve: 'Spočítej tečky na jedné kostce a přidej tečky z\u00a0druhé.', sucet: 'Sčítej tečky po dvou kostkách a výsledky pak spoj.', chyba: 'Nejdřív spočítej všechny tečky, potom dopočítej do {n}.', kopky: 'Nejdřív spočítej tečky v každém rámečku zvlášť.',
       farby: 'Nejdřív spočítej tečky na bílých, potom na červených.', dvakrat: 'Nejdřív sečti všechny tečky, potom přidej tečky na červených ještě jednou.', trikrat: 'Nejdřív sečti všechny tečky, potom přidej tečky na červených ještě dvakrát.',
       sucin: 'Nejdřív vynásob první dvě kostky, výsledek potom další.', sucin2: 'Spočítej tečky na každé kostce a obě čísla vynásob.', skryta: 'Sečti tečky, které vidíš. Kolik ještě chybí do {n}?', skrytaKrat: 'Nejdřív sečti tečky vlevo. Kolikrát se to vejde do {n}?',
       parne: 'Sudý počet je 2, 4 nebo 6. Sečti všechny tečky na těchto kostkách.', neparne: 'Lichý počet je 1, 3 nebo 5. Sečti všechny tečky na těchto kostkách.', pocet: 'Teď počítej kostky, ne tečky. Sudý počet je 2, 4 nebo 6.',
-      parneMinus: 'Sudý počet je 2, 4 nebo 6, lichý 1, 3 nebo 5. Spočítej je zvlášť.', delenie: 'Nejdřív sečti všechny tečky, potom výsledek vyděl.', suciny: 'Nejdřív vynásob tečky v každé hromádce zvlášť.',
+      parneMinus: 'Sudý počet je 2, 4 nebo 6, lichý 1, 3 nebo 5. Spočítej je zvlášť.', delenie: 'Nejdřív sečti všechny tečky, potom výsledek vyděl.', suciny: 'Nejdřív vynásob tečky v každém rámečku zvlášť.',
       cisla: 'Vlevo je číslo {a}, vpravo {b}.', cislo: 'Na kostkách je číslo {a}.', cisloKrat: 'Vlevo je číslo {a}. Vynásob ho číslem {b}.',
     },
     vysPocet: (p) => `Sudé: ${p.join(', ')}. Počet kostek: ${p.length}.`,
@@ -82,7 +82,7 @@ const T = {
     trikrat: ['Count the dots on the red die three times. How many is that altogether?', 'Count the dots on the red dice three times. How many is that altogether?'],
     sucin: { 2: 'Multiply the dots on both dice.', 3: 'Multiply the dots on all three dice.', 4: 'Multiply the dots on all four dice.' },
     skryta: 'There are {n} dots altogether. How many are on the die with the question mark?', skrytaKrat: 'The dots on the left added up, times the die with the question mark, make {n}. How many dots are on that die?',
-    krat: 'Add up the dots on the left and multiply by the number of dots on the right.', kratKopka: 'Add up the dots in each group on its own, then multiply the results.',
+    krat: 'Add up the dots on the left and multiply by the number of dots on the right.', kratKopka: 'Add up the dots in each box on its own, then multiply the results.',
     parne: 'Add up the dots, but only on dice with an even number of dots.', neparne: 'Add up the dots, but only on dice with an odd number of dots.', pocet: 'How many dice have an even number of dots?',
     parneMinus: 'Add up the dots on dice with an even number, then take away the dots on dice with an odd number.', delenie: 'Add up all the dots and divide the result by {n}.',
     sucinyPlus: 'Multiply the dots on the left, multiply the dots on the right, then add the two results.', sucinyMinus: 'Multiply the dots on each side. How much bigger is the result on the left?',
@@ -91,11 +91,11 @@ const T = {
     cisloKratCislo: 'Read the dots as digits: {p}. Multiply the two numbers.',
     priklad: { 2: '4 and 2 make 42', 3: '4, 2 and 5 make 425' },
     nap: {
-      dve: 'Count the dots on one die and add the dots on the other.', sucet: 'Add the dots two dice at a time, then join the results.', chyba: 'Count all the dots first, then count on to {n}.', kopky: 'Count the dots in each group on its own first.',
+      dve: 'Count the dots on one die and add the dots on the other.', sucet: 'Add the dots two dice at a time, then join the results.', chyba: 'Count all the dots first, then count on to {n}.', kopky: 'Count the dots in each box on its own first.',
       farby: 'Count the dots on the white dice first, then on the red ones.', dvakrat: 'Add up all the dots first, then add the red ones once more.', trikrat: 'Add up all the dots first, then add the red ones two more times.',
       sucin: 'Multiply the first two dice, then multiply the result by the next one.', sucin2: 'Count the dots on each die and multiply the two numbers.', skryta: 'Add up the dots you can see. How many are still missing to make {n}?', skrytaKrat: 'Add up the dots on the left first. How many times does that fit into {n}?',
       parne: 'Even means 2, 4 or 6. Add up all the dots on those dice.', neparne: 'Odd means 1, 3 or 5. Add up all the dots on those dice.', pocet: 'This time count the dice, not the dots. Even means 2, 4 or 6.',
-      parneMinus: 'Even means 2, 4 or 6, odd means 1, 3 or 5. Add up each kind on its own.', delenie: 'Add up all the dots first, then divide the result.', suciny: 'Multiply the dots in each group on its own first.',
+      parneMinus: 'Even means 2, 4 or 6, odd means 1, 3 or 5. Add up each kind on its own.', delenie: 'Add up all the dots first, then divide the result.', suciny: 'Multiply the dots in each box on its own first.',
       cisla: 'The number on the left is {a}, on the right {b}.', cislo: 'The dice show the number {a}.', cisloKrat: 'The number on the left is {a}. Multiply it by {b}.',
     },
     vysPocet: (p) => `Even: ${p.join(', ')}. Number of dice: ${p.length}.`,
@@ -117,6 +117,7 @@ export const UROVNE = [
 ];
 const KOPKY = ['viac', 'krat', 'kratKopka', 'skrytaKrat', 'sucinyPlus', 'sucinyMinus', 'cisloPlus', 'cisloMinus', 'cisloKrat', 'cisloKratCislo'];
 const CERVENE = ['bieleCervene', 'dvakrat', 'trikrat'];
+const ZNAK = { krat: '×', kratKopka: '×', skrytaKrat: '×', cisloKrat: '×', cisloKratCislo: '×', sucinyPlus: '+', cisloPlus: '+' }; // medzi rámčekmi; iba čo hovorí aj zadanie, „o koľko viac“ si má človek premeniť na odčítanie sám
 const PRIKLADY = [42, 425]; // čísla z príkladu v zadaní nesmú prísť ani v úlohe
 
 const sucet = (k) => k.reduce((a, b) => a + b, 0), sucin = (k) => k.reduce((a, b) => a * b, 1), cislo = (k) => Number(k.join(''));
@@ -193,8 +194,8 @@ export default {
   },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const { k, kopka, cervene, otaznik, moznosti } = uloha.data;
-    const kocky = rad(k, kopka, cervene, otaznik);
+    const { k, kopka, cervene, otaznik, moznosti, druh } = uloha.data;
+    const kocky = rad(k, kopka, cervene, otaznik, ZNAK[druh]);
     if (moznosti) {
       return zobrazMriezku(kontajner, { popis: uloha.zadanie, zadanieHtml: kocky, bunky: moznosti.map(String), stlpce: 3, spravna: uloha.odpoved }, priOdpovedi);
     }

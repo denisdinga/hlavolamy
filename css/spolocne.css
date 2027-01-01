@@ -4,6 +4,13 @@
 @supports (height: 1svh) { :root { --sv: 1svh; } }
 @keyframes nie { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
+/* ---------- Zapamätanie (1. 1. 2027: „keď uplynie čas, obraz odskočí“): čo príde potom, má miesto od začiatku a iba sa zjaví ---------- */
+.zadanie:has(> .pamat-cisla) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; }
+.zadanie > .pamat-cisla, .zadanie > .pamat-cisla ~ .odpoved { grid-area: 1 / 1; }
+.sn-ponuka.caka { pointer-events: none; }
+.sn-ponuka.caka > * { border-style: dashed; background: none; box-shadow: none; }
+.sn-ponuka.caka > * > * { visibility: hidden; }
+
 /* ---------- Triedenie: košík je veľké tlačidlo s menom hore, prázdny má v sebe „Ťukni sem“ ---------- */
 .tr-teraz { display: flex; flex-direction: column; align-items: center; align-self: stretch; gap: 2px; margin-bottom: 14px; }
 .tr-obr { font-size: clamp(64px, calc(13 * var(--sv)), 116px); line-height: 1.1; }
@@ -657,4 +664,16 @@ svg.dm-k { display: block; width: 100%; max-width: 136px; height: auto; }
   .m-tiene.tn-kr .m-bunka { padding: 4px 8px 2px; }
   .m-mriezka.tn-8 { --tn: clamp(56px, calc((100 * var(--sv) - 248px) / 2), 150px); grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)); max-width: calc(5.8 * (var(--tn) + 26px) + 32px); }
   .tn-8 > .m-stred { --tn: calc(100 * var(--sv) - 205px); grid-column: 1; grid-row: 1 / 3; }
+}
+
+/* Cesta po mape na telefóne naležato: šípky sú vpravo nad odpoveďami, mapa má vľavo celú výšku (desať šípok sa nad ňu nezmestilo, 1. 1. 2027) */
+@media (min-width: 601px) and (max-height: 500px) {
+  .m-uloha > .m-list:has(.mp) > .m-zadanie { display: contents; }
+  .m-uloha > .m-list:has(.mp) > .m-zadanie > .mp { grid-column: 1; grid-row: 2 / -1; align-self: start; width: 100%; margin-top: 0; }
+  .m-uloha > .m-list:has(.mp) > .m-zadanie > .mp-sipky { grid-column: 2; align-self: start; justify-self: center; flex-wrap: nowrap; gap: 4px; margin: 0 0 8px; } .m-uloha .mp-sipky span { gap: 4px; }
+  .m-uloha > .m-list:has(.mp-sipky) > .m-mriezka { grid-row: 3; }
+}
+@media (min-width: 601px) and (max-width: 760px) and (max-height: 500px) { /* najmenší telefón: veta a „Ďalej“ sa zmestia pod možnosti */
+  .m-uloha svg.mp-sipka { width: 29px; }
+  .m-uloha .m-mapa .m-bunka { gap: 0; min-height: 66px; padding: 2px 4px; font-size: 25px; line-height: 1.15; } .m-uloha .m-mapa .mp-meno { font-size: 18px; letter-spacing: -.02em; line-height: 1.05; }
 }
