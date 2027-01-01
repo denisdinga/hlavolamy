@@ -6,7 +6,6 @@
 //   9 piati v rade, dve vety „nesedí“  10 šiesti okolo stola, 5 až 6 viet, z nich dve „nesedí“
 import { jazyk } from '../memo-ui.js';
 import { karta, celePole, esc } from '../karta.js';
-import { priTuknuti } from '../klavesnica.js';
 
 // [kto, vedľa koho, oproti komu, medzi kým]. Angličtina neskloňuje. Mená sú krátke, zmestia sa aj na päť stoličiek vedľa seba na telefóne.
 const RODINA = {
@@ -123,11 +122,11 @@ function vyberViet(rng, kde, sedia, L) {
 const dvakrat = (a, b) => a[0] === 6 && b[0] === 7 && [a[2], a[3]].every((o) => b.slice(1).includes(o));
 
 const T = {
-  sk: { popis: 'Posaď ich na stoličky tak, aby platila každá veta.', kto: 'Kam si sadne {x}?', sem: 'Ťukni sem', strany: ['vľavo', 'vpravo'], vsetci: 'Všetci sedia. Ťukni na Hotovo.', hotovo: 'Hotovo', nap: 'Zvýraznená veta ešte neplatí.', vys: 'Takto platí každá veta.',
+  sk: { popis: 'Potiahni mená na stoličky tak, aby platila každá veta.', kto: 'Kam si sadne {x}?', sem: 'Ťukni sem', strany: ['vľavo', 'vpravo'], vsetci: 'Všetci sedia. Ťukni na Hotovo.', hotovo: 'Hotovo', nap: 'Zvýraznená veta ešte neplatí.', vys: 'Takto platí každá veta.',
     volna: 'stolička {k}, voľná', sedi: 'stolička {k}: {x}', stol: 'stôl' },
-  cs: { popis: 'Posaď je na židle tak, aby platila každá věta.', kto: 'Kam si sedne {x}?', sem: 'Ťukni sem', strany: ['vlevo', 'vpravo'], vsetci: 'Všichni sedí. Ťukni na Hotovo.', hotovo: 'Hotovo', nap: 'Zvýrazněná věta ještě neplatí.', vys: 'Takhle platí každá věta.',
+  cs: { popis: 'Přetáhni jména na židle tak, aby platila každá věta.', kto: 'Kam si sedne {x}?', sem: 'Ťukni sem', strany: ['vlevo', 'vpravo'], vsetci: 'Všichni sedí. Ťukni na Hotovo.', hotovo: 'Hotovo', nap: 'Zvýrazněná věta ještě neplatí.', vys: 'Takhle platí každá věta.',
     volna: 'židle {k}, volná', sedi: 'židle {k}: {x}', stol: 'stůl' },
-  en: { popis: 'Seat them on the chairs so that every sentence is true.', kto: 'Where does {x} sit?', sem: 'Tap here', strany: ['left', 'right'], vsetci: 'Everyone is seated. Tap Done.', hotovo: 'Done', nap: 'The highlighted sentence is not true yet.', vys: 'Now every sentence is true.',
+  en: { popis: 'Drag the names onto the chairs so that every sentence is true.', kto: 'Where does {x} sit?', sem: 'Tap here', strany: ['left', 'right'], vsetci: 'Everyone is seated. Tap Done.', hotovo: 'Done', nap: 'The highlighted sentence is not true yet.', vys: 'Now every sentence is true.',
     volna: 'chair {k}, free', sedi: 'chair {k}: {x}', stol: 'table' },
 };
 
@@ -181,7 +180,7 @@ export default {
       hotovo: t.hotovo,
     });
     const chipy = k.$$('.se-meno'), stolicky = k.$$('.se-m'), riadky = k.$$('.se-vety p');
-    let vybrany = null, zamknute = false, naposledy = { m: -1, kedy: 0 };
+    let vybrany = null, zamknute = false, naposledy = { m: -1, kedy: 0 }, tah = null;
     const caka = () => chipy.map((b) => Number(b.dataset.o)).filter((o) => !naMieste.includes(o));
     const kresli = () => {
       const zvysok = caka();
@@ -195,7 +194,7 @@ export default {
       });
       stolicky.forEach((b, p) => {
         const o = naMieste[p];
-        b.textContent = o < 0 ? t.sem : meno(o);
+        b.innerHTML = o < 0 ? t.sem : `<span>${esc(meno(o))}</span>`;
         b.classList.toggle('se-plna', o >= 0);
         b.classList.toggle('se-pevna', sedia.includes(o));
         b.disabled = zamknute || sedia.includes(o);
@@ -215,20 +214,85 @@ export default {
       k.skryHotovo();
     };
     kresli();
-    priTuknuti(k.$('.se-mena'), '.se-meno', (e) => {
-      const b = e.target.closest('.se-meno');
-      if (!b || b.disabled || zamknute) return;
-      vybrany = Number(b.dataset.o);
-      kresli();
-    });
-    priTuknuti(k.$('.se-miesta'), '.se-m', (e) => {
-      const b = e.target.closest('.se-m');
-      if (!b || b.disabled || zamknute) return;
+    // Ťuknutie: meno sa vyberie, na voľnú stoličku si vybraný sadne, z obsadenej vstane.
+    const tukni = (b) => {
+      if (b.dataset.o !== undefined) { vybrany = Number(b.dataset.o); kresli(); return; }
       const m = Number(b.dataset.m), teraz = Date.now();
       if (naposledy.m === m && teraz - naposledy.kedy < 450) return; // dvojité ťuknutie by človeka posadilo a hneď zdvihlo
       naposledy = { m, kedy: teraz };
       if (naMieste[m] >= 0) { vybrany = naMieste[m]; naMieste[m] = -1; } else if (vybrany !== null) naMieste[m] = vybrany; else return;
       kresli();
+    };
+
+    // Ťah (vnuk 1. 1. 2027): meno sa dá na stoličku aj potiahnuť, odtiaľ na inú (kto tam sedel, vymení si s ním miesto) aj späť medzi mená. Ťukanie platí
+    // ďalej a šmyknutie prsta je stále ťuknutie. Posun sa ráta v dĺžkach mena, takže nezáleží na tom, ako je úloha zmenšená.
+    const sadanie = k.$('.se-sadanie'), TLACIDLO = '.se-meno, .se-m', DALEKO = 30;
+    const vnutri = (e, r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    /** Kam by meno padlo: stolička, nad ktorou je prst, inak tá, ktorú meno najviac prekrýva. null = nikam. */
+    const kam = (e) => {
+      if (!tah.daleko) return null;
+      const d = tah.meno.getBoundingClientRect();
+      let ciel = null, najviac = 0.2 * d.width * d.height;
+      stolicky.forEach((b, m) => {
+        if (b.disabled) return;
+        const r = b.getBoundingClientRect();
+        const spolu = vnutri(e, r) ? Infinity : Math.max(0, Math.min(d.right, r.right) - Math.max(d.left, r.left)) * Math.max(0, Math.min(d.bottom, r.bottom) - Math.max(d.top, r.top));
+        if (spolu > najviac) { najviac = spolu; ciel = m; }
+      });
+      return ciel;
+    };
+    const oramuj = (ciel) => stolicky.forEach((b, m) => b.classList.toggle('se-ciel', m === ciel));
+    const pusti = () => { // meno sa vráti tam, odkiaľ sa ťahalo
+      tah.meno.classList.remove('se-tahane');
+      tah.meno.style.transform = '';
+      if (tah.m >= 0) stolicky[tah.m].classList.remove('se-odchadza');
+      oramuj(null);
+      tah = null;
+    };
+    let hned = false; // ťuknutie sa vybavilo už pri dotyku, „click“ po ňom netreba
+    sadanie.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest(TLACIDLO);
+      hned = e.button === 0 && !!b;
+      if (!hned || b.disabled || zamknute) return;
+      const m = b.dataset.m === undefined ? -1 : Number(b.dataset.m), o = m < 0 ? Number(b.dataset.o) : naMieste[m];
+      if (m < 0 || o < 0 || !e.isPrimary) tukni(b); // obsadená stolička počká, či z toho nebude ťah
+      if (o < 0 || !e.isPrimary) return;
+      if (tah) pusti();
+      tah = { o, m, b, x: e.clientX, y: e.clientY, meno: m < 0 ? b : b.firstElementChild, daleko: false };
+      sadanie.setPointerCapture(e.pointerId);
+    });
+    sadanie.addEventListener('pointermove', (e) => {
+      if (!tah || !e.isPrimary) return;
+      const x = e.clientX - tah.x, y = e.clientY - tah.y;
+      if (!tah.velkost) {
+        if (Math.hypot(x, y) < 8) return;
+        tah.meno.classList.add('se-tahane');
+        if (tah.m >= 0) tah.b.classList.add('se-odchadza');
+        const d = tah.meno.getBoundingClientRect();
+        tah.velkost = [d.width, d.height];
+      }
+      if (Math.hypot(x, y) >= DALEKO) tah.daleko = true;
+      tah.meno.style.transform = `translate(${(x / tah.velkost[0]) * 100}%, ${(y / tah.velkost[1]) * 100}%)`;
+      oramuj(kam(e));
+    });
+    sadanie.addEventListener('pointerup', (e) => {
+      if (!tah || !e.isPrimary) return;
+      const { o, m, b, daleko } = tah, ciel = kam(e), medziMena = daleko && vnutri(e, k.$('.se-kto').getBoundingClientRect());
+      pusti();
+      if (!daleko) { if (m >= 0) tukni(b); return; }
+      if (ciel !== null && ciel !== m) {
+        const kto = naMieste[ciel];
+        if (m >= 0) naMieste[m] = kto;
+        naMieste[ciel] = o;
+        if (m < 0 && kto >= 0) vybrany = kto; // koho meno vytlačilo, ten je na rade
+      } else if (ciel === null && medziMena && m >= 0) { naMieste[m] = -1; vybrany = o; }
+      kresli();
+    });
+    for (const x of ['pointercancel', 'lostpointercapture']) sadanie.addEventListener(x, () => { if (tah) pusti(); });
+    sadanie.addEventListener('touchend', (e) => { if (hned && e.cancelable) e.preventDefault(); });
+    sadanie.addEventListener('click', (e) => { // klávesnica a čítačka obrazovky, alebo ťuknutie tesne vedľa (ako priTuknuti v klavesnica.js)
+      const b = e.target.closest(TLACIDLO);
+      if (b && !b.disabled && !zamknute && (!hned || e.detail === 0)) tukni(b);
     });
     k.tlacidlo.addEventListener('click', () => {
       if (zamknute || caka().length) return;

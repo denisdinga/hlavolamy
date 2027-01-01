@@ -254,7 +254,7 @@ const zaskok = (typId, datum) => (KOLOTOC.includes(typId) && !noveDna(datum).inc
 // V jeden deň nesmie prísť úloha, ktorú človek vníma ako rovnakú: rovnaká otázka a správna odpoveď.
 // Pri odpovedi „A/B“ alebo bez odpovede rozhoduje obrázok. (Rovnaké pravidlo má spoločná sada úloh.)
 const OBRAZ = {
-  tvary: (d) => [d.druh, d.vzor, d.doska], tiene: (d) => d.o, pexeso: (d) => [...d.karty].sort(), bludisko: (d) => d.bl,
+  tvary: (d) => [d.druh, d.vzor, d.doska], tiene: (d) => d.o ?? [d.s, d.f, ...[...d.c].sort()], pexeso: (d) => [...d.karty].sort(), bludisko: (d) => d.bl,
   sumernost: (d) => { const f = [...new Set(d.v)].filter(Boolean); return [d.os, d.v.map((x) => f.indexOf(x) + 1)]; }, prislovia: (d) => d.index, vymalovanka: (d) => d.o, stol: (d) => [d.poradie, d.obsah],
   kytica: (d) => d.obraz, domino: (d) => d.obraz, mandala: () => '',
   skladacka: (d) => d.o, bodky: (d) => d.s, triedenie: (d) => d.skupiny, dvojice: (d) => [...d.lave].sort(), pocasie: (d) => (d.q ? [d.q, d.s, d.b ?? -1] : d.s),

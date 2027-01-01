@@ -1,4 +1,5 @@
-// Typ úlohy: Čo patrí k jedlu. Na lístku je, čo sa bude podávať, a vyberú sa všetky príbory, taniere a poháre, ktoré k tomu treba na stôl.
+// Typ úlohy: Čo patrí k jedlu. Najprv je povedané, čo sa bude podávať („Na obed bude:“ a zoznam), pod tým otázka a pod ňou príbory, taniere a poháre na výber.
+// (na šírku je zoznam vľavo, otázka s vecami vpravo). Otázka stála do 1. 1. 2027 nad zoznamom a nad jediným jedlom visel nápis „Oslava“, o ktorom nebolo jasné, na čo tam je. Jedno jedlo je odvtedy celá veta: „Budeš jesť…“.
 //
 // Úrovne (riadkov na lístku, treba, na výber): 1 1, 1, 3  2 2, 2, 5  3 2, 3, 6  4 3, 4, 8  5 3, 5, 9  6 3, 4–5, 9 bez prezradenia počtu
 //   7 4, 5–6, 9  8 4 a jedna zmena, 9  9 5 a jedna zmena, 9  10 4 a dve zmeny, 9. Viac vecí na výber by sa na telefón nezmestilo.
@@ -34,40 +35,47 @@ export const JEDLA = {
   kornutok: J([], [TANIERIK], [LYZICKA], ['zmrzlina v kornútku'], ['zmrzlina v kornoutku'], ['ice cream in a cone']),
   torta: J([TANIERIK], [LYZICKA, VIDLICKA, DEZERTNA, NOZ, PLYTKY], [HLBOKY], ['orechová torta', 'čokoládová torta', 'ovocná torta'], ['ořechový dort', 'čokoládový dort', 'ovocný dort'], ['walnut cake', 'chocolate cake', 'fruit cake'], { sk: 'torta', cs: 'dort', en: 'cake' }),
   vajce: J([KALISOK, LYZICKA], [NOZ, TANIERIK, PLYTKY, LYZICA], [VIDLICKA], ['vajce na mäkko'], ['vejce na měkko'], ['soft-boiled egg'], { sk: 'vajce', cs: 'vejce', en: 'egg' }),
-  prazenica: J([VIDLICKA], [NOZ, LYZICA, LYZICKA, PLYTKY, TANIERIK], [DEZERTNA], ['praženica'], ['míchaná vejce'], ['scrambled eggs']),
+  prazenica: J([VIDLICKA], [NOZ, LYZICA, LYZICKA, PLYTKY, TANIERIK], [DEZERTNA], ['praženica', 'praženica s cibuľkou'], ['míchaná vejce', 'míchaná vejce s cibulkou'], ['scrambled eggs', 'scrambled eggs with onion']),
   chlieb: J([NOZ], [TANIERIK, PLYTKY, LYZICKA], [VIDLICKA], ['chlieb a maslo', 'rožky a maslo'], ['chléb a máslo', 'rohlíky a máslo'], ['bread and butter', 'rolls and butter']),
-  jogurt: J([LYZICKA], [TANIERIK], [LYZICA, VIDLICKA], ['jogurt s ovocím'], ['jogurt s ovocem'], ['yoghurt with fruit'], { sk: 'jogurt', cs: 'jogurt', en: 'yoghurt' }),
+  jogurt: J([LYZICKA], [TANIERIK], [LYZICA, VIDLICKA], ['jogurt s ovocím', 'biely jogurt s medom'], ['jogurt s ovocem', 'bílý jogurt s medem'], ['yoghurt with fruit', 'plain yoghurt with honey'], { sk: 'jogurt', cs: 'jogurt', en: 'yoghurt' }),
   chlebicky: J([], [TANIERIK, PLYTKY, NOZ], [VIDLICKA], ['obložené chlebíčky'], ['obložené chlebíčky'], ['open sandwiches']),
   orechy: J([LUSKACIK], [TANIERIK, NOZ], [LYZICKA], ['vlašské orechy v škrupine', 'lieskové orechy v škrupine'], ['vlašské ořechy ve skořápce', 'lískové ořechy ve skořápce'], ['walnuts in their shells', 'hazelnuts in their shells']),
   caj: J([SALKA, LYZICKA], [CAJNIK, TANIERIK, NA_VODU], [LYZICA], ['čierny čaj s cukrom', 'mätový čaj s medom', 'šípkový čaj s medom'], ['černý čaj s cukrem', 'mátový čaj s medem', 'šípkový čaj s medem'], ['black tea with sugar', 'mint tea with honey', 'rosehip tea with honey'], { sk: 'čaj', cs: 'čaj', en: 'tea' }),
   kava: J([SALKA, LYZICKA], [CAJNIK, TANIERIK, NA_VODU], [LYZICA], ['káva s cukrom', 'káva s mliekom a cukrom'], ['káva s cukrem', 'káva s mlékem a cukrem'], ['coffee with sugar', 'coffee with milk and sugar'], { sk: 'káva', cs: 'káva', en: 'coffee' }),
-  vino: J([NA_VINO], [VYVRTKA, NA_VODU], [NA_SAMPANSKE, KRIGEL], ['červené víno', 'biele víno'], ['červené víno', 'bílé víno'], ['red wine', 'white wine'], { sk: 'víno', cs: 'víno', en: 'wine' }),
+  vino: J([NA_VINO], [VYVRTKA, NA_VODU], [NA_SAMPANSKE, KRIGEL], ['červené víno', 'biele víno', 'ružové víno'], ['červené víno', 'bílé víno', 'růžové víno'], ['red wine', 'white wine', 'rosé wine'], { sk: 'víno', cs: 'víno', en: 'wine' }),
   korok: J([NA_VINO, VYVRTKA], [NA_VODU], [NA_SAMPANSKE, LUSKACIK], ['neotvorená fľaša vína s korkom'], ['neotevřená láhev vína s korkem'], ['unopened wine with a cork'], { sk: 'víno', cs: 'víno', en: 'wine' }),
   pivo: J([KRIGEL], [NA_VODU], [NA_VINO, NA_SAMPANSKE], ['svetlé pivo', 'tmavé pivo'], ['světlé pivo', 'tmavé pivo'], ['lager', 'dark beer'], { sk: 'pivo', cs: 'pivo', en: 'beer' }),
   sampanske: J([NA_SAMPANSKE], [NA_VINO, NA_VODU, VYVRTKA], [KRIGEL], ['šampanské na prípitok'], ['šampaňské na přípitek'], ['champagne for a toast'], { sk: 'šampanské', cs: 'šampaňské', en: 'champagne' }),
   voda: J([NA_VODU], [SALKA, NA_VINO, KRIGEL, NA_SAMPANSKE], [], ['minerálka', 'jablkový džús', 'malinovka', 'pomarančový džús'], ['minerálka', 'jablečný džus', 'malinovka', 'pomerančový džus'], ['mineral water', 'apple juice', 'lemonade', 'orange juice']),
 };
-// Kedy sa čo podáva: z každého chodu najviac jedno. tazke = iba od úrovne 7, namiesto jedného z jedál v chode kam (netreba k nim nič, a predsa lákajú).
+const PITIE = ['caj', 'kava', 'vino', 'korok', 'pivo', 'sampanske', 'voda'];
+/** „Budeš jesť …“: 4. pád, iba kde je iný ako názov na lístku. */
+const koho = {
+  sk: (m) => m.replace(/^(\S+)á zmrzlina/, '$1ú zmrzlinu').replace(/^(\S+)á torta/, '$1ú tortu').replace(/^praženica/, 'praženicu').replace(/^(minerálk|malinovk)a$/, '$1u'),
+  cs: (m) => m.replace(/^(\S+)á zmrzlina/, '$1ou zmrzlinu').replace(/^(minerálk|malinovk)a$/, '$1u'),
+  en: (m) => m,
+};
+// Kedy sa čo podáva (nadpis nad zoznamom jedál): z každého chodu najviac jedno. tazke = iba od úrovne 7, namiesto jedného z jedál v chode kam (netreba k nim nič, a predsa lákajú).
 export const LISTKY = [
-  { sk: 'Raňajky', cs: 'Snídaně', en: 'Breakfast', chody: [['vajce', 'prazenica'], ['chlieb'], ['jogurt'], ['caj', 'kava'], ['voda']] },
-  { sk: 'Obed', cs: 'Oběd', en: 'Lunch', chody: [['polievka', 'misa'], ['hlavne', 'spagety'], ['puding', 'zmrzlina', 'torta'], ['voda', 'pivo'], ['kava']], tazke: 'kornutok', kam: 2 },
-  { sk: 'Večera s hosťami', cs: 'Večeře s hosty', en: 'Dinner with guests', chody: [['polievka', 'misa'], ['hlavne'], ['zmrzlina', 'torta', 'puding'], ['orechy'], ['vino', 'korok', 'pivo'], ['kava', 'caj']], tazke: 'kornutok', kam: 2 },
-  { sk: 'Oslava', cs: 'Oslava', en: 'Party', chody: [['hlavne', 'salat'], ['torta'], ['orechy'], ['sampanske'], ['korok', 'pivo', 'vino', 'voda'], ['kava']], tazke: 'chlebicky', kam: 0 },
+  { sk: 'Na raňajky bude:', cs: 'Ke snídani bude:', en: 'For breakfast:', chody: [['vajce', 'prazenica'], ['chlieb'], ['jogurt'], ['caj', 'kava'], ['voda']] },
+  { sk: 'Na obed bude:', cs: 'K obědu bude:', en: 'For lunch:', chody: [['polievka', 'misa'], ['hlavne', 'spagety'], ['puding', 'zmrzlina', 'torta'], ['voda', 'pivo'], ['kava']], tazke: 'kornutok', kam: 2 },
+  { sk: 'Na večeru s hosťami bude:', cs: 'K večeři s hosty bude:', en: 'For dinner with guests:', chody: [['polievka', 'misa'], ['hlavne'], ['zmrzlina', 'torta', 'puding'], ['orechy'], ['vino', 'korok', 'pivo'], ['kava', 'caj']], tazke: 'kornutok', kam: 2 },
+  { sk: 'Na oslave bude:', cs: 'Na oslavě bude:', en: 'At the party:', chody: [['hlavne', 'salat'], ['torta'], ['orechy'], ['sampanske'], ['korok', 'pivo', 'vino', 'voda'], ['kava']], tazke: 'chlebicky', kam: 0 },
 ];
 // [riadkov, treba od, do, na výber, povedať počet, zmien]
 export const UROVNE = [[1, 1, 1, 3, true, 0], [2, 2, 2, 5, true, 0], [2, 3, 3, 6, true, 0], [3, 4, 4, 8, true, 0], [3, 5, 5, 9, true, 0], [3, 4, 5, 9, false, 0],
   [4, 5, 6, 9, false, 0], [4, 4, 6, 9, false, 1], [5, 5, 6, 9, false, 1], [4, 5, 6, 9, false, 2]];
 
 const T = {
-  sk: { otazka: 'Čo k tomu dáš na stôl?', vyber: (n) => `Vyber ${n} ${n === 1 ? 'vec' : n < 5 ? 'veci' : 'vecí'}.`, vsetko: 'Čo všetko k tomu dáš na stôl?', hotovo: 'Hotovo',
+  sk: { jedno: (x, pit) => `Budeš ${pit ? 'piť' : 'jesť'} ${x}.`, treba: 'Čo k tomu potrebuješ?', otazka: 'Čo k tomu dáš na stôl?', vyber: (n) => `Vyber ${n} ${n === 1 ? 'vec' : n < 5 ? 'veci' : 'vecí'}.`, vsetko: 'Čo všetko k tomu dáš na stôl?', hotovo: 'Hotovo', este: 'Predstav si, že to máš pred sebou. Čo ti chýba?',
     nebude: (a) => `Zmena: ${a} nebude.`, namiesto: (a, b) => `Zmena: nie ${a}, ale ${b}.`,
-    nap: 'Prejdi si lístok po riadkoch.', pocet: (n) => `${n < 5 ? 'Správne veci sú' : 'Správnych vecí je'} ${n}.`, vys: 'Označené je všetko, čo treba.' },
-  cs: { otazka: 'Co k tomu dáš na stůl?', vyber: (n) => `Vyber ${n} ${n === 1 ? 'věc' : n < 5 ? 'věci' : 'věcí'}.`, vsetko: 'Co všechno k tomu dáš na stůl?', hotovo: 'Hotovo',
+    nap: 'Prejdi si zoznam po riadkoch.', pocet: (n) => `${n < 5 ? 'Správne veci sú' : 'Správnych vecí je'} ${n}.`, vys: 'Označené je všetko, čo treba.' },
+  cs: { jedno: (x, pit) => `Budeš ${pit ? 'pít' : 'jíst'} ${x}.`, treba: 'Co k tomu potřebuješ?', otazka: 'Co k tomu dáš na stůl?', vyber: (n) => `Vyber ${n} ${n === 1 ? 'věc' : n < 5 ? 'věci' : 'věcí'}.`, vsetko: 'Co všechno k tomu dáš na stůl?', hotovo: 'Hotovo', este: 'Představ si, že to máš před sebou. Co ti chybí?',
     nebude: (a) => `Změna: ${a} nebude.`, namiesto: (a, b) => `Změna: ne ${a}, ale ${b}.`,
-    nap: 'Projdi si lístek po řádcích.', pocet: (n) => `${n < 5 ? 'Správné věci jsou' : 'Správných věcí je'} ${n}.`, vys: 'Označené je všechno, co je potřeba.' },
-  en: { otazka: 'What goes on the table?', vyber: (n) => `Pick ${n} thing${n === 1 ? '' : 's'}.`, vsetko: 'What do you need on the table?', hotovo: 'Done',
+    nap: 'Projdi si seznam po řádcích.', pocet: (n) => `${n < 5 ? 'Správné věci jsou' : 'Správných věcí je'} ${n}.`, vys: 'Označené je všechno, co je potřeba.' },
+  en: { jedno: (x, pit) => `You are going to ${pit ? 'drink' : 'eat'} ${x}.`, treba: 'What do you need for that?', otazka: 'What will you put on the table?', vyber: (n) => `Pick ${n} thing${n === 1 ? '' : 's'}.`, vsetko: 'Pick everything you need on the table.', hotovo: 'Done', este: 'Imagine it in front of you. What is missing?',
     nebude: (a) => `Change: no ${a}.`, namiesto: (a, b) => `Change: ${b} instead of ${a}.`,
-    nap: 'Go through the menu line by line.', pocet: (n) => `There are ${n} right things.`, vys: 'Everything needed is marked.' },
+    nap: 'Go through the list line by line.', pocet: (n) => `There are ${n} right things.`, vys: 'Everything needed is marked.' },
 };
 
 const bez = (a, b) => a.filter((x) => !b.includes(x));
@@ -126,28 +134,31 @@ export default {
     for (const y of spoj([x.jedla, x.zmeny.map((z) => z[1])]).filter(Boolean)) nazvy[y] = JEDLA[y][j][rng.cislo(0, JEDLA[y][j].length - 1)];
     const riadky = x.jedla.map((y) => nazvy[y]);
     const zmeny = x.zmeny.map(([a, b]) => (b ? t.namiesto(JEDLA[a].kratko[j], nazvy[b]) : t.nebude(JEDLA[a].kratko[j])));
-    const otazka = povedat ? `${t.otazka} ${t.vyber(x.treba.length)}` : t.vsetko;
+    const jedno = u === 1; // jediné jedlo netreba dávať do zoznamu, stačí veta
+    const uvod = jedno ? t.jedno(koho[j](riadky[0]), PITIE.includes(x.jedla[0])) : x.L[j];
+    const otazka = povedat ? `${jedno ? t.treba : t.otazka} ${t.vyber(x.treba.length)}` : t.vsetko;
     return {
-      zadanie: `${x.L[j]}: ${riadky.join(', ')}. ${zmeny.map((z) => `${z} `).join('')}${otazka}`,
+      zadanie: `${uvod} ${jedno ? '' : `${riadky.join(', ')}. `}${zmeny.map((z) => `${z} `).join('')}${otazka}`,
       odpoved: x.treba.join(','),
       odpovedText: mena(x.treba, j),
-      napoveda: povedat ? t.nap : t.pocet(x.treba.length),
+      napoveda: jedno ? t.este : povedat ? t.nap : t.pocet(x.treba.length),
       vysvetlenie: t.vys,
-      data: { moznosti: rng.zamiesaj([...x.treba, ...zle]), spravne: x.treba, jedla: x.jedla, zmeny: x.zmeny, listok: x.L[j], riadky, texty: zmeny, otazka, j },
+      data: { moznosti: rng.zamiesaj([...x.treba, ...zle]), spravne: x.treba, jedla: x.jedla, zmeny: x.zmeny, uvod, riadky, texty: zmeny, otazka, j },
     };
   },
 
   over(uloha, vstup) { return Array.isArray(vstup) && vzostupne(vstup).join(',') === uloha.odpoved; },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const { moznosti, spravne, listok, riadky, texty, otazka, j } = uloha.data;
+    const { moznosti, spravne, uvod, riadky, texty, otazka, j } = uloha.data, jedno = riadky.length === 1;
     const k = karta(kontajner, {
-      popis: otazka.replace(T[j].vyber(spravne.length), (x) => `<span class="kj-kolko">${x}</span>`), trieda: 't-kj',
-      html: `<div class="kj-listok${riadky.length + texty.length > 5 ? ' kj-dlhy' : ''}"><strong>${listok}</strong><ul>${riadky.map((r) => `<li>${r}</li>`).join('')}${texty.map((z) => `<li class="kj-zmena">${z}</li>`).join('')}</ul></div>
+      popis: uvod, trieda: `t-kj${jedno ? ' kj-jedno' : ''}`,
+      html: `${jedno ? '' : `<ul class="kj-listok${riadky.length + texty.length > 5 ? ' kj-dlhy' : ''}">${riadky.map((r) => `<li>${r}</li>`).join('')}${texty.map((z) => `<li class="kj-zmena">${z}</li>`).join('')}</ul>`}
+        <p class="popis kj-otazka">${otazka.replace(/^(.+\?) (.+)$/, '<span>$1</span> <span>$2</span>')}</p>
         <div class="kj-volby kj-${moznosti.length}">${moznosti.map((i) => `<button type="button" class="kj-b" data-v="${i}" aria-pressed="false">${vecObr(i)}<span>${menoVeci(i, j)}</span></button>`).join('')}</div>`,
       hotovo: T[j].hotovo,
     });
-    return vyberViac(k, '.kj-volby', '.kj-b', spravne, priOdpovedi);
+    return vyberViac(k, '.kj-volby', '.kj-b', spravne, priOdpovedi, { pocet: jedno ? 1 : 0 }); // pri jednej veci ďalšie ťuknutie výber zmení
   },
 
   popisOdpovede: (vstup, { data }) => mena(vzostupne(vstup), data.j),

@@ -11,15 +11,18 @@ export const formatCislo = (n) => {
 /**
  * Mriežka dlaždíc. Odpoveď = index dlaždice. Po 1. chybe sa zvolená dlaždica vyradí, po 2. sa ukáže správna.
  * bunky: pole HTML reťazcov; stlpce: počet stĺpcov; velkost: 'velke' | 'stredne' | 'male' (veľkosť písma).
+ * stred: HTML do políčka uprostred mriežky, na ktoré sa neťuká (osem možností okolo vzoru).
  */
-export function zobrazMriezku(kontajner, { popis, zadanieHtml, bunky, stlpce, spravna, velkost = 'velke' }, priOdpovedi) {
+export function zobrazMriezku(kontajner, { popis, zadanieHtml, bunky, stlpce, spravna, velkost = 'velke', stred = '' }, priOdpovedi) {
+  const policka = bunky.map((b, i) => `<button type="button" class="m-bunka" data-i="${i}">${b}</button>`);
+  if (stred) policka.splice(bunky.length / 2, 0, `<div class="m-stred">${stred}</div>`);
   kontajner.innerHTML = `
     <div class="m-uloha">
       <div class="list m-list">
         ${popis ? `<p class="popis">${popis}</p>` : ''}
         ${zadanieHtml ? `<div class="m-zadanie">${zadanieHtml}</div>` : ''}
         <div class="m-mriezka m-${velkost}" style="--stlpce:${stlpce}" role="group">
-          ${bunky.map((b, i) => `<button type="button" class="m-bunka" data-i="${i}">${b}</button>`).join('')}
+          ${policka.join('')}
         </div>
         <p class="spatna-vazba" role="status"></p>
       </div>

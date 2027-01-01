@@ -19,6 +19,7 @@ const palciak = (x, y, f, z, uhol = 0) => `<g transform="translate(${x} ${y}) ro
 const rukavice = ([x, y, uhol], f) => palciak(x, y, f, 1, -uhol) + palciak(120 - x, y, f, -1, uhol);
 
 const naBruchu = ([x, y, z], d, f) => `<path transform="translate(${x} ${y}) scale(${z})" d="${d}" fill="${f}" ${o(1.7)}/>`;
+const na = ([x, y], h) => `<g transform="translate(${x} ${y})">${h}</g>`;
 
 // Veci (poradie nemeniť, ide do náhľadu): na jednom mieste (hlava, krk…) môže byť naraz iba jedna.
 // kresba({ ruky, brucho }) v súradniciach postavy 120×150, `rez` = výrez na tlačidlo.
@@ -32,11 +33,17 @@ export const VECI_SN = [
   { miesto: 'telo', rez: '44 60 32 32', kresba: () => gombiky([70, 82]) },
   { miesto: 'telo', rez: '44 60 32 38', kresba: () => gombiky([68, 79, 90]) },
   { miesto: 'boky', rez: '84 6 36 52', kresba: () => `<path d="M102 142V34" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/><path d="M96 36h12l5-26q-11 6-22 0z" fill="#E9B45C" ${o()}/><path d="M98 32l-2-18M102 32V15M106 32l2-18" stroke="#B97A42" stroke-width="1.6"/>` },
-  // Rukavice sa od 30. 12. 2026 neponúkajú (kresba nebola podarená), ostávajú kvôli starým výsledkom. Namiesto nich srdce a hviezda.
+  // Neponúkajú sa, ostávajú iba kvôli starým výsledkom: rukavice (30. 12. 2026, kresba nebola podarená), srdce a hviezda na najväčšej guli (1. 1. 2027, „strašne divné“).
   { miesto: 'ruky', rez: '0 0 60 32', ikona: '#D9534F', vyradene: true, kresba: ({ ruky }) => rukavice(ruky, '#D9534F') },
   { miesto: 'ruky', rez: '0 0 60 32', ikona: '#3E9D63', vyradene: true, kresba: ({ ruky }) => rukavice(ruky, '#3E9D63') },
-  { miesto: 'brucho', rez: '43 98 34 32', kresba: ({ brucho }) => naBruchu(brucho, 'M0 8.5C-12 .5-10-9-4.6-9-1.6-9 0-6.6 0-5.2 0-6.6 1.6-9 4.6-9 10-9 12 .5 0 8.5z', '#D9534F') },
-  { miesto: 'brucho', rez: '43 98 34 32', kresba: ({ brucho }) => naBruchu(brucho, 'M0-10L2.5-3.4 9.5-3.1 4 1.3 5.9 8.1 0 4.2-5.9 8.1-4 1.3-9.5-3.1-2.5-3.4z', '#F2C230') },
+  { miesto: 'brucho', rez: '43 98 34 32', vyradene: true, kresba: ({ brucho }) => naBruchu(brucho, 'M0 8.5C-12 .5-10-9-4.6-9-1.6-9 0-6.6 0-5.2 0-6.6 1.6-9 4.6-9 10-9 12 .5 0 8.5z', '#D9534F') },
+  { miesto: 'brucho', rez: '43 98 34 32', vyradene: true, kresba: ({ brucho }) => naBruchu(brucho, 'M0-10L2.5-3.4 9.5-3.1 4 1.3 5.9 8.1 0 4.2-5.9 8.1-4 1.3-9.5-3.1-2.5-3.4z', '#F2C230') },
+  // Od 1. 1. 2027: veci, ktoré na snehuliakovi alebo strašiakovi naozaj bývajú.
+  { miesto: 'ruka', rez: '2 54 30 35', kresba: ({ ruka }) => na(ruka, `<path d="M0 0v5M-5 9a5 5 0 0 1 10 0" fill="none" ${o(1.8)}/><rect x="-7" y="12" width="14" height="15" rx="2" fill="#F6CF4A" ${o()}/><path d="M0 24c-3.4 0-3.6-4 0-8 3.6 4 3.4 8 0 8z" fill="#E8713A"/><path d="M-8 12.5l3-4h10l3 4z" fill="#3A3346" ${o()}/><rect x="-8.5" y="26" width="17" height="4" rx="1.5" fill="#3A3346" ${o()}/>`) },
+  { miesto: 'vtak', rez: '8 38 38 25', kresba: ({ vtak }) => na(vtak, `<path d="M-3 0v-4M2 0v-4" ${o(1.6)}/><path d="M6-9l13-4-9 9z" fill="#2F6FA8" ${o(1.8)}/><path d="M-9-11C-9-19 3-19 6-11 10-9 9-3 2-3h-4c-5 0-7-3-7-8z" fill="#F6CF4A" ${o(1.8)}/><path d="M-1-10c4-2 8 0 10 3-3 3-8 3-10-3z" fill="#4C8CC8" ${o(1.6)}/><path d="M-9.3-12C-9-19 2-19.5 4-13-1-12-5-13-9.3-12z" fill="#4C8CC8" ${o(1.6)}/><circle cx="-4.6" cy="-14" r="1.3" fill="${C}"/><path d="M-9-12.5l-5 2 5 1.5z" fill="#E8894A" ${o(1.4)}/>`) },
+  { miesto: 'oci', rez: '43 28 34 18', kresba: ({ naTlacidlo }) => `<g fill="#DCEEF9" ${o(2.4)}><circle cx="53.4" cy="37" r="5.8"/><circle cx="66.6" cy="37" r="5.8"/><path d="M59.2 36.5h1.6M47.6 36l-3-1M72.4 36l3-1" fill="none"/></g>${naTlacidlo ? '' : tvar}` },
+  { miesto: 'hlava', rez: '34 0 52 34', kresba: () => `<path d="M43 27C43 6 77 6 77 27z" fill="#4C8CC8" ${o()}/><path d="M52 12.5q-4 6-4 13M60 11v14M68 12.5q4 6 4 13" fill="none" stroke="#2F6FA8" stroke-width="2"/><rect x="40" y="24" width="40" height="7.5" rx="3.7" fill="#fff" ${o()}/><circle cx="60" cy="8" r="5.5" fill="#fff" ${o()}/>` },
+  { miesto: 'boky', rez: '84 6 36 52', kresba: () => `<path d="M102 142V30" stroke="${HNEDA}" stroke-width="4" stroke-linecap="round"/><path d="M92 9h20v17q0 8-10 11-10-3-10-11z" fill="#A9B4C2" ${o()}/><path d="M102 14v17" stroke="#6F7C8C" stroke-width="2.4" stroke-linecap="round"/>` },
 ];
 // [na tlačidle, vo vete „Daj snehuliakovi …“]
 const M = (sk, cs, en, sk4 = sk, cs4 = cs, en4 = en) => ({ sk: [sk, sk4], cs: [cs, cs4], en: [en, en4] });
@@ -54,6 +61,11 @@ const MENA = [
   M('zelené rukavice', 'zelené rukavice', 'green mittens'),
   M('červené srdce', 'červené srdce', 'red heart', undefined, undefined, 'a red heart'),
   M('žltá hviezda', 'žlutá hvězda', 'yellow star', 'žltú hviezdu', 'žlutou hvězdu', 'a yellow star'),
+  M('lampáš', 'lucerna', 'lantern', undefined, 'lucernu', 'a lantern'),
+  M('vtáčik', 'ptáček', 'little bird', 'vtáčika', 'ptáčka', 'a little bird'),
+  M('okuliare', 'brýle', 'glasses'),
+  M('modrá čiapka', 'modrá čepice', 'blue hat', 'modrú čiapku', 'modrou čepici', 'a blue hat'),
+  M('lopata', 'lopata', 'shovel', 'lopatu', 'lopatu', 'a shovel'),
 ];
 
 // Úroveň 1 je vždy voľná, zakaždým s iným námetom (inak by prišla stále tá istá úloha): [zima, leto].
@@ -99,8 +111,8 @@ const T = {
 // Od apríla do októbra je na dvore strašiak. `den` = poradové číslo dňa od 1. 1. 1970.
 export const jeLeto = (den) => { const m = new Date((Number(den) || 0) * 86400000).getUTCMonth(); return Number.isFinite(m) && m >= 3 && m <= 9; };
 
-// [snehuliak, strašiak]: ruky = ľavá dlaň a sklon ruky od zvislice, brucho = stred a veľkosť ozdoby
-const MIESTA = [{ ruky: [12.5, 52.5, 59], brucho: [60, 114, 1.35] }, { ruky: [11, 64, 90], brucho: [60, 105, 1] }];
+// [snehuliak, strašiak]: ruky = ľavá dlaň a sklon ruky od zvislice, brucho = stred a veľkosť ozdoby, ruka = kde visí lampáš, vtak = kde na ruke sedí vtáčik
+const MIESTA = [{ ruky: [12.5, 52.5, 59], brucho: [60, 114, 1.35], ruka: [17, 56], vtak: [25, 60] }, { ruky: [11, 64, 90], brucho: [60, 105, 1], ruka: [13, 67], vtak: [27, 57] }];
 const tvar = `<circle cx="54" cy="37" r="2.2" fill="${C}"/><circle cx="66" cy="37" r="2.2" fill="${C}"/>`;
 const TELA = [
   // snehuliak
@@ -117,14 +129,14 @@ const TELA = [
 
 export function postavaSvg(veci, leto, trieda = 'sn-svg') {
   const m = MIESTA[leto ? 1 : 0];
-  // poradie kreslenia: metla za rukavicami, šál nad gombíkmi
-  const vrstvy = ['boky', 'telo', 'brucho', 'krk', 'nos', 'hlava', 'ruky'];
+  // poradie kreslenia: metla za rukavicami, šál nad gombíkmi, mrkva pred okuliarmi
+  const vrstvy = ['boky', 'telo', 'brucho', 'krk', 'oci', 'nos', 'hlava', 'ruky', 'ruka', 'vtak'];
   const zoradene = [...veci].sort((a, b) => vrstvy.indexOf(VECI_SN[a].miesto) - vrstvy.indexOf(VECI_SN[b].miesto));
   return `<svg class="t-svg ${trieda}" viewBox="-6 0 132 151" aria-hidden="true">${TELA[leto ? 1 : 0](!veci.some((i) => VECI_SN[i].miesto === 'ruky'))}${zoradene.map((i) => VECI_SN[i].kresba(m)).join('')}</svg>`;
 }
 const ikona = (i) => {
   const v = VECI_SN[i];
-  const vnutri = v.ikona ? palciak(16, 14, v.ikona, -1) + palciak(44, 14, v.ikona, 1) : v.kresba(MIESTA[0]);
+  const vnutri = v.ikona ? palciak(16, 14, v.ikona, -1) + palciak(44, 14, v.ikona, 1) : v.kresba({ ...MIESTA[0], naTlacidlo: true });
   return `<svg class="t-svg sn-ikona" viewBox="${v.rez}" aria-hidden="true">${vnutri}</svg>`;
 };
 
@@ -160,7 +172,8 @@ export default {
     const ostatne = rng.zamiesaj(vsetky.filter((i) => !ciel.includes(i)));
     const podobne = ostatne.filter((i) => ciel.some((c) => miesto(c) === miesto(i)));
     const volne = druh === 'volne';
-    const ponuka = volne ? [0, 1, 2, 3, 4, 5, 7, 8, 11] : zorad([...ciel, ...podobne, ...ostatne.filter((i) => !podobne.includes(i))].slice(0, vPonuke));
+    const z = (m, kolko = 1) => rng.zamiesaj(vsetky.filter((i) => miesto(i) === m)).slice(0, kolko);
+    const ponuka = volne ? zorad([...z('hlava', 2), ...z('krk', 2), ...z('telo'), ...z('boky'), ...z('nos'), ...z('oci'), ...z(rng.vyber(['ruka', 'vtak']))]) : zorad([...ciel, ...podobne, ...ostatne.filter((i) => !podobne.includes(i))].slice(0, vPonuke));
     const namet = poRade(rng, NAMETY[j], kontext)[l];
     const zadanie = volne ? t.volne[l].replace('{n}', namet) : druh === 'slova' ? t.daj[l].replace('{z}', vetaZoznam(ciel, j)) : druh === 'vzor' ? t.vzor[l] : t.pozri[l];
     return {
