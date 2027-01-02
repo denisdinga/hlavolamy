@@ -2,6 +2,9 @@
 //
 // Úrovne: 1 AB  2 ABC  3 AAB  4 ABB  5 AABB  6 chýba v strede (po 4)  7 otáčajúca sa šípka
 //         8 tvar po 2 a farba po 3  9 skupinky, ktoré rastú  10 tvar po 3, farba po 2, veľkosť po 2
+//
+// Rad stojí na každom displeji v jednom riadku: zalomený na 4 + 4 vyzeral ako tabuľka a opakovanie nebolo vidno (vnuk 2. 1. 2027).
+// Vysvetlenie vymenuje, čo sa opakuje, a po odpovedi sa opakované kúsky striedavo podfarbia (data.blok).
 import { zobrazMriezku, sDoplnenim, jazyk } from '../memo-ui.js';
 import { cele, celePole } from '../karta.js';
 import { hex, nazovFarby, rozneFarby } from '../farby-kresby.js';
@@ -19,14 +22,17 @@ const SMERY = { sk: ['hore', 'doprava', 'dole', 'doľava'], cs: ['nahoru', 'dopr
 const MALY = { sk: ['malý', 'malá'], cs: ['malý', 'malá'], en: ['small'] };
 const T = {
   sk: { popis: 'Čo patrí na miesto s otáznikom?', opakuje: 'Nájdi kúsok, ktorý sa stále opakuje.', rastie: 'Skupinky sa postupne predlžujú. Spočítaj ich.',
-    sipka: 'Šípka sa zakaždým otočí o štvrť kruhu.', dve: 'Sleduj zvlášť tvary a zvlášť farby.', vys: 'Rad sa opakuje, preto tam patrí {p}.',
-    vysRastie: 'Skupinky sú zakaždým o jeden dlhšie: 1, 2, 3. Preto tam patrí {p}.', vysSipka: 'Šípka sa zakaždým otočí o štvrť kruhu. Preto tam patrí {p}.', vysDve: 'Tvary aj farby sa opakujú, každé po svojom. Preto tam patrí {p}.' },
+    sipka: 'Šípka sa zakaždým otočí o štvrť kruhu.', dve: 'Sleduj zvlášť tvary a zvlášť farby.', vys: 'Stále sa opakuje: {k}. Preto tam patrí {p}.',
+    vysRastie: 'Skupinky sú zakaždým o jeden dlhšie: 1, 2, 3. Preto tam patrí {p}.', vysSipka: 'Šípka sa zakaždým otočí o štvrť kruhu. Preto tam patrí {p}.', vysDve: 'Tvary sa striedajú: {t}. Farby idú dookola: {f}. Preto tam patrí {p}.',
+    vysTri: 'Tvary idú dookola: {t}. Farby sa striedajú: {f}. Veľkosť po dvoch: veľké, veľké, malé, malé. Preto tam patrí {p}.' },
   cs: { popis: 'Co patří na místo s otazníkem?', opakuje: 'Najdi kousek, který se pořád opakuje.', rastie: 'Skupinky se postupně prodlužují. Spočítej je.',
-    sipka: 'Šipka se pokaždé otočí o čtvrt kruhu.', dve: 'Sleduj zvlášť tvary a zvlášť barvy.', vys: 'Řada se opakuje, proto tam patří {p}.',
-    vysRastie: 'Skupinky jsou pokaždé o jeden delší: 1, 2, 3. Proto tam patří {p}.', vysSipka: 'Šipka se pokaždé otočí o čtvrt kruhu. Proto tam patří {p}.', vysDve: 'Tvary i barvy se opakují, každé po svém. Proto tam patří {p}.' },
+    sipka: 'Šipka se pokaždé otočí o čtvrt kruhu.', dve: 'Sleduj zvlášť tvary a zvlášť barvy.', vys: 'Pořád se opakuje: {k}. Proto tam patří {p}.',
+    vysRastie: 'Skupinky jsou pokaždé o jeden delší: 1, 2, 3. Proto tam patří {p}.', vysSipka: 'Šipka se pokaždé otočí o čtvrt kruhu. Proto tam patří {p}.', vysDve: 'Tvary se střídají: {t}. Barvy jdou dokola: {f}. Proto tam patří {p}.',
+    vysTri: 'Tvary jdou dokola: {t}. Barvy se střídají: {f}. Velikost po dvou: velké, velké, malé, malé. Proto tam patří {p}.' },
   en: { popis: 'What goes where the question mark is?', opakuje: 'Find the part that keeps repeating.', rastie: 'The groups slowly get longer. Count them.',
-    sipka: 'The arrow turns a quarter each time.', dve: 'Watch the shapes and the colours separately.', vys: 'The row repeats, so {p} goes there.',
-    vysRastie: 'Each group is one longer: 1, 2, 3. So {p} goes there.', vysSipka: 'The arrow turns a quarter each time. So {p} goes there.', vysDve: 'The shapes and the colours each repeat in their own way. So {p} goes there.' },
+    sipka: 'The arrow turns a quarter each time.', dve: 'Watch the shapes and the colours separately.', vys: 'This keeps repeating: {k}. So {p} goes there.',
+    vysRastie: 'Each group is one longer: 1, 2, 3. So {p} goes there.', vysSipka: 'The arrow turns a quarter each time. So {p} goes there.', vysDve: 'The shapes take turns: {t}. The colours go round: {f}. So {p} goes there.',
+    vysTri: 'The shapes go round: {t}. The colours take turns: {f}. The size goes big, big, small, small. So {p} goes there.' },
 };
 
 export function nazovPrvku([t, f, m, r], j) {
@@ -41,7 +47,7 @@ export const prvokSvg = (p, j = 'sk') => {
   return `<svg class="t-svg vz" viewBox="0 0 48 48" role="img" aria-label="${nazovPrvku(p, j)}"><path d="${CESTY[t]}" fill="${hex(FARBY[f])}" stroke="#2B1F33" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="translate(24 24) rotate(${r * 90}) scale(${s}) translate(-24 -24)"/></svg>`;
 };
 const rovnaky = (a, b) => a.every((v, i) => v === b[i]);
-const radHtml = (rad, j) => `<div class="vz-rad">${rad.map((p) => (p ? `<span class="vz-p">${prvokSvg(p, j)}</span>` : '<span class="vz-p vz-otaznik">?</span>')).join('')}</div>`;
+const radHtml = (rad, j) => `<div class="vz-rad" style="--vz:${rad.length}">${rad.map((p) => (p ? `<span class="vz-p">${prvokSvg(p, j)}</span>` : '<span class="vz-p vz-otaznik">?</span>')).join('')}</div>`;
 
 export default {
   id: 'vzor',
@@ -54,8 +60,15 @@ export default {
     const t = rng.zamiesaj([0, 1, 2, 3, 4]);
     const f = rozneFarby(rng, 4).map((x) => FARBY.indexOf(x));
     const P = (i) => [t[i], f[i], 0, 0];
-    let cely, chyba, nap = T[j].opakuje, vys = T[j].vys;
-    const podla = (vzor, dlzka) => Array.from({ length: dlzka }, (_, i) => P(vzor[i % vzor.length]));
+    let cely, chyba, blok, nap = T[j].opakuje, vys = T[j].vys;
+    const mena = (prvky) => prvky.map((p) => nazovPrvku(p, j)).join(', ');
+    const striedanie = (veta, tvarov, farieb) => veta.replace('{t}', t.slice(0, tvarov).map((i) => TVARY[j][i][0]).join(', '))
+      .replace('{f}', f.slice(0, farieb).map((i) => nazovFarby(FARBY[i], j)).join(', '));
+    const podla = (vzor, dlzka) => { // opakuje sa stále ten istý kúsok
+      blok = Array.from({ length: dlzka }, (_, i) => Math.floor(i / vzor.length));
+      vys = vys.replace('{k}', mena(vzor.map(P)));
+      return Array.from({ length: dlzka }, (_, i) => P(vzor[i % vzor.length]));
+    };
     if (u === 1) { cely = podla([0, 1], 7); }
     else if (u === 2) { cely = podla([0, 1, 2], 8); }
     else if (u === 3) { cely = podla([0, 0, 1], 8); }
@@ -66,11 +79,11 @@ export default {
       const zac = rng.cislo(0, 3), smer = rng.vyber([1, 3]);
       cely = Array.from({ length: 7 }, (_, i) => [5, f[i % 2], 0, (zac + smer * i) % 4]); nap = T[j].sipka; vys = T[j].vysSipka;
     }
-    else if (u === 8) { cely = Array.from({ length: 8 }, (_, i) => [t[i % 2], f[i % 3], 0, 0]); nap = T[j].dve; vys = T[j].vysDve; }
+    else if (u === 8) { cely = Array.from({ length: 8 }, (_, i) => [t[i % 2], f[i % 3], 0, 0]); nap = T[j].dve; vys = striedanie(T[j].vysDve, 2, 3); }
     // chýba vnútri tretej skupinky a za ňou už začína ďalšia: na konci radu by sa dalo pokračovať aj inak
-    else if (u === 9) { cely = [0, 1, 0, 1, 1, 0, 1, 1, 1, 0].map(P); chyba = 7; nap = T[j].rastie; vys = T[j].vysRastie; }
+    else if (u === 9) { cely = [0, 1, 0, 1, 1, 0, 1, 1, 1, 0].map(P); blok = [0, 0, 1, 1, 1, 2, 2, 2, 2, 3]; chyba = 7; nap = T[j].rastie; vys = T[j].vysRastie; }
     else {
-      cely = Array.from({ length: 10 }, (_, i) => [t[i % 3], f[i % 2], [0, 0, 1, 1][i % 4], 0]); nap = T[j].dve; vys = T[j].vysDve;
+      cely = Array.from({ length: 10 }, (_, i) => [t[i % 3], f[i % 2], [0, 0, 1, 1][i % 4], 0]); nap = T[j].dve; vys = striedanie(T[j].vysTri, 3, 2);
     }
     chyba ??= cely.length - 1;
     const spravny = cely[chyba];
@@ -94,18 +107,21 @@ export default {
       odpovedText: nazovPrvku(spravny, j),
       napoveda: nap,
       vysvetlenie: vys.replace('{p}', nazovPrvku(spravny, j)),
-      data: { rad, moznosti, j },
+      data: { rad, moznosti, j, ...(blok && { blok }) },
     };
   },
 
   over(uloha, vstup) { return vstup === uloha.odpoved; },
 
   zobraz(kontajner, uloha, priOdpovedi) {
-    const { rad, moznosti, j } = uloha.data;
-    return sDoplnenim(kontajner, '.vz-otaznik', prvokSvg(moznosti[uloha.odpoved], j), zobrazMriezku(kontajner, {
+    const { rad, moznosti, j, blok } = uloha.data;
+    const ovl = sDoplnenim(kontajner, '.vz-otaznik', prvokSvg(moznosti[uloha.odpoved], j), zobrazMriezku(kontajner, {
       popis: uloha.zadanie, zadanieHtml: radHtml(rad, j), bunky: moznosti.map((p) => prvokSvg(p, j)),
       stlpce: moznosti.length, spravna: uloha.odpoved, velkost: 'vzor',
     }, priOdpovedi));
+    // Po odpovedi (aj hneď správnej, pri ktorej je veta iba „Správne.“) vidno, ktoré prvky tvoria jeden kúsok.
+    const kusky = () => blok && kontajner.querySelectorAll('.vz-p').forEach((e, i) => e.classList.toggle('vz-druhy', blok[i] % 2 === 1));
+    return { ...ovl, spravne(veta) { ovl.spravne(veta); kusky(); }, ukazOdpoved(text, vysvetlenie) { ovl.ukazOdpoved(text, vysvetlenie); kusky(); } };
   },
 
   popisOdpovede: (vstup, uloha) => (uloha.data.moznosti[vstup] ? nazovPrvku(uloha.data.moznosti[vstup], uloha.data.j) : ''),

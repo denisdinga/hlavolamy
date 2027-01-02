@@ -1,6 +1,8 @@
 // Typ úlohy: Triedenie do košíkov. Vec po veci sa ťukne na košík, kam patrí. Nedá sa pokaziť:
 // po omyle sa vec nepresunie, po druhom sa správny košík zvýrazní.
 //
+// Koľko vecí patrí do ktorého košíka, sa žrebuje, nemusí to byť rovnako (rozdelenia).
+//
 // Úrovne (košíkov, vecí): 1 2, 4 veci z celkom iných skupín  2 2, 6  3 2, 6 z podobných skupín (ovocie / zelenina)
 //   4 2, 8 podobných (domáce / divé zvieratá)  5 3, 9 z iných skupín  6 3, 9 podľa miestnosti
 //   7 3, 9 podobných (vo vode / vo vzduchu / po zemi)  8 4, 12 z iných skupín  9 4, 12 podľa miestnosti alebo dve podobné  10 4, 12 podobných
@@ -66,8 +68,21 @@ const T = {
     vys: 'Everything is in the right basket.', bezChyby: 'no mistakes', chyby: 'slips: {n}', kosik: 'basket' },
 };
 
-/** Koľko vecí ide do ktorého košíka: rovnomerne, zvyšok prvým. */
-const delenie = (spolu, k) => Array.from({ length: k }, (_, i) => Math.floor(spolu / k) + (i < spolu % k ? 1 : 0));
+/**
+ * Všetky rozdelenia vecí do košíkov. Nemusí to byť rovnako (vnuk 2. 1. 2027): pri rovnakých počtoch sa posledné veci dajú dorátať bez
+ * rozmýšľania. V každom košíku sú aspoň 2 veci (pri štyroch veciach aspoň 1) a nikdy viac než `najviac`: toľko, koľko má skupina,
+ * pri štyroch košíkoch najviac 4, nech sa na telefóne zmestia do jedného riadka.
+ */
+export function rozdelenia(spolu, najviac) {
+  const min = spolu >= 6 ? 2 : 1, von = [];
+  const dalsi = (ostava, cast) => {
+    const i = cast.length;
+    if (i === najviac.length - 1) { if (ostava >= min && ostava <= najviac[i]) von.push([...cast, ostava]); return; }
+    for (let n = min; n <= Math.min(najviac[i], ostava - min * (najviac.length - 1 - i)); n++) dalsi(ostava - n, [...cast, n]);
+  };
+  dalsi(spolu, []);
+  return von;
+}
 
 const kosikHtml = (g, veci, j, i) => `<span class="tr-meno">${SKUPINY[g][JAZYK_I[j]]}</span>
   <span class="tr-veci">${veci.map((v) => `<span class="t-emoji" aria-label="${nazov(v, j)}">${emoji(v)}</span>`).join('') || `<span class="tr-sem">${T[j].sem}</span>`}</span>`;
@@ -85,7 +100,7 @@ export default {
     const skupiny = podlaKola(zostavy, kontext);
     const pouzite = new Set();
     const veci = [];
-    delenie(spolu, skupiny.length).forEach((n, i) => {
+    rng.vyber(rozdelenia(spolu, skupiny.map((g) => Math.min(SKUPINY[g][3].length, skupiny.length === 4 ? 4 : 8)))).forEach((n, i) => {
       rng.zamiesaj(SKUPINY[skupiny[i]][3].filter((v) => !pouzite.has(v))).slice(0, n).forEach((v) => { pouzite.add(v); veci.push([v, i]); });
     });
     const poradie = rng.zamiesaj(veci);
@@ -108,7 +123,7 @@ export default {
     const k = karta(kontajner, {
       popis: uloha.zadanie, trieda: 't-tr', veta: 'inde',
       html: `<div class="t-priebezne tr-teraz"><span class="tr-obr"></span><strong class="tr-nazov"></strong><p>${t.kam}</p></div>
-        <div class="tr-kosiky tr-${skupiny.length}">${skupiny.map((g, i) => `<button type="button" class="tr-kos" data-i="${i}" style="--f:${FARBY[i]}"></button>`).join('')}</div>`,
+        <div class="tr-kosiky tr-${skupiny.length}" style="--rady:${skupiny.length === 4 || veci.length <= 4 ? 1 : 2}">${skupiny.map((g, i) => `<button type="button" class="tr-kos" data-i="${i}" style="--f:${FARBY[i]}"></button>`).join('')}</div>`,
     });
     const tl = k.$$('.tr-kos'), teraz = k.$('.tr-teraz'), obrEl = k.$('.tr-obr');
     const vlozene = skupiny.map(() => []);

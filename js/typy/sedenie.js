@@ -173,9 +173,9 @@ export default {
     const naMieste = Array(n).fill(-1); // stolička → človek
     sedia.forEach((o) => { naMieste[kde[o]] = o; });
     const k = karta(kontajner, {
-      popis: uloha.zadanie, trieda: 't-se',
+      popis: uloha.zadanie, trieda: r === 2 ? 't-se se-dva' : 't-se',
       html: `<div class="se-vety" role="list">${texty.map((v) => `<p role="listitem">${esc(v)}</p>`).join('')}</div>
-        <div class="se-sadanie t-priebezne"><div class="se-kto"><p aria-live="polite"></p><div class="se-mena">${rozsah(n).filter((o) => !sedia.includes(o)).map((o) => `<button type="button" class="se-meno" data-o="${o}">${esc(meno(o))}</button>`).join('')}</div></div>
+        <div class="se-sadanie t-priebezne" style="--c:${c}"><div class="se-kto"><p aria-live="polite"></p><div class="se-mena">${rozsah(n).filter((o) => !sedia.includes(o)).map((o) => `<button type="button" class="se-meno" data-o="${o}">${esc(meno(o))}</button>`).join('')}</div></div>
         <div class="se-miesta ${r === 2 ? 'se-okolo' : 'se-vrade'}" style="--c:${c}">${rozsah(n).map((p) => `${r === 2 && p === c ? `<div class="se-stol" aria-hidden="true">${t.stol}</div>` : ''}<button type="button" class="se-m" data-m="${p}"></button>`).join('')}${r === 1 ? `<div class="se-strany" aria-hidden="true"><span>${t.strany[0]}</span><span>${t.strany[1]}</span></div>` : ''}</div></div>`,
       hotovo: t.hotovo,
     });

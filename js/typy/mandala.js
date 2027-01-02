@@ -1,6 +1,6 @@
 // Typ úlohy: Vyfarbi vzor (id „mandala“ je historické, na obrazovke sa to slovo nepoužíva). Obrázok má niekoľko častí
 // (dlaždica, hviezda, srdce, dúha, váza, balón, torta), jedno ťuknutie vyfarbí celú časť. Úroveň 1 je voľná, potom pravidlá,
-// hlavne odtiene (napr. na okraji najtmavšia, smerom do stredu čoraz svetlejšia).
+// hlavne odtiene: „stačí, aby každá časť bola svetlejšia ako tá nad ňou“ (uzná sa každý svetlejší, netreba ísť po odtieňoch; vnuk 2. 1. 2027).
 //
 // Úrovne (častí, pravidlo): 1 3 voľne  2 3 podľa vzoru  3 3 striedavo tmavá a svetlá  4 3 podľa slov  5 3 odtiene
 //   6 4 odtiene  7 4 odtiene naopak  8 5 odtieňov  9 5 dve farby  10 5 dve farby oproti sebe
@@ -35,8 +35,8 @@ const T = {
     volne: 'Vyfarbi {co} {n}. Ťukni na farbu a potom na časť obrázka.', vzor: 'Vyfarbi {co} rovnako ako malý vzor.',
     slova: ['Vyfarbi {co} od okraja do stredu: {a}, {b}, {c}.', 'Vyfarbi {co} zhora nadol: {a}, {b}, {c}.'],
     striedaj: ['Vyfarbi {co}: striedaj tmavú a svetlú farbu. Na okraji začni tmavou.', 'Vyfarbi {co}: striedaj tmavú a svetlú farbu. Hore začni tmavou.'],
-    odtiene: ['Vyfarbi {co}: na okraji najtmavšia farba, smerom do stredu čoraz svetlejšia.', 'Vyfarbi {co}: hore najtmavšia farba, smerom nadol čoraz svetlejšia.'],
-    naopak: ['Vyfarbi {co}: na okraji najsvetlejšia farba, smerom do stredu čoraz tmavšia.', 'Vyfarbi {co}: hore najsvetlejšia farba, smerom nadol čoraz tmavšia.'],
+    odtiene: ['Vyfarbi {co}: stačí, aby každá časť bola svetlejšia ako tá okolo nej.', 'Vyfarbi {co}: stačí, aby každá časť bola svetlejšia ako tá nad ňou.'],
+    naopak: ['Vyfarbi {co}: stačí, aby každá časť bola tmavšia ako tá okolo nej.', 'Vyfarbi {co}: stačí, aby každá časť bola tmavšia ako tá nad ňou.'],
     dve: ['Striedaj {a} a {b}, na okraji je {a2}. Obe farby smerom do stredu svetlejú.', 'Striedaj {a} a {b}, hore je {a2}. Obe farby smerom nadol svetlejú.'],
     oproti: ['Striedaj {a} a {b}, na okraji je {a2}. Prvá smerom do stredu svetlie, druhá tmavne.', 'Striedaj {a} a {b}, hore je {a2}. Prvá smerom nadol svetlie, druhá tmavne.'],
     hotovo: 'Hotovo', nap: 'Časti s čiarkovaným okrajom skús ešte raz.', vys: 'Takto je obrázok vyfarbený správne.', chyby: 'chýb: {n}', volny: 'voľné maľovanie',
@@ -47,8 +47,8 @@ const T = {
     volne: 'Vybarvi {co} {n}. Ťukni na barvu a potom na část obrázku.', vzor: 'Vybarvi {co} stejně jako malý vzor.',
     slova: ['Vybarvi {co} od okraje do středu: {a}, {b}, {c}.', 'Vybarvi {co} shora dolů: {a}, {b}, {c}.'],
     striedaj: ['Vybarvi {co}: střídej tmavou a světlou barvu. Na okraji začni tmavou.', 'Vybarvi {co}: střídej tmavou a světlou barvu. Nahoře začni tmavou.'],
-    odtiene: ['Vybarvi {co}: na okraji nejtmavší barva, směrem do středu čím dál světlejší.', 'Vybarvi {co}: nahoře nejtmavší barva, směrem dolů čím dál světlejší.'],
-    naopak: ['Vybarvi {co}: na okraji nejsvětlejší barva, směrem do středu čím dál tmavší.', 'Vybarvi {co}: nahoře nejsvětlejší barva, směrem dolů čím dál tmavší.'],
+    odtiene: ['Vybarvi {co}: stačí, aby každá část byla světlejší než ta kolem ní.', 'Vybarvi {co}: stačí, aby každá část byla světlejší než ta nad ní.'],
+    naopak: ['Vybarvi {co}: stačí, aby každá část byla tmavší než ta kolem ní.', 'Vybarvi {co}: stačí, aby každá část byla tmavší než ta nad ní.'],
     dve: ['Střídej {a} a {b}, na okraji je {a2}. Obě barvy směrem do středu světlají.', 'Střídej {a} a {b}, nahoře je {a2}. Obě barvy směrem dolů světlají.'],
     oproti: ['Střídej {a} a {b}, na okraji je {a2}. První směrem do středu světlá, druhá tmavne.', 'Střídej {a} a {b}, nahoře je {a2}. První směrem dolů světlá, druhá tmavne.'],
     hotovo: 'Hotovo', nap: 'Části s čárkovaným okrajem zkus ještě jednou.', vys: 'Takhle je obrázek vybarvený správně.', chyby: 'chyb: {n}', volny: 'volné malování',
@@ -59,8 +59,8 @@ const T = {
     volne: 'Colour the {co} {n}. Tap a colour, then a part of the picture.', vzor: 'Colour the {co} just like the small one.',
     slova: ['Colour the {co} from the edge to the middle: {a}, {b}, {c}.', 'Colour the {co} from top to bottom: {a}, {b}, {c}.'],
     striedaj: ['Colour the {co}: alternate a dark and a light colour. Start with a dark one at the edge.', 'Colour the {co}: alternate a dark and a light colour. Start with a dark one at the top.'],
-    odtiene: ['Colour the {co}: the darkest at the edge, getting lighter towards the middle.', 'Colour the {co}: the darkest at the top, getting lighter towards the bottom.'],
-    naopak: ['Colour the {co}: the lightest at the edge, getting darker towards the middle.', 'Colour the {co}: the lightest at the top, getting darker towards the bottom.'],
+    odtiene: ['Colour the {co}: each part just needs to be lighter than the one around it.', 'Colour the {co}: each part just needs to be lighter than the one above it.'],
+    naopak: ['Colour the {co}: each part just needs to be darker than the one around it.', 'Colour the {co}: each part just needs to be darker than the one above it.'],
     dve: ['Alternate {a} and {b}, {a2} at the edge. Both get lighter towards the middle.', 'Alternate {a} and {b}, {a2} at the top. Both get lighter towards the bottom.'],
     oproti: ['Alternate {a} and {b}, {a2} at the edge. The first gets lighter towards the middle, the second darker.', 'Alternate {a} and {b}, {a2} at the top. The first gets lighter towards the bottom, the second darker.'],
     hotovo: 'Done', nap: 'Try the parts with a dashed outline again.', vys: 'This is the right colouring.', chyby: 'mistakes: {n}', volny: 'free colouring',
@@ -204,7 +204,7 @@ export default {
 
   over(uloha, vstup) {
     if (uloha.odpoved === 'volne') return vstup.every((f) => f > 0);
-    return riesenia(uloha).some((r) => r.join(',') === vstup.join(',')); // „čoraz svetlejšia“ sa dá splniť viacerými spôsobmi
+    return riesenia(uloha).some((r) => r.join(',') === vstup.join(',')); // „svetlejšia ako tá nad ňou“ sa dá splniť viacerými spôsobmi
   },
 
   zobraz(kontajner, uloha, priOdpovedi) {

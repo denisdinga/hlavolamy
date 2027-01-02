@@ -77,14 +77,12 @@ button.su-moje { cursor: pointer; border: 3px dashed var(--su-ciara); background
 .su-zle { outline: 4px solid #C62828; outline-offset: -4px; box-shadow: inset 0 0 0 7px #fff; } /* biely prúžok: vidno ju aj na červenej */
 
 /* Vzor */
-/* na tablete a počítači jeden riadok, na mobile dva; otáznik nikdy neostane sám v riadku */
+/* Rad stojí všade v jednom riadku (počet prvkov posiela typy/vzor.js v --vz): zalomený vyzeral ako tabuľka a opakovanie nebolo vidno. */
 .m-zadanie:has(> .vz-rad), .m-zadanie:has(> .mp) { align-self: stretch; }
 .vz-rad { --vz: 7; display: grid; grid-template-columns: repeat(var(--vz), minmax(0, 72px)); justify-content: center; gap: 8px; }
-.vz-rad:has(> :nth-child(8):last-child) { --vz: 8; }
-.vz-rad:has(> :nth-child(9):last-child) { --vz: 9; }
-.vz-rad:has(> :nth-child(10):last-child) { --vz: 10; }
 .vz-p { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border: 2px solid var(--okraj); border-radius: 10px; background: #fff; }
 .vz-p svg.vz { width: 84%; height: 84%; }
+.vz-p.vz-druhy { background: #DDD2F3; } /* po odpovedi: každý druhý opakovaný kúsok */
 .vz-otaznik { border: 3px dashed var(--modra); color: #2B1F33; font-size: clamp(24px, 5vw, 34px); font-weight: 800; }
 
 /* Cesta po mape */
@@ -286,9 +284,9 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   /* tri miesta na výber: pod seba, obrázok vedľa mena (dlhé mená sa do tretiny nezmestia) */
   .m-mapa:not(:has(> :nth-child(4))) { grid-template-columns: 1fr; gap: 8px; }
   .m-mapa:not(:has(> :nth-child(4))) .m-bunka { grid-auto-flow: column; justify-content: center; gap: 14px; min-height: 60px; }
-  .vz-rad { gap: 5px; }
-  .vz-rad:has(> :nth-child(8):last-child) { --vz: 4; }
-  .vz-rad:has(> :nth-child(9):last-child), .vz-rad:has(> :nth-child(10):last-child) { --vz: 5; }
+  .vz-rad { gap: 3px; }
+  .vz-p:not(.vz-otaznik) { border-width: 1px; border-radius: 6px; }
+  .vz-p svg.vz { width: 94%; height: 94%; }
   .m-vzor svg.vz { width: 48px; height: 48px; }
   .t-kluc { font-size: 18px; gap: 4px 16px; }
   .t-kluc i { width: 22px; height: 22px; }
@@ -383,8 +381,8 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
 @media (min-width: 601px) and (min-height: 501px) { .t-ch .ch-miesta { --okolo: 392px; } } /* prestreté miesta: pod nimi je tu viac miesta na vetu než v Solmeu */
 @media (min-width: 601px) and (max-height: 380px) { /* malý telefón naležato: nad kartou je tu ešte dátum */
   .t-kj .kj-volby { --g: 6px; } .t-kj .kj-b { min-height: 64px; font-size: 17px; --sm: .78px; }
-  .t-se .se-vety p { padding-top: 0; padding-bottom: 0; font-size: 18px; } .t-se .se-meno.se-meno.se-meno.se-meno { min-height: 40px; }
-  .t-se .se-miesta { gap: 6px; margin-top: 14px; } .t-se .se-m { min-height: 48px; } .t-se .se-stol { min-height: 22px; font-size: 17px; }
+  .t-se .se-vety p { padding-top: 0; padding-bottom: 0; font-size: 18px; } .t-se .se-meno.se-meno.se-meno.se-meno, .t-se .se-m { min-height: 46px; }
+  .t-se .se-miesta { gap: 6px; margin-top: 14px; } .t-se .se-stol { min-height: 22px; font-size: 17px; }
 }
 /* Nezmestí sa celá ani tak: veta a „Ďalej“ sa prilepia na spodok obrazovky, obsah pod nimi sa neposunie. */
 .pretieklo .spodok:has(> .dalej-obal), .pretieklo :is(.ciselna, .bludisko-obal) > .dalej-obal { position: sticky; bottom: 0; z-index: 7; background: var(--list); }
@@ -606,9 +604,9 @@ svg.sn-ikona { height: 46px; width: auto; max-width: 100%; }
   /* pri stole */
   .t-ch .ch-miesta { --okolo: calc(284px + var(--menej, 0px)); }
   .mensi .se-vety { margin: 0 auto 5px; gap: 1px; } .mensi .se-vety p { padding-top: 0; padding-bottom: 0; }
-  .mensi .se-kto p { margin-bottom: 3px; font-size: 20px; } .mensi .se-meno { min-height: max(56px, calc(60px - var(--menej, 0px) / 8)); }
+  .mensi .se-kto p { margin-bottom: 3px; font-size: 20px; }
   .mensi .se-miesta { margin-top: 17px; } .mensi .se-okolo { margin-bottom: 11px; } .mensi .se-stol { min-height: 28px; }
-  .mensi .se-m { min-height: max(58px, calc(clamp(60px, calc(10 * var(--sv)), 76px) - var(--menej, 0px) / 5)); }
+  .mensi .t-se { --vyska: max(58px, calc(clamp(60px, calc(10 * var(--sv)), 76px) - var(--menej, 0px) / 5)); } /* mená aj stoličky rovnako vysoké */
   .tesny-text .popis, .tesny-text .t-list > .popis, .tesny-text .m-list > .popis { font-size: 20px; }
   .tesny-text .spatna-vazba { font-size: 18px; line-height: 1.2; }
   .tesny-text .list { padding-top: 5px; padding-bottom: 5px; }

@@ -4,7 +4,8 @@
 // nuly: odpoveď sú číslice, nie číslo, a môže sa začínať nulou („0 5 3“ v Zapamätaj si). Inak nulu na začiatku nahradí ďalšia číslica (05 → 5).
 
 // Znamienko nikdy na konci riadku bez čísla („+ ⏎ 8“): spojí „+ 8“ a „= 83“ nezlomiteľnou medzerou.
-export const nezalamuj = (t) => String(t).replace(/([+−×÷=?]) (?=[\d?−])/g, '$1 ').replace(/(\d) (?=[+−×÷=])/g, '$1 ');
+export const nezalamuj = (t) => String(t).replace(/([+−×÷=?]) (?=[\d?−])/g, '$1 ').replace(/(\d) (?=[+−×÷=])/g, '$1 ')
+  .replace(/[^ \n]{27,}/g, (r) => r.replace(/(\d)\u00a0(?=[+−×÷=])/g, '$1 ')); // pridlhý súčet sa smie zalomiť pred znamienkom, inak vylezie z karty (kocky, 2. 1. 2027)
 
 /** Veta s riešením. Volá ju aj hlavny.js, aby pre ňu bolo miesto od začiatku. */
 export const vetaRiesenia = (spravna, vysvetlenie) => `Správna odpoveď je <strong>${spravna}</strong>.<br>${nezalamuj(vysvetlenie)}`;
